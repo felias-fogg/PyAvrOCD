@@ -42,6 +42,8 @@ from pyavrocd import jtag2backend
 from pyavrocd.jtag2backend import Jtag2Backend
 from pyavrocd.dwlinkbackend import DwlinkBackend
 from pyavrocd.elfdevice import check_elf_device
+from pyavrocd import bulktransport
+from pyavrocd.bulktransport import EdbgToolBackend, ToolUsbBulkConnection
 from pyavrocd import jtag1backend
 from pyavrocd.jtag1backend import Jtag1Backend
 from pyavrocd.backend import DebugBackend, ProbeCandidate
@@ -156,7 +158,7 @@ def options(cmd: list[str]) -> argparse.Namespace:
     parser.add_argument('-s', '--start',  dest='prg',
                             help='Start specified program (e.g., simavr or gede)')
 
-    tool_choices : list [str] = sorted(EDBG_TOOLS | JTAG2_TOOLS | SERIAL_TOOLS)
+    tool_choices : list [str] = sorted(EDBG_TOOLS | BULK_TOOLS | JTAG2_TOOLS | SERIAL_TOOLS)
     parser.add_argument("-t", "--tool",
                             metavar="TOOL",
                             type=str,
@@ -597,6 +599,7 @@ EDBG_PRODUCTS : dict[int, str] = { 0x2140 : 'jtagice3', 0x2141 : 'atmelice', 0x2
                                    0x2FC0 : 'nedbg', 0x2177 : 'pickit4', 0x2180 : 'snap' }
 EDBG_TOOLS : frozenset[str] = frozenset(EDBG_PRODUCTS.values())
 JTAG2_TOOLS : frozenset[str] = frozenset(jtag2.PRODUCTS.values())
+BULK_TOOLS : frozenset[str] = frozenset(bulktransport.PRODUCTS.values())   # EDBG over CMSIS-DAP v2 bulk
 SERIAL_TOOLS : frozenset[str] = frozenset({'dwlink', jtag1backend.TOOL})   # probes on a serial port
 REENUMERATION_WAIT : float = 5.0   # s, see find_probe
 
@@ -622,7 +625,7 @@ def find_probe(args : argparse.Namespace, intf : str,
     found : list[ProbeCandidate] = []
     libusb : bool = True
     if args.tool not in SERIAL_TOOLS:
-        wait : bool = not serial_meant and args.tool not in EDBG_TOOLS and \
+        wait : bool = not serial_meant and args.tool not in EDBG_TOOLS | BULK_TOOLS and \
           (args.tool in JTAG2_TOOLS or bool(args.serialnumber) or
            jtag2backend.signed_off_recently(REENUMERATION_WAIT))
         deadline : float = time.monotonic() + (REENUMERATION_WAIT if wait else 0)
@@ -668,6 +671,13 @@ def usb_probes(args : argparse.Namespace, logger : logging.Logger) -> tuple[list
         except usb.core.NoBackendError:
             logger.debug("No libusb, cannot look for JTAGICE mkII / AVR Dragon")
             libusb = False
+    if libusb and (args.tool is None or args.tool in BULK_TOOLS):
+        try:
+            found += [c for c in bulktransport.discover(args.tool) if c.address and
+                      (not args.serialnumber or c.matches(args.serialnumber))]
+        except usb.core.NoBackendError:
+            logger.debug("No libusb, cannot look for a PICkit 5 in CMSIS-DAP mode")
+            libusb = False
     return found, libusb
 
 def lacking_udev_rules(logger : logging.Logger) -> bool:
@@ -692,6 +702,8 @@ def lacking_udev_rules(logger : logging.Logger) -> bool:
 
 def explain_missing_probe(args : argparse.Namespace, libusb : bool, logger : logging.Logger) -> None:
     """After 'No compatible tool discovered': why a JTAGICE mkII or AVR Dragon may not have been seen"""
+    for name in bulktransport.unsupported_attached():
+        logger.warning("The %s in CMSIS-DAP mode cannot debug AVR targets", name)
     if args.tool is not None and args.tool not in JTAG2_TOOLS:
         return
     if platform.system() == 'Windows':
@@ -838,8 +850,10 @@ def startup(command_line : list[str], logger : logging.Logger) -> int:
             logger.info("For a JTAGICE mkI, add '-t %s'", jtag1backend.TOOL)
         return result
 
-    backend : pymcuprog.backend.Backend = pymcuprog.backend.Backend()
-    tool : ToolUsbHidConnection = ToolUsbHidConnection(serialnumber=probe.address, tool_name=args.tool)
+    backend : pymcuprog.backend.Backend = EdbgToolBackend()
+    tool : ToolUsbHidConnection = \
+      ToolUsbBulkConnection(serialnumber=probe.address, tool_name=probe.tool) if probe.tool in BULK_TOOLS \
+      else ToolUsbHidConnection(serialnumber=probe.address, tool_name=args.tool)
     # Now try to connect
     try:
         toolname : str = "Unknown tool"
