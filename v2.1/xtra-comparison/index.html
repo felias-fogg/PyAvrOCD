@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://pyavrocd.io/v2.1/xtra-comparison/" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Comparison of open-source AVR GDB servers - PyAvrOCD</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../style.css" rel="stylesheet" />
+        <link href="../css/version-select.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Comparison of open-source AVR GDB servers";
+        var mkdocs_page_input_path = "xtra-comparison.md";
+        var mkdocs_page_url = "/v2.1/xtra-comparison/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> PyAvrOCD
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption"><span class="caption-text">Coverage</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../supported-mcus/">MCUs</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../supported-boards/">Boards</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../supported-debuggers/">Debug probes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../supported-simulator/">Simulator</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../supported-platforms/">Platforms</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../supported-ides/">IDEs</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../supporting-packages/">Arduino packages</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Quickstart Guides</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../quick_arduino/">Arduino IDE 2</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../quick_pio/">PlatformIO</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Installation</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../install/">PyAvrOCD</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../debugging-software/">Debugging software</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Usage</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../board-preparation/">Preparing the target board</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../fuse-preparation/">Setting the right fuses</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../connect-to-target/">Connecting to the target</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../compilation-options/">Compiling the program</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../command-line-options/">Invoking the server</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../debugging/">Debugging on the target</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../persistent/">Persistent debugging</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../monitor-commands/">Monitor commands</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../restore-original-state/">Restoring the target</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Caveats</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../disclaimer/">Disclaimer</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../limitations/">Limitations</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">About</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../license-link/">License</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../release-notes/">Release notes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../contributing/">Contributing</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../credits-link/">Credits</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../code_of_conduct-link/">Code of conduct</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../privacy/">Privacy policy</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../contact/">Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="" href="https://github.com/felias-fogg/PyAvrOCD">GitHub repo</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">PyAvrOCD</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Comparison of open-source AVR GDB servers</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/felias-fogg/PyAvrOCD/blob/main/docs/xtra-comparison.md" class="icon icon-github"> Edit on GitHub</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="comparison-of-open-source-avr-gdb-servers">Comparison of open-source AVR GDB servers</h1>
+<p>There are a number of different <a href="https://arduino-craft-corner.de/index.php/2026/02/10/pyavrocd-1-0-0-released/#what-are-alternatives-to-pyavrocd">GDB servers for AVR MCUs</a>. However, there are only a few that provide broad coverage.  Below I compare <a href="https://github.com/avrdudes/avarice">AVaRICE</a>, <a href="https://bloom.oscillate.io/download">Bloom,</a> and <a href="https://pyavrocd.io/">PyAvrOCD</a> along different dimensions.</p>
+<h2 id="installation-and-documentation">Installation and Documentation</h2>
+<p>Ease of building and installation and support by documentation are subjective measures to a large degree. Nevertheless, one can roughly quantify how much support one gets in each case.</p>
+<table>
+<thead>
+<tr>
+<th>Installation and Documentation</th>
+<th>AVaRICE</th>
+<th>Bloom</th>
+<th>PyAvrOCD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Building from source</td>
+<td>Medium: Follow workflow file (once you have figured that out)</td>
+<td>Difficult: Too many dependencies (as stated by author)</td>
+<td>Easy: Python install using, e.g., PyPI, Poetry &amp; PyInstaller</td>
+</tr>
+<tr>
+<td>Installation</td>
+<td>Easy to medium: Install from source or Homebrew and Linux packages</td>
+<td>Easy: Download and install provided Debian or Pacman package</td>
+<td>Easy: Implicit install through IDE, PyPI install, or binary download</td>
+</tr>
+<tr>
+<td>Documentation</td>
+<td>man pages only (October, 2018)</td>
+<td><em>Getting started</em> web pages with unrelated political messaging</td>
+<td>Comprehensive <em>ReadTheDocs</em> web pages</td>
+</tr>
+</tbody>
+</table>
+<p>AVaRICE is the oldest AVR GDB server. Originally meant to address only Linux users, it can also be built for macOS and Linux, as demonstrated by the workflow files. Many Linux distributions and Homebrew provide packages that promise easy installs. At least under macOS, the package did not provide support for the modern debug probes that require a HIDAPI module. The documentation is quite sparse; it consists only of a man page and a few outdated documents.</p>
+<p>Bloom provides ready-made binary packages for installation. However, the author states that building Bloom from source can be quite demanding because of the multitude of dependencies. The documentation is satisfactory, although one wishes to have a survey of some of the possible values for the YAML configuration file options sometimes. What I found personally annoying is the political messaging in the documentation.</p>
+<p>PyAvrOCD is in contrast to the other two contenders programmed in Python, making it easy to provide it cross-platform. It is an easy to build and easy to install package. In addition, you can get it automatically installed when using debug-enhanced Arduino packages or PlatformIO platforms. Finally, documentation is also plentiful and easy to access via the ReadTheDocs web pages.</p>
+<h2 id="coverage">Coverage</h2>
+<p>So, how much is covered by each of the systems? What platforms are required, which debug probes can be used, which debug interfaces are covered, and which types of MCUs are supported?</p>
+<table>
+<thead>
+<tr>
+<th>Coverage</th>
+<th>AVaRICE</th>
+<th>Bloom</th>
+<th>PyAvrOCD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platforms</td>
+<td>Linux, macOS, Windows</td>
+<td>Linux</td>
+<td>Linux, macOS, Windows</td>
+</tr>
+<tr>
+<td>Debug probes</td>
+<td>11<br>JTAG ICE, JTAGICE mkII, Dragon, JTAGICE3, Atmel-ICE, PowerDebugger EDBG, mEDBG, nEDBG, PICkit4(?), SNAP(?)</td>
+<td>8<br>JTAGICE3, Atmel-ICE, PowerDebugger, EDBG, mEDBG, nEDBG, PICkit4, SNAP</td>
+<td>13<br>JTAG ICE, JTAGICE mkII, Dragon, JTAGICE3, Atmel-ICE, PowerDebugger, EDBG, mEDBG, nEDBG, PICkit4, SNAP, dw-link, microUPDI</td>
+</tr>
+<tr>
+<td>Debug interfaces</td>
+<td>JTAG, debugWIRE, PDI</td>
+<td>JTAG, debugWIRE, PDI, UPDI</td>
+<td>JTAG, debugWIRE, UPDI</td>
+</tr>
+<tr>
+<td>MCUs</td>
+<td>classic ATmegas and ATtinys, Xmegas</td>
+<td>classic ATmegas and ATtinys, Xmegas, modern ATmegas and ATtinys, AVR Dx devices</td>
+<td>classic ATmegas and ATtinys, modern ATmegas and ATtinys, AVR Dx devices</td>
+</tr>
+</tbody>
+</table>
+<p>While Bloom is Linux-only, the other two are cross-platform. Bloom just covers the EDBG-based debug probes, while AVaRICE and PyAvrOCD also cover the older probes. PyAvrOCD also supports a few DIY probes, such as dw-link and microUPDI, whereby the latter is basically a probe using Microchip's mEDBG firmware.</p>
+<p>When it comes to the number of supported debug interfaces and MCUs, all of the probes support debugWIRE and JTAG and all the classic MCUS. AVaRICE supports PDI and Xmega in addition, while PyAvrOCD goes for the modern AVR MCUs supporting the UPDI interface. Bloom is the clear winner since it covers all interfaces and MCUs.</p>
+<h2 id="implemented-rsp-features">Implemented RSP Features</h2>
+<p>As stated in the <a href="https://sourceware.org/gdb/current/onlinedocs/gdb.html/Overview.html#Overview">RSP specification</a>, a GDB server has to handle as a minimum six different commands: querying the stop reason, reading and writing the general registers, reading and writing memory cells, and continuing execution (<code>?</code>, <code>g</code>, <code>G</code>, <code>m</code>, <code>M</code>, <code>c</code>). However, to make it useful, at least single-stepping (<code>s</code>) and/or setting breakpoints (<code>Z0</code>/<code>z0</code>) should be added to this set. Further RSP commands are useful to make the interaction between GDB and the GDB server more useful and more efficient. Often, the question is not whether the command has been implemented, but how it has been done.</p>
+<table>
+<thead>
+<tr>
+<th>RSP Feature</th>
+<th>AVaRICE</th>
+<th>Bloom⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀</th>
+<th>PyAvrOCD⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Extended mode (<code>!</code> )</td>
+<td>Yes, but the command is simply accepted without implementing the semantics.</td>
+<td>?</td>
+<td>Yes, and implementing the semantics spelled out in the <a href="https://sourceware.org/gdb/current/onlinedocs/gdb.html/Connecting.html#Connecting">GDB manual Section 20.1</a>.</td>
+</tr>
+<tr>
+<td>Breakpoints (<code>z0</code>/<code>Z0</code>, <code>z1</code>/<code>Z1</code> )</td>
+<td>Yes. Using step-over of Microchip's debug probes after hitting a breakpoint. This means usually no reflashing a software breakpoint after hitting a breakpoint. However, for debugWIRE targets, a software breakpoint at a double-word instruction is reflashed.</td>
+<td>Yes, but reflashing a software breakpoint after each breakpoint hit.</td>
+<td>Yes, and never reflashing a software breakpoint at a breakpoint hit.</td>
+</tr>
+<tr>
+<td>Hardware watchpoints for JTAG targets (<code>z2</code>/<code>Z2</code>, <code>z3</code>/<code>Z3</code>, <code>z4</code>/<code>Z4</code> )</td>
+<td>Yes</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Binary upload (<code>X</code>)</td>
+<td>No</td>
+<td>No</td>
+<td>Yes, in order to support GDB clients without <code>expat</code> support. Allowing binary uploads speeds up load operations when using a slow serial line.</td>
+</tr>
+<tr>
+<td>Single-stepping (<code>s</code> or <code>vCont;s</code> )</td>
+<td>Yes. If the GDB server is started with <code>--intr</code>, single steps are interrupt-protected. However, since this is handled by a 'repair' mechanism, it may fail in some corner cases.</td>
+<td>Yes. But there is no way to protect single steps against interrupts.</td>
+<td>Yes. And by default, single steps are protected against interrupts. In contrast to AVaRICE, this protection is safe, i.e., no confusion about the state can arise. Further, one can disable this mode using a <code>monitor</code> command.</td>
+</tr>
+<tr>
+<td>Range-stepping (<code>vCont;r</code>)</td>
+<td>No. Line stepping with (perhaps implicit) loops can lead to a severe slow-down. Trying to stop such a run with Ctrl-C often leads to exiting the debug session because of Ctrl-C handling (see below).</td>
+<td>?</td>
+<td>Yes. Hardware breakpoints are used to guard every exit point of a range. In addition, stepping-over actions by GDB are recognized and handled. So, in almost all cases, there is no observable slow-down.</td>
+</tr>
+<tr>
+<td>Program flashing (<code>vFlashX</code>)</td>
+<td>Yes</td>
+<td>Yes. Bloom implements delta-programming for UPDI and debugWIRE targets. At the seond load, new contents is compared to the already loaded binary.</td>
+<td>Yes. For UPDI and debugWIRE targets read-before-write minimizes flash wear and speeds up loading binaries.</td>
+</tr>
+<tr>
+<td><code>Ctrl-C</code> Asynchronous stop</td>
+<td>?</td>
+<td>?</td>
+<td>Yes, and the stop command is synchronized with the flow of commands so that stops are handled even under heavy single-step loads.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="gdb-server-management">GDB Server Management</h2>
+<p>Ease of use of a GDB server is also dependent on how much the server helps you in setting up or exiting a debugging session. Does it check for code integrity? Is it able to recognize special MCU features and mitigate the associated problems? Does it provide support for integration into IDEs?</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>AVaRICE</th>
+<th>Bloom</th>
+<th>PyAvrOCD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Managing debug-related fuses</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes, fine-grained</td>
+</tr>
+<tr>
+<td>I/O-register display/setting through monitor commands</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>monitor exit</code> command</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>SVD support</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Consistency checking of debug and compile-time target</td>
+<td>?</td>
+<td>?</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Checking whether binary is outdated</td>
+<td>?</td>
+<td>?</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Handling of 4-page erasure (ATtiny 441/841/1634)</td>
+<td>?</td>
+<td>?</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Distinguishing ATtiny 2313/2313A</td>
+<td>?</td>
+<td>?</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Recognition of ATmega48/88</td>
+<td>?</td>
+<td>?</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Recognition of stuck-at-one bits in PC (ATmega 329/3250)</td>
+<td>?</td>
+<td>?</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="speed">Speed</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>AVaRICE</th>
+<th>Bloom</th>
+<th>PyAvrOCD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Load debugWIRE</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Load JTAG</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Load UPDI</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>One single instruction</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>One line <code>_delay_ms(1)</code> step</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>One line <code>function_call</code> step</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Hardware breakpoint set and break</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Software breakpoint set and break</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="limitations">Limitations</h2>
+              
+            </div>
+          </div><footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/felias-fogg/PyAvrOCD" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+        </span>
+    
+    
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+      <script src="../js/version-select.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
