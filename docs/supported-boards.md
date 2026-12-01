@@ -72,13 +72,13 @@ Most of the supported Microchip boards have an embedded debugger on board, which
 - Pro Micro 3.3V (ATmega32U4)
 - **Pro Micro 5V (ATmega32U4)**: [AvrDebugger](supporting-packages.md#avrdebugger) (Leonardo)
 - Fio v3
-- Qduino Mini (ATmega32U4): [AvrDebugger](supporting-packages.md#avrdebugger) (Leonardo)
+- Qduino Mini
 - Mega Pro 3.3V: [MegaCore](supporting-packages.md#megacore)
 - Mega Pro 5V: [MegaCore](supporting-packages.md#megacore), [AvrDebugger](supporting-packages.md#avrdebugger) (Mega 2560)
 - <u>Serial-7-Segment-Display</u> (ATmega328P): [MiniCore](supporting-packages.md#minicore); do not make a connection to DTR
 - ATmega128RFA1 Development Board
 - <s>LilyPad USB Plus</s>:  JTAG pins are not accessible
-- Digital Sandbox (ATmega328P): [MiniCore](supporting-packages.md#minicore)
+- Digital Sandbox (ATmega328P): [MiniCore](supporting-packages.md#minicore); remove `C1`
 - <s>Microview (ATmega328P)</s>: The SPI pins are not exposed
 
 ## Adafruit boards

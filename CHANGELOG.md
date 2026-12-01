@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.0
+## 2.1.0 (26-Nov-2026)
 
 - **Changed:**
   - `--arduino-ide` now also stands for `--outdated-elf refuse` (see below).
