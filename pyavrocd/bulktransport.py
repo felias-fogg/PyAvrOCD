@@ -29,7 +29,8 @@ from pyavrocd.backend import ProbeCandidate
 from pyavrocd.jtag2 import usb_backend
 
 VENDOR_MICROCHIP : int = 0x04D8
-PRODUCTS : dict[int, str] = { 0x90B0 : 'pickit5' }     # CMSIS-DAP firmware
+PRODUCTS : dict[int, str] = { 0x90B0 : 'pickit5',      # CMSIS-DAP firmware
+                              0x90B1 : 'snap' }        # CMSIS-DAP v2 firmware, instead of the HID one
 UNSUPPORTED : dict[int, str] = { 0x90AC : 'PICkit Basic' }   # CMSIS-DAP firmware, but no AVR8 scope
 PACKET_SIZE : int = 512
 TIMEOUT_MS : int = 5000     # a reply to AVR_CMD or AVR_RSP takes milliseconds; HID waits forever
@@ -56,7 +57,7 @@ def find_devices(products : dict[int, str]) -> list[Any]:
 def discover(tool : str | None = None) -> list[ProbeCandidate]:
     """All attached CMSIS-DAP v2 probes PyAvrOCD can use, optionally only those of one kind"""
     return [ProbeCandidate(tool=PRODUCTS[d.idProduct], product=usb_product(d, PRODUCTS[d.idProduct]),
-                               address=usb_serial(d))
+                               address=usb_serial(d), bulk=True)
             for d in find_devices(PRODUCTS) if tool is None or PRODUCTS[d.idProduct] == tool]
 
 def unsupported_attached() -> list[str]:
@@ -84,6 +85,8 @@ class BulkDeviceInfo():
 
 class CmsisDapBulkTransport(HidTransportBase):
     """The EDBG vendor commands over the vendor-specific bulk interface of CMSIS-DAP v2"""
+    connected : bool        # set by HidTransportBase.__init__, which is not annotated
+
     def __init__(self) -> None:
         # set before the base class's constructor, which calls detect_devices()
         self.hid_device : BulkDeviceInfo | None = None
@@ -192,7 +195,8 @@ class CmsisDapBulkTransport(HidTransportBase):
             raise PyedbglibHidError("Reading from {} failed: {}".format(self.device.product_string, e)) from e
 
 
-class ToolUsbBulkConnection(ToolUsbHidConnection):
+class ToolUsbBulkConnection(ToolUsbHidConnection):  # pylint: disable=too-few-public-methods
+    # a marker class: its type alone tells EdbgToolBackend to use the bulk transport
     """Which probe to connect to, as ToolUsbHidConnection, for a probe on CMSIS-DAP v2 bulk"""
 
 

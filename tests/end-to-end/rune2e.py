@@ -586,6 +586,9 @@ def check_mki_ports(usbsn : str | None = None) -> str | None:
             transport.close()
     return None
 
+# USB vendor IDs of the debug probes: Atmel, and Microchip for the PICkit 5 in CMSIS-DAP mode
+PROBE_VENDORS : tuple[int, ...] = (0x3EB, 0x4D8)
+
 # What a probe adds to the 'provides' of the device it debugs, by avrdude's programmer name
 PROBE_PROVIDES : dict[str, dict[str, Any]] = {
     # JTAGICE mkI: PyAvrOCD sets only hardware breakpoints with it; a safe single step takes about
@@ -598,6 +601,7 @@ PROBE_PROVIDES : dict[str, dict[str, Any]] = {
     'powerdebugger_jtag' : { 'hwwatch' : True },
     'pickit4_jtag' : { 'hwwatch' : True },
     'snap_jtag' : { 'hwwatch' : True },
+    'pickit5_jtag' : { 'hwwatch' : True },
     'jtag2' : { 'hwwatch' : True },
     'dragon_jtag' : { 'hwwatch' : True },
     }
@@ -628,11 +632,13 @@ def identify_programmer(intf : str, usbsn : str | None = None) -> tuple [ str, s
                   0x2175: 'pkobn_',
                   0x2177: 'pickit4_',
                   0x2180: 'snap_',
+                  0x90B0: 'pickit5_',     # PICkit 5 in CMSIS-DAP mode (VID 0x04D8)
+                  0x90B1: 'snap_',        # Snap with the CMSIS-DAP v2 firmware (VID 0x04D8)
                   0x2103: 'jtag2',        # JTAGICE mkII: 'jtag2' for JTAG, 'jtag2isp' (see below)
                   0x2107: 'dragon_' }
 
     tools = [d for d in usb.core.find(find_all=True) if
-                       d.idVendor == 0x3EB and d.idProduct in debuggers]
+                       d.idVendor in PROBE_VENDORS and d.idProduct in debuggers]
     if usbsn:
         tools = [d for d in tools if usb_serial(d).endswith(usbsn)]
     if len(tools) > 1:
@@ -813,7 +819,8 @@ def wait_for_probe(port : str, timeout : float = 5.0) -> None:
     wanted = port[4:]
     deadline = monotonic() + timeout
     while monotonic() < deadline:
-        if any(usb_serial(d) == wanted for d in usb.core.find(find_all=True, idVendor=0x3EB)):
+        if any(usb_serial(d) == wanted for d in usb.core.find(find_all=True,
+                   custom_match=lambda dev: dev.idVendor in PROBE_VENDORS)):
             return
         sleep(0.3)
     logger.warning("Probe with serial number %s did not come back within %.0f s", wanted, timeout)

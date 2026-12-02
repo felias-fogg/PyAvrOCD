@@ -676,7 +676,7 @@ def usb_probes(args : argparse.Namespace, logger : logging.Logger) -> tuple[list
             found += [c for c in bulktransport.discover(args.tool) if c.address and
                       (not args.serialnumber or c.matches(args.serialnumber))]
         except usb.core.NoBackendError:
-            logger.debug("No libusb, cannot look for a PICkit 5 in CMSIS-DAP mode")
+            logger.debug("No libusb, cannot look for a PICkit 5 or Snap in CMSIS-DAP v2 mode")
             libusb = False
     return found, libusb
 
@@ -702,8 +702,9 @@ def lacking_udev_rules(logger : logging.Logger) -> bool:
 
 def explain_missing_probe(args : argparse.Namespace, libusb : bool, logger : logging.Logger) -> None:
     """After 'No compatible tool discovered': why a JTAGICE mkII or AVR Dragon may not have been seen"""
-    for name in bulktransport.unsupported_attached():
-        logger.warning("The %s in CMSIS-DAP mode cannot debug AVR targets", name)
+    if args.tool is None or args.tool in BULK_TOOLS:     # only then can a PICkit Basic have been meant
+        for name in bulktransport.unsupported_attached():
+            logger.warning("The %s in CMSIS-DAP mode cannot debug AVR targets", name)
     if args.tool is not None and args.tool not in JTAG2_TOOLS:
         return
     if platform.system() == 'Windows':
@@ -852,7 +853,7 @@ def startup(command_line : list[str], logger : logging.Logger) -> int:
 
     backend : pymcuprog.backend.Backend = EdbgToolBackend()
     tool : ToolUsbHidConnection = \
-      ToolUsbBulkConnection(serialnumber=probe.address, tool_name=probe.tool) if probe.tool in BULK_TOOLS \
+      ToolUsbBulkConnection(serialnumber=probe.address, tool_name=probe.tool) if probe.bulk \
       else ToolUsbHidConnection(serialnumber=probe.address, tool_name=args.tool)
     # Now try to connect
     try:

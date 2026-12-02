@@ -22,7 +22,7 @@ repos:
         language: system
         types: [python]
         require_serial: true
-        args: ["-rn", "-sn", "--ignore-pattern=((attiny|atmega|at90|avr16|avr32|avr64|avr128|avr256).*\\.py)", "--ignore=harvest.py,alldevices.py,collect.py",
+        args: ["-rn", "-sn", "--ignore-patterns=((attiny|atmega|at90|avr16|avr32|avr64|avr128|avr256).*\\.py)", "--ignore=harvest.py,alldevices.py,collect.py",
           "--disable=similarities,import-error"]
     -   id: unittest
         name: unittest
