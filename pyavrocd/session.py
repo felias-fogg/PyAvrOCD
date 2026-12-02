@@ -20,7 +20,7 @@ from pymcuprog.deviceinfo import deviceinfo  # pure device description, no tool 
 
 from pyavrocd import updifuses
 from pyavrocd.backend import DebugBackend, BackendError, BackendNotSupportedError
-from pyavrocd.errors import FatalError, EndOfSession
+from pyavrocd.errors import FatalError, EndOfSession, ProbeNotResponding
 from pyavrocd.deviceinfo.devices.alldevices import dev_name
 
 
@@ -270,7 +270,7 @@ class AvrSession(DebugBackend):
                 raise FatalError("Could  not connect to target.")
             if self._iface == 'jtag' and dev_id & 0xFF != 0x3F:
                 raise FatalError("Not a Microchip JTAG target")
-        except EndOfSession:
+        except (EndOfSession, ProbeNotResponding):
             raise
         except Exception as e:
             if warmstart:
@@ -850,8 +850,13 @@ class AvrSession(DebugBackend):
             self.logger.info("OCDEN unprogrammed")
         except Exception as e:
             self.logger.error("Error during unprogramming OCDEN: %s", str(e))
-        self._leave_progmode()
-        self.logger.info("Programming mode terminated")
+        # this runs in the server's cleanup: an exception here (a probe that stopped responding)
+        # would escape from its 'finally' and end the server with a traceback
+        try:
+            self._leave_progmode()
+            self.logger.info("Programming mode terminated")
+        except Exception as e:
+            self.logger.error("Error while leaving programming mode: %s", str(e))
 
     def _dwen_unprogramming(self, leave : bool) -> None:
         """

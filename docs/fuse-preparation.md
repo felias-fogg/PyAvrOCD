@@ -1,6 +1,6 @@
 # Setting the right fuses to enable debugging
 
-The good news for Arduino IDE 2 users: You do not have to worry about fuses. Almost all the fuse setting details are taken care of by the IDE. You need to set the right fuses once in the beginning before debugging begins (using the `Burn Bootloader` IDE command). Further, on targets with JTAG interface,  it may be necessary to enable the JTAG pins.
+The good news for Arduino IDE 2 users: You do not have to worry about fuses too much. Almost all the fuse setting details are taken care of by the IDE. You need to set the right fuses once in the beginning before debugging begins (using the `Burn Bootloader` IDE command). Further, on targets with JTAG interface,  it may be necessary to enable the JTAG pins.
 
 <details>
 <summary><b>How to enable the JTAG pins</b></summary>
@@ -38,7 +38,9 @@ Sometimes it may be necessary to change a few fuses before debugging is possible
 - `EESAVE`: If this fuse is programmed, then EEPROM contents will survive chip erase operations. If not, EEPROM content is deleted each time an erase operation is performed, even if this is only organizational. If you want to protect your EEPROM content, allow PyAvrOCD to manage this fuse. It will then temporarily program this fuse when necessary in order to safeguard the EEPROM content. This is particularly important when loading an executable that contains a code part to be stored in EEPROM. However, it does not help you when you need to clear the lock bits. If any lock bits are set, it is not possible to change fuses, which means you cannot change the EESAVE fuse temporarily.
 - `OSCHFFREQ`, `FREQSEL`: Some of the modern AVR chips provide fuses which can be used to choose between different oscillator frequencies, usually between 16 MHz and 20 MHz. Other frequencies are derived using a prescaler that has to be set during the initialization of the program. If one allows the `oscfreq` to be managed by PyAvrOCD, then it will select the right base frequency for the chosen `F_CPU` frequency.
 
-If you want to leave all the fuse management to PyAvrOCD, then specify `--manage all`. If you want to play it safe instead, you can manage these fuses and the lockbits manually using a fuse setting program such as avrdude.
+If you want to leave all the fuse management to PyAvrOCD, then specify `--manage all`. If you want to play it safe instead, you can manage these fuses and the lockbits manually using a fuse setting program such as [avrdude](https://github.com/avrdudes/avrdude). If you are looking for a GUI to avrdude, [GUIDude](https://github.com/felias-fogg/guidude/) could be your friend. It can set fuses, it will warn you when you start to do stupid things, and you can even up- and download EEPROM and flash memory content.
+
+![](https://raw.githubusercontent.com/felias-fogg/guidude/refs/heads/main/pics/example.png)
 
 ## Preparing a debugWIRE target
 
