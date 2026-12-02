@@ -261,7 +261,7 @@
 https://felias-fogg.github.io/megaTinyCore/package_SpenceKonde_megaTinyCore_index.json
 https://felias-fogg.github.io/DxCore/package_SpenceKonde_DxCore_index.json
 </code></pre>
-<p>In addition, you need the <code>AvrDebugger</code> board package as well.<sup id="fnref:*"><a class="footnote-ref" href="#fn:*">1</a></sup> So add the following URL:</p>
+<p>In addition, you need the <code>AvrDebugger</code> board package as well. So add the following URL:</p>
 <pre><code>https://felias-fogg.github.io/AvrDebugger/package_felias-fogg_AvrDebugger_index.json
 </code></pre>
 <details>
@@ -644,14 +644,6 @@ Finish the dialog by clicking on two <code>OK</code>  buttons in succession.
 <p>Instead of starting a new edit/compile/debug cycle, you may want to end debugging. In this case, you should switch the MCU back from debugWIRE mode to normal mode, in which SPI programming is possible. In order to achieve that, type <code>monitor debugwire disable</code> into the prompt line of the <code>Debug Console</code> before ending the last debug episode. It may also be a good idea to disable the <code>Optimize for Debugging</code> flag in the <code>Sketch</code> menu.</p>
 <h3 id="what-can-go-wrong">What can go wrong?</h3>
 <p>There is always the chance that something goes south, either debugging does not start at all, or something funny happens while debugging. If so, it is a good idea to have a look at the output in the <code>gdb-server</code> console. Messages with the prefix [CRITICAL] often tell what went wrong. It may also be a good idea to consult the <a href="../troubleshooting/">Troubleshooting</a> and the <a href="../limitations/">Limitations</a> sections.</p>
-<div class="footnote">
-<hr />
-<ol>
-<li id="fn:*">
-<p>Strictly speaking, you need to install it only for future board packages. But then it does not hurt to do that right now, already.&#160;<a class="footnote-backref" href="#fnref:*" title="Jump back to footnote 1 in the text">&#8617;</a></p>
-</li>
-</ol>
-</div>
               
             </div>
           </div><footer>
