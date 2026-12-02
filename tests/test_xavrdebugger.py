@@ -13,7 +13,7 @@ from pyedbglib.protocols.avrispprotocol import AvrIspProtocolError
 from pymcuprog.pymcuprog_errors import PymcuprogError, PymcuprogNotSupportedError
 from pyavrocd.xavrdebugger import EdbgBackend
 from pyavrocd.xavr8target import XTinyAvrTarget
-from pyavrocd.errors import FatalError
+from pyavrocd.errors import FatalError, ProbeNotResponding
 from pyavrocd.backend import SwbpSupport, BackendError, BackendNotSupportedError, InvalidAddressError, IspConnectionError
 
 class TestXAvrDebugger(TestCase):
@@ -655,6 +655,17 @@ class TestXAvrDebugger(TestCase):
         self.xaj._ocden_unprogramming(True)
         self.xaj.logger.warning.assert_has_calls([
             call("OCDEN cannot be disabled since this fuse is not managed by PyAvrOCD")])
+
+    def test_ocden_unprogramming_probe_gone(self):
+        # runs in the server's cleanup ('finally'): a dead probe must not raise out of it
+        self.set_up()
+        self.xaj.manage = ['ocden']
+        self.xaj.device.avr.switch_to_progmode.side_effect = ProbeNotResponding("gone")
+        self.xaj.device.avr.protocol.leave_progmode.side_effect = ProbeNotResponding("gone")
+        self.xaj._ocden_unprogramming(True)
+        self.xaj.logger.error.assert_has_calls([
+            call("Error during unprogramming OCDEN: %s", "gone"),
+            call("Error while leaving programming mode: %s", "gone")])
 
     @patch('pyavrocd.xavrdebugger.housekeepingprotocol.Jtagice3HousekeepingProtocol', MagicMock())
     @patch('pyavrocd.xavrdebugger.NvmAccessProviderCmsisDapSpi', MagicMock())

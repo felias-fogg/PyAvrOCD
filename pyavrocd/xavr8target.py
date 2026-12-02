@@ -556,6 +556,20 @@ class XMegaAvrJtagTarget(MegaAvrJtagTarget):
         _dummy = kwargs
         super().__init__(transport)
         self.logger_loc : logging.Logger = logging.getLogger('pyavrocd.megatarget')
+        # Set before programming mode is entered, cleared only once debugging mode is back
+        # (left and attached again). It can therefore be wrong in one direction only: after an
+        # error it says 'maybe' while the OCD is attached, and switch_to_debmode then leaves
+        # programming mode needlessly, as it always did. The Atmel-ICE refuses that; the Snap
+        # (and presumably the PICkit 4) carries it out, and then cannot restore software
+        # breakpoints any more: software_breakpoint_clear_all times out after 40 s.
+        self.maybe_in_progmode : bool = False
+
+    def enter_progmode(self) -> Any:
+        """
+        Enter programming mode -- all ways in lead through here (pymcuprog's NVM provider as well)
+        """
+        self.maybe_in_progmode = True
+        return super().enter_progmode()
 
     #pylint: disable=arguments-differ
     def memtype_read_from_string(self, memtype_string : str) -> int:
@@ -586,13 +600,16 @@ class XMegaAvrJtagTarget(MegaAvrJtagTarget):
 #        self.logger_loc.debug("Activating physical...")
 #        self.activate_physical()
         self.logger_loc.debug("Entering progmode...")
-        self.protocol.enter_progmode()
+        self.enter_progmode()
         self.logger_loc.debug("Switched to progmode")
 
     def switch_to_debmode(self) -> None:
         """
-        Simply leave prog mode and attach again
+        Leave prog mode and attach again -- unless prog mode cannot have been entered
         """
+        if not self.maybe_in_progmode:
+            self.logger_loc.debug("Not in progmode, still attached")
+            return
         self.logger_loc.debug("Leaving progmode...")
         self.protocol.leave_progmode()
 #        self.logger_loc.debug("Deactivating physical...")
@@ -601,6 +618,7 @@ class XMegaAvrJtagTarget(MegaAvrJtagTarget):
 #        self.activate_physical()
         self.logger_loc.debug("Trying to attach...")
         self.protocol.attach()
+        self.maybe_in_progmode = False
         self.logger_loc.debug("Switched to debug mode")
 
     def attach(self) -> None:

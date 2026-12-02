@@ -850,8 +850,13 @@ class AvrSession(DebugBackend):
             self.logger.info("OCDEN unprogrammed")
         except Exception as e:
             self.logger.error("Error during unprogramming OCDEN: %s", str(e))
-        self._leave_progmode()
-        self.logger.info("Programming mode terminated")
+        # this runs in the server's cleanup: an exception here (a probe that stopped responding)
+        # would escape from its 'finally' and end the server with a traceback
+        try:
+            self._leave_progmode()
+            self.logger.info("Programming mode terminated")
+        except Exception as e:
+            self.logger.error("Error while leaving programming mode: %s", str(e))
 
     def _dwen_unprogramming(self, leave : bool) -> None:
         """

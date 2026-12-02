@@ -45,11 +45,59 @@ class TestXAvr8TargetJtag(TestCase):
 
     def test_switch_to_debmode(self):
         self.set_up()
+        self.xa.switch_to_progmode()
         self.xa.switch_to_debmode()
         self.xa.protocol.attach.assert_called_once()
         self.xa.protocol.deactivate_physical.assert_not_called()
         self.xa.protocol.activate_physical.assert_not_called()
         self.xa.protocol.leave_progmode.assert_called_once()
+        self.assertFalse(self.xa.maybe_in_progmode)
+
+    def test_switch_to_debmode_when_attached(self):
+        # the Snap carries out leave_progmode in debug mode and then cannot clear software breakpoints
+        self.set_up()
+        self.xa.switch_to_debmode()
+        self.xa.protocol.leave_progmode.assert_not_called()
+        self.xa.protocol.attach.assert_not_called()
+
+    def test_switch_to_debmode_twice(self):
+        self.set_up()
+        self.xa.switch_to_progmode()
+        self.xa.switch_to_debmode()
+        self.xa.switch_to_debmode()
+        self.xa.protocol.leave_progmode.assert_called_once()
+        self.xa.protocol.attach.assert_called_once()
+
+    def test_progmode_entered_by_nvm_provider(self):
+        # pymcuprog's NVM provider enters through AvrDevice.enter_progmode, not switch_to_progmode
+        self.set_up()
+        self.xa.enter_progmode()
+        self.xa.protocol.enter_progmode.assert_called_once()
+        self.xa.switch_to_debmode()
+        self.xa.protocol.leave_progmode.assert_called_once()
+        self.xa.protocol.attach.assert_called_once()
+
+    def test_failed_enter_progmode_counts_as_maybe(self):
+        self.set_up()
+        self.xa.protocol.enter_progmode.side_effect = OSError("probe gone")
+        with self.assertRaises(OSError):
+            self.xa.switch_to_progmode()
+        self.assertTrue(self.xa.maybe_in_progmode)
+        self.xa.protocol.enter_progmode.side_effect = None
+        self.xa.switch_to_debmode()
+        self.xa.protocol.leave_progmode.assert_called_once()
+
+    def test_failed_attach_keeps_maybe(self):
+        self.set_up()
+        self.xa.switch_to_progmode()
+        self.xa.protocol.attach.side_effect = OSError("probe gone")
+        with self.assertRaises(OSError):
+            self.xa.switch_to_debmode()
+        self.assertTrue(self.xa.maybe_in_progmode)
+        self.xa.protocol.attach.side_effect = None
+        self.xa.switch_to_debmode()
+        self.assertEqual(self.xa.protocol.leave_progmode.call_count, 2)
+        self.assertFalse(self.xa.maybe_in_progmode)
 
     def test_attach(self):
         self.set_up()
