@@ -10,7 +10,7 @@ You need a Curiosity Nano board and a USB cable to connect the board to your com
 <img src="https://raw.githubusercontent.com/felias-fogg/pyavrocd/refs/heads/main/docs/pics/cnano.png" width="55%">
 </p>
 
-### Step 1: Install a debug-capable Arduino package
+### Step 1: Install a debug-capable Arduino packages
 
 Add one of the following URLs, depending on [what board you want to deal with](supported-boards.md), to the list of *boards manager URL*s in the `Preferences` dialog:
 
