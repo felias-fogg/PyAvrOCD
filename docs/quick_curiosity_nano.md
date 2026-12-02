@@ -20,7 +20,7 @@ https://felias-fogg.github.io/megaTinyCore/package_SpenceKonde_megaTinyCore_inde
 https://felias-fogg.github.io/DxCore/package_SpenceKonde_DxCore_index.json
 ```
 
-In addition, you need the `AvrDebugger` board package as well.[^*] So add the following URL:
+In addition, you need the `AvrDebugger` board package as well. So add the following URL:
 
 ```
 https://felias-fogg.github.io/AvrDebugger/package_felias-fogg_AvrDebugger_index.json
@@ -56,5 +56,3 @@ If you want to stop debugging, it may be a good idea to deactivate the `Optimize
 ### Potential problems
 
 If something goes wrong, it is a good idea to have a look at the output of the `gdb-server` console. Messages with the prefix \[CRITICAL] often tell what went wrong. It may also be a good idea to consult the [Troubleshooting](troubleshooting.md) and the [Limitations](limitations.md) section of the PyAvrOCD manual.
-
-[^*]: Strictly speaking, you need to install it only for future board packages. But then it does not hurt to do that right now, already.
