@@ -432,8 +432,7 @@ jobs:
           apt-get update
           # Python plus a compiler, and no more than that: hidapi arrives as a
           # prebuilt manylinux_2_28_i686 wheel, so no libusb or libudev headers
-          # are needed, and svd2py is pure Python and pulls no lxml. What does
-          # get built from source is markupsafe and pyyaml.
+          # are needed. What does get built from source is markupsafe and pyyaml.
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             python3 python3-venv python3-dev build-essential
           python3 --version

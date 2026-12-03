@@ -9,6 +9,7 @@
   - `--svdexport <folder>` and `monitor svdexport <folder>` write the SVD files of all MCUs into a folder, e.g., for an IDE. The PyPI installation now has them, too.
 - **Fixed:**
   - JTAG with MPLAB Snap (and presumably PICkit 4): the session end no longer hangs or ends fatally when a software breakpoint is still in flash.
+  - Hanging debug probes no longer block PyAvrOCD. After 10 s it reports "The debug probe stopped responding" and ends the session.
 
 ## 2.1.0 (26-Nov-2026)
 

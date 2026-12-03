@@ -27,8 +27,7 @@ if platform.uname().system == "Darwin":
 # Only the device descriptions: xavrdebugger loads them by name at runtime
 # (getdeviceinfo("pyavrocd.deviceinfo.devices." + devicename)), so import
 # analysis cannot see them. Collecting all of pyavrocd.deviceinfo would also
-# drag in the three generator scripts harvest.py, collect.py and addsvd.py,
-# and through addsvd its import of svd2py -- none of which the server imports.
+# drag in the two generator scripts harvest.py and collect.py.
 hiddenimports = []
 hiddenimports += collect_submodules('pyavrocd.deviceinfo.devices')
 # jtag2.usb_backend imports libusb_package by name, which import analysis cannot see either; without
