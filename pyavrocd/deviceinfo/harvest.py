@@ -812,9 +812,9 @@ def harvest_from_file(filename : str) -> tuple[ str, list[str]]:
 # question of where these numbers come from and where a correction belongs.
 NOTICE = """\
 # Device description for {device}, generated from Microchip's {source} by
-# pyavrocd/deviceinfo/harvest.py; the SVD part is added by addsvd.py.
+# pyavrocd/deviceinfo/harvest.py.
 #
-# The ATDF and SVD data are Copyright (c) 2026 Microchip Technology Inc. and are
+# The ATDF data are Copyright (c) 2026 Microchip Technology Inc. and are
 # licensed under the Apache License, Version 2.0. The license text is in
 # LICENSE-APACHE-2.0 in the root of this distribution, the notice as it ships
 # inside the device packs in extras/atdf/LICENSE.microchip. This file is a

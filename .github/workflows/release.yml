@@ -735,8 +735,15 @@ jobs:
         pip install
         build
         --user
+    - name: Build the SVD archive
+      # git ignores it; pyproject.toml includes it in sdist and wheel
+      run: python3 extras/make_svd_zip.py
     - name: Build a binary wheel and a source tarball
       run: python3 -m build
+    - name: Check that the wheel carries the SVD archive
+      # Without it, 'monitor ioregister' and --svdexport would find nothing
+      run: |
+        python3 -c "import glob, sys, zipfile; names = zipfile.ZipFile(glob.glob('dist/*.whl')[0]).namelist(); sys.exit(0 if 'pyavrocd/svd.zip' in names else 'pyavrocd/svd.zip is not in the wheel')"
     - name: Store the distribution packages
       uses: actions/upload-artifact@v4
       with:

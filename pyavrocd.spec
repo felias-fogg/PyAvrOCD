@@ -38,12 +38,17 @@ hiddenimports += collect_submodules('pyavrocd.deviceinfo.devices')
 if platform.uname().system == "Windows":
     hiddenimports += ['libusb_package']
 
-# The SVD files are not read by the server -- monitor.py takes its register
-# descriptions from device_info['svd'], baked into the device modules. Only the
-# IDE's peripheral register view reads them, so they are not bundled here:
-# packer.sh puts the repository's svd/ into the tools package beside bin/, where
-# the cores' platform.txt finds them as {runtime.tools.avr-debugger.path}/svd/.
-datalist : list = []
+# The SVD files travel as one archive, pyavrocd/svd.zip: 'monitor ioregister'
+# reads the MCU's register description from it, and --svdexport writes them all
+# out. It is not committed, so it is built here, on every run, from svd/ -- every
+# PyInstaller call (release.yml, build-armeabihf.yml, by hand) gets a current one
+# without a step of its own. The plain svd/ folder still goes into the Arduino
+# tools package as well (packer.sh), where the cores' platform.txt finds it as
+# {runtime.tools.avr-debugger.path}/svd/.
+import subprocess
+import sys
+subprocess.run([sys.executable, os.path.join('extras', 'make_svd_zip.py')], check=True)
+datalist : list = [(os.path.join('pyavrocd', 'svd.zip'), 'pyavrocd')]
 
 # actions/python-versions builds its CPython unstripped, and PyInstaller bundles
 # libpython as it finds it: the x86_64 and aarch64 artifacts came to 41 MB against

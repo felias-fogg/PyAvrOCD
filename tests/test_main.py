@@ -103,6 +103,7 @@ class TestMain(TestCase):
         mockparse.return_value = (SimpleNamespace(dev="atmega328p",
                                                      webhelp=False,
                                                      version=False,
+                                                     svdexport=None,
                                                      interface="debugwire",
                                                      manage=[],
                                                      tool='dwlink',
@@ -117,6 +118,24 @@ class TestMain(TestCase):
         mockversion.return_value = "VERSION"
         options(["--version"])
         sys.exit.assert_called_once()
+
+    @patch('builtins.print')
+    @patch('pyavrocd.main.sys.exit')
+    @patch('pyavrocd.main.svdzip.export', return_value=['a.svd', 'LICENSE'])
+    def test_options_svdexport(self, mock_export, mock_exit, mocked_print):
+        options(["--svdexport", "~/svd files"])
+        folder = os.path.abspath(os.path.expanduser("~/svd files"))
+        mock_export.assert_called_once_with(folder)
+        mocked_print.assert_any_call(f"2 files written to {folder}")
+        mock_exit.assert_any_call(0)
+
+    @patch('builtins.print')
+    @patch('pyavrocd.main.sys.exit')
+    @patch('pyavrocd.main.svdzip.export', side_effect=OSError("read-only file system"))
+    def test_options_svdexport_fails(self, _mock_export, mock_exit, mocked_print):
+        options(["--svdexport", "/x"])
+        mocked_print.assert_any_call("Could not export the SVD files: read-only file system")
+        mock_exit.assert_any_call(1)
 
     @patch('builtins.print')
     @patch('pyavrocd.main.sys.exit', MagicMock())

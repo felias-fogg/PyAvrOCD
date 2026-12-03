@@ -75,6 +75,9 @@ documentation = "https://pyavrocd.io"
 pyavrocd = 'pyavrocd.main:main'
 
 [tool.poetry]
+# The SVD files, built from svd/ by extras/make_svd_zip.py. Git ignores the archive, and
+# poetry leaves out what git ignores unless it is named here.
+include = [{ path = "pyavrocd/svd.zip", format = ["sdist", "wheel"] }]
 
 [tool.poetry.requires-plugins]
 poetry-plugin-export = ">=1.8"

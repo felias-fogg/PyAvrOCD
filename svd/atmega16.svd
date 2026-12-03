@@ -580,55 +580,16 @@
               </enumeratedValues>
             </field>
             <field>
-              <name>SM</name>
-              <description>Sleep Mode Select</description>
-              <bitRange>[7:4]</bitRange>
+              <name>SM1_0</name>
+              <description>Sleep Mode Select (bits 1..0 of SM)</description>
+              <bitRange>[5:4]</bitRange>
               <access>read-write</access>
-              <writeConstraint>
-                <useEnumeratedValues>true</useEnumeratedValues>
-              </writeConstraint>
-              <enumeratedValues>
-                <enumeratedValue>
-                  <name>IDLE</name>
-                  <description>Idle</description>
-                  <value>0</value>
-                </enumeratedValue>
-                <enumeratedValue>
-                  <name>ADC</name>
-                  <description>ADC Noise Reduction (If Available)</description>
-                  <value>1</value>
-                </enumeratedValue>
-                <enumeratedValue>
-                  <name>PDOWN</name>
-                  <description>Power Down</description>
-                  <value>2</value>
-                </enumeratedValue>
-                <enumeratedValue>
-                  <name>PSAVE</name>
-                  <description>Power Save</description>
-                  <value>3</value>
-                </enumeratedValue>
-                <enumeratedValue>
-                  <name>VAL_0x04</name>
-                  <description>Reserved</description>
-                  <value>8</value>
-                </enumeratedValue>
-                <enumeratedValue>
-                  <name>VAL_0x05</name>
-                  <description>Reserved</description>
-                  <value>9</value>
-                </enumeratedValue>
-                <enumeratedValue>
-                  <name>STDBY</name>
-                  <description>Standby</description>
-                  <value>10</value>
-                </enumeratedValue>
-                <enumeratedValue>
-                  <name>ESTDBY</name>
-                  <description>Extended Standby</description>
-                  <value>11</value>
-                </enumeratedValue>
-              </enumeratedValues>
+            </field>
+            <field>
+              <name>SM2</name>
+              <description>Sleep Mode Select (bit 2 of SM)</description>
+              <bitRange>[7:7]</bitRange>
+              <access>read-write</access>
             </field>
             <field>
               <name>SE</name>

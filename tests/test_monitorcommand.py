@@ -3,8 +3,9 @@ The test suit for the MonitorCommand class
 """
 #pylint: disable=protected-access,missing-function-docstring,consider-using-f-string,invalid-name,line-too-long,missing-class-docstring,too-many-public-methods
 import importlib
+import os
 from unittest import TestCase
-from unittest.mock import MagicMock, call
+from unittest.mock import MagicMock, call, patch
 from pyavrocd.monitor import MonitorCommand, monopts
 from pyavrocd.main import options
 from pyavrocd.errors import FatalError
@@ -363,7 +364,8 @@ class TestMonitorCommand(TestCase):
         self.assertEqual(self.mo.dispatch(['singlestep', 'interruptible']), ("", "Single-stepping is interruptible"))
         self.assertFalse(self.mo._safe)
         self.assertEqual(self.mo.dispatch(['singlestep']), ("", "Single-stepping is interruptible"))
-        self.assertEqual(self.mo.dispatch(['s', 's']), ("", "Single-stepping is interrupt-safe"))
+        self.assertEqual(self.mo.dispatch(['s', 's']), ("", "Ambiguous 'monitor' command string"))  # svdexport
+        self.assertEqual(self.mo.dispatch(['si', 's']), ("", "Single-stepping is interrupt-safe"))
         self.assertTrue(self.mo._safe)
         self.assertEqual(self.mo.dispatch(['single', 'bla']), ("", "Unknown argument in 'monitor' command"))
 
@@ -468,7 +470,9 @@ class TestMonitorIORegister(TestCase):
 
     def setUp(self):
         self.mockdbg = MagicMock()
-        self.mockdbg.device_info = { 'svd' : SVD }
+        reader = patch('pyavrocd.monitor.svdzip.read', return_value=SVD)   # instead of the svd.zip
+        self.svdread = reader.start()
+        self.addCleanup(reader.stop)
         self.mockdbg.get_devicename.return_value = 'atmega328p'
         self.mockdbg.get_architecture.return_value = 'avr8'
         self.mockdbg.masked_registers = []
@@ -476,10 +480,28 @@ class TestMonitorIORegister(TestCase):
                                      self.mockdbg)
         self.mo._arch = 'avr8'
 
+    # --- exporting -------------------------------------------------------
+
+    def test_svdexport(self):
+        with patch('pyavrocd.monitor.svdzip.export', return_value=['a.svd', 'LICENSE']) as export:
+            folder = os.path.abspath("svd files")
+            self.assertEqual(self.mo.dispatch(['svdexport', 'svd', 'files']),
+                             ("", f"2 files written to {folder}"))
+            export.assert_called_once_with(folder)
+
+    def test_svdexport_without_folder(self):
+        self.assertEqual(self.mo.dispatch(['svdexport']),
+                         ("", "The 'svdexport' command requires a folder as argument"))
+
+    def test_svdexport_fails(self):
+        with patch('pyavrocd.monitor.svdzip.export', side_effect=OSError("no space left")):
+            self.assertEqual(self.mo.dispatch(['svdex', '/x']),
+                             ("", "Could not export the SVD files: no space left"))
+
     # --- reading ---------------------------------------------------------
 
     def test_ioreg_without_svd(self):
-        self.mockdbg.device_info = {}
+        self.svdread.return_value = None
         self.assertEqual(self.mo.dispatch(['ioreg', 'TCA0.CNT']),
                              ("", "No SVD information for 'atmega328p'"))
 

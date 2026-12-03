@@ -161,9 +161,9 @@ Other I/O registers cannot be written to without side effects, e.g., registers w
 
 ## SVD mediated access to bitfields in I/O registers
 
-Bitfield access to I/O registers mediated through SVD is sometimes buggy.
+Bitfields whose bits are not contiguous appear in pieces.
 
-The translation from Microchip ATDF files to open-source (ARM) SVD files (when building the base for PyAvrOCD) is not completely lossless. Sometimes, bitfields in AVR MCUs are not continuous, i.e., the bits are sprinkled over the byte of an I/O register. In this case, the generated SVD representation has bitfields that overlap with other bitfields. This is, for example, the case with the WDTCSR in ATmega328P. It may simply be confusing. When you try to assign values to such bitfields, it will get it outright wrong.
+The translation from Microchip ATDF files to open-source (ARM) SVD files is not completely lossless. A few bitfields in AVR MCUs are not contiguous, i.e., their bits are sprinkled over the byte of an I/O register, and an SVD file cannot describe such a field. It is therefore split into its contiguous pieces. For example, the watchdog prescaler WDP in the WDTCSR of the ATmega328P (bits 5, 2, 1, 0) appears as `WDP2_0` (bits 2 to 0) and `WDP3` (bit 5). The pieces can be read and written, but the table of possible values of the whole field is not available.
 
 ## Unsafe exits from debugging
 

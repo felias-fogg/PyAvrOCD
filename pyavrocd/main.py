@@ -47,6 +47,7 @@ from pyavrocd.jtag1backend import Jtag1Backend
 from pyavrocd.backend import DebugBackend, ProbeCandidate
 from pyavrocd.deviceinfo.devices.alldevices import dev_id, dev_iface
 from pyavrocd.monitor import monopts
+from pyavrocd import svdzip
 from pyavrocd.server import RspServer
 
 
@@ -65,6 +66,18 @@ class ExpandAction(argparse.Action):
         expansion : list[str] = IDE_EXPANSIONS[self.dest]
         parser.parse_known_args(expansion, namespace)
         setattr(namespace, self.dest, expansion)
+
+def svd_export_and_exit(target : str) -> None:
+    """--svdexport: write the SVD files of all MCUs into the folder target, then exit"""
+    folder : str = os.path.abspath(os.path.expanduser(target))
+    try:
+        written : list[str] = svdzip.export(folder)
+    except OSError as e:
+        print("Could not export the SVD files: {}".format(e))
+        sys.exit(1)
+    else:
+        print("{} files written to {}".format(len(written), folder))
+        sys.exit(0)
 
 def options(cmd: list[str]) -> argparse.Namespace:
     """
@@ -180,6 +193,10 @@ def options(cmd: list[str]) -> argparse.Namespace:
                             help="Print PyAvrOCD version number and exit",
                             action="store_true")
 
+    parser.add_argument("--svdexport",
+                            metavar="FOLDER",
+                            help="Write the SVD files of all MCUs into FOLDER (e.g., for an IDE) and exit")
+
     parser.add_argument("-x", "--xarg",
                             metavar="XARG",
                             type=str,
@@ -267,6 +284,9 @@ def options(cmd: list[str]) -> argparse.Namespace:
     if args.version:
         print("PyAvrOCD version {}".format(importlib.metadata.version("pyavrocd")))
         sys.exit(0)
+
+    if args.svdexport:
+        svd_export_and_exit(args.svdexport)
 
     questionmark : bool = False
     alldev : list[str]

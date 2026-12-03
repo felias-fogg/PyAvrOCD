@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0
+
+- **Changed:**
+  - The SVD files travel as one archive in the package; the device files no longer carry the SVD data. The executable shrinks from 11.7 to 4.7 MB.
+  - Bitfields whose bits are not contiguous (e.g., WDP in WDTCSR) are split into contiguous pieces in the SVD files (WDP2_0, WDP3) instead of overlapping other bitfields.
+- **Added:**
+  - `--svdexport <folder>` and `monitor svdexport <folder>` write the SVD files of all MCUs into a folder, e.g., for an IDE. The PyPI installation now has them, too.
+- **Fixed:**
+  - JTAG with MPLAB Snap (and presumably PICkit 4): the session end no longer hangs or ends fatally when a software breakpoint is still in flash.
+
 ## 2.1.0 (26-Nov-2026)
 
 - **Changed:**
