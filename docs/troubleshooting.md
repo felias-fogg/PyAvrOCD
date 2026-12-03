@@ -39,7 +39,7 @@ Disconnect all debug probes except for the one you want to use or use the `--too
 
 ### `More than one serial port`
 
-If you intend to use dw-link or another serial-port-based debug probe, only one USB serial port can be connected to the host, or you have to specify the port of the probe using the `-u` or `--usbsn` option.
+If you intend to use dw-link or another serial-port-based debug probe, only one USB serial port can be connected to the host, or you have to specify the port of the probe using the `-u` or `--usbsn` option. If you are using an IDE, you can use a [configuration file](command-line-options.md#providing-command-line-options-in-configuration-files) to do that.
 
 ### `No dw-link (version 7 or later) answers on ...`
 
