@@ -10,7 +10,7 @@ For most of the error messages, it should be obvious what to do. However, there 
 
 ### `Apple could not verify “...” is free of malware that may harm your Mac or compromise your privacy.`
 
-This is an error message you may get under macOS as popup message. It happens when you download executables with a browser or from e-mail, which sets a particular extended attribute. You can remove this extended attribute from the file `FILE` as follows. Afterward, macOS will start these executables without any problems.
+This is an error message you may get under macOS as a popup message. It happens when you download non-notarized executables with a browser or from e-mail, which sets a particular extended attribute. You can remove this extended attribute from the file `FILE` as follows. Afterward, macOS will start these executables without any problems.
 
 
 ```bash
@@ -19,7 +19,7 @@ $ xattr -d com.apple.quarantine FILE
 
 ### `OpenOCD: GDB Server Quit Unexpectedly. See gdb-server output for more details.`
 
-This message appears in a popup message inside Arduino IDE 2. Select the gdb-server console in order to see what has happened. As mentioned above, the log messages marked `[CRITICAL]` will give you a clue as to what went wrong.
+This message appears as a popup message inside Arduino IDE 2. Select the gdb-server console in order to see what has happened. As mentioned above, the log messages marked `[CRITICAL]` will give you a clue as to what went wrong.
 
 ### `Request 2 cancelled on connection close`
 
