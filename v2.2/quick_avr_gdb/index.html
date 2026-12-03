@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://pyavrocd.io/v2.2/quick_avr_gdb/" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>AVR-GDB - PyAvrOCD</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../style.css" rel="stylesheet" />
+        <link href="../css/version-select.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "AVR-GDB";
+        var mkdocs_page_input_path = "quick_avr_gdb.md";
+        var mkdocs_page_url = "/v2.2/quick_avr_gdb/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> PyAvrOCD
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption"><span class="caption-text">Coverage</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../supported-mcus/">MCUs</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../supported-boards/">Boards</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../supported-debuggers/">Debug probes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../supported-simulator/">Simulator</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../supported-platforms/">Platforms</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../supported-ides/">IDEs</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../supporting-packages/">Arduino packages</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Quickstart Guides</span></p>
+              <ul class="current">
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">AVR-GDB</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#step-1-set-up-the-install-folder">Step 1: Set up the install folder</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#step-2-install-the-gdb-server">Step 2: Install the GDB server</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#step-3-install-other-auxiliary-software">Step 3: Install other auxiliary software</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#step-4-prepare-the-board">Step 4: Prepare the board</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#step-5-set-the-right-fuses">Step 5: Set the right fuses</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#step-6-compile-the-source-for-debugging">Step 6: Compile the source for debugging</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#step-7-start-a-debugging-session">Step 7: Start a debugging session</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#step-8-start-over-or-terminate-the-debugging-session">Step 8: Start over or terminate the debugging session</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#step-9-restore-the-original-state-of-the-target">Step 9: Restore the original state of the target</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../quick_arduino/">Arduino IDE 2</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../quick_pio/">PlatformIO</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Installation</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../install/">PyAvrOCD</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../debugging-software/">Debugging software</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Usage</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../board-preparation/">Preparing the target board</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../fuse-preparation/">Setting the right fuses</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../connect-to-target/">Connecting to the target</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../compilation-options/">Compiling the program</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../command-line-options/">Invoking the server</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../debugging/">Debugging on the target</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../persistent/">Persistent debugging</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../monitor-commands/">Monitor commands</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../restore-original-state/">Restoring the target</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../troubleshooting/">Troubleshooting</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Caveats</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../disclaimer/">Disclaimer</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../limitations/">Limitations</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">About</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../license-link/">License</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../release-notes/">Release notes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../contributing/">Contributing</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../credits-link/">Credits</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../code_of_conduct-link/">Code of conduct</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../privacy/">Privacy policy</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../contact/">Contact</a>
+                  </li>
+                  <li class="toctree-l1"><a class="" href="https://github.com/felias-fogg/PyAvrOCD">GitHub repo</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">PyAvrOCD</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Quickstart Guides</li>
+      <li class="breadcrumb-item active">AVR-GDB</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/felias-fogg/PyAvrOCD/blob/main/docs/quick_avr_gdb.md" class="icon icon-github"> Edit on GitHub</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="quickstart-guide-avr-gdb">Quickstart Guide: AVR-GDB</h1>
+<p>This quickstart guide covers the steps necessary to integrate CLI debugging into  your existing workflow, assuming that the following ingredients are already in place and working:</p>
+<ol>
+<li>The avr-gcc toolchain necessary to produce the binary in the form of an ELF file.</li>
+<li>A target board with a <a href="../supported-debuggers/">supported AVR MCU</a> on it.</li>
+<li>A <a href="../supported-debuggers/">supported programmer/debugger</a> that is able to flash the binary onto the target.</li>
+</ol>
+<p>If that all works, you are only a few steps away from debugging the program on the chip.</p>
+<h3 id="step-1-set-up-the-install-folder">Step 1: Set up the install folder</h3>
+<p>Let us assume that you plan to install all the needed software into the folder <code>~/.local/bin</code>, which you might need to create. Then add <code>~/.local/bin</code> to your <code>PATH</code> variable. If you had installed PyAvrOCD before, you want to clean up before reinstalling.</p>
+<p>For <strong>Windows</strong> in PowerShell:</p>
+<pre><code class="language-bash">rm ~/.local/bin/pyavrocd*
+</code></pre>
+<p>For <strong>macOS</strong> and <strong>Linux</strong>:</p>
+<pre><code>rm -rf ~/.local/bin/pyavrocd*
+</code></pre>
+<h3 id="step-2-install-the-gdb-server">Step 2: Install the GDB server</h3>
+<p>Navigate to the following GitHub release page in your browser:</p>
+<pre><code class="language-url">https://github.com/felias-fogg/PyAvrOCD/releases/latest/
+</code></pre>
+<p>Then download <code>pyavrocd-*.tar.gz</code> for the appropriate platform into your <code>~/Downloads</code> folder, change into the destination folder <code>~/.local/bin</code> and extract the tar archive:</p>
+<pre><code class="language-bash">cd ~/.local/bin
+tar -xvzf ~/Downloads/pyavrocd-&lt;platform&gt;.tar.gz
+</code></pre>
+<p>On <strong>macOS</strong>, you need to remove the quarantine extended attribute afterward:</p>
+<pre><code class="language-bash">xattr -rd com.apple.quarantine tool/
+</code></pre>
+<p>Move the server and its utility files to their destination and clean up:</p>
+<pre><code class="language-bash">mv tool/pyavrocd* .
+rm tool/*
+rmdir tool
+</code></pre>
+<h3 id="step-3-install-other-auxiliary-software">Step 3: Install other auxiliary software</h3>
+<p>Additionally to the server, the GDB client for AVR is needed: <strong>avr-gdb</strong>. You may want to use the client installed on your platform, or you can download a patched, quite recent version and install it similarly to the way pyavrocd is installed. You find it at:</p>
+<pre><code class="language-url">https://github.com/felias-fogg/avr-gdb/releases/latest/
+</code></pre>
+<p>If you are looking for a GUI tool that helps to manage fuses, then <strong>GUIDude</strong>, which builds on libavrdude, may be the tool you are looking for:</p>
+<pre><code class="language-url">https://github.com/felias-fogg/guidude/releases/latest/
+</code></pre>
+<h3 id="step-4-prepare-the-board">Step 4: Prepare the board</h3>
+<p>If the debug interface you will use is <strong>debugWIRE</strong> or <strong>UPDI</strong>, make sure that there are no capacitive or resistive loads on the RESET line or UPDI line, respectively. Also, no other devices should be connected to these lines.</p>
+<p>If you are going to use <strong>JTAG</strong>, then all four JTAG lines should be free, i.e., not connected to anything. In addition, it is necessary to enable the <code>JTAGEN</code> fuse, which enables the use of the JTAG pins (and disables its ordinary uses). The factory default is that the JTAG pins are enabled, but this may vary with boards. Programming this fuse can only be done using the SPI interface.</p>
+<h3 id="step-5-set-the-right-fuses">Step 5: Set the right fuses</h3>
+<p>For <strong>debugWIRE</strong>, the <em>debugWIRE-enable</em> fuse <code>DWEN</code> must be activated, and it is necessary to power-cycle the MCU afterward. For <strong>JTAG</strong>, the mentioned <code>JTAGEN</code> and the <em>on-chip-debugger</em> fuse <code>OCDEN</code> need to be activated. For <strong>UPDI</strong>, no such fuse settings are required.</p>
+<p>Additionally, for <strong>all debug interfaces</strong>, the <em>bootloader-reset</em>, the <em>EEPROM save</em>,  the <em>timer</em> fuses, and <em>lockbits</em> may need adjustments. The <a href="../fuse-preparation/">section on fuse settings</a> provides an overview. The suggestion is to leave fuse management to PyAvrOCD by using the option <code>--manage all</code>, but only after you have understood what you are signing up to when using this option!</p>
+<h3 id="step-6-compile-the-source-for-debugging">Step 6: Compile the source for debugging</h3>
+<p>When compiling, make sure to set a few important compiler switches when creating a <em>debug build</em>:</p>
+<ul>
+<li><code>-ggdb3</code> inserts debugging information into the ELF file that is necessary for source-level debugging.</li>
+<li><code>-Og</code>: This is the optimization level to support debugging. When you use other optimization levels, the program structure san change in ways that make source-level debugging confusing.</li>
+<li><code>-DDEBUG</code> defines the symbol <code>DEBUG</code>, which could be used to compile the source differently when debugging is activated.</li>
+</ul>
+<p>There are a few options one should avoid:</p>
+<ul>
+<li><code>-mrelax</code> is a linker switch that leads to serious distortion of the line number information.</li>
+<li><code>-flto</code> activates link-time optimization, which should be avoided if possible. It strips away debugging information from objects and removes all global variables from the global scope of the debugger.</li>
+</ul>
+<h3 id="step-7-start-a-debugging-session">Step 7: Start a debugging session</h3>
+<p>Before you start, make a note of the fuse setting, which you may want to restore after debugging. Similarly, make sure that you have a copy of the bootloader since it will probably be deleted.</p>
+<p>Make sure that only one debug probe is connected to the host when you start the debugging session. Then, if you want to debug on an ATmega328P, start the session as follows:</p>
+<pre><code class="language-bash">pyavrocd --device atmega328p --manage all
+</code></pre>
+<p>More command line options can be found in the section on <a href="../command-line-options/">invoking the server</a>.</p>
+<p>The above command will start the GDB server:</p>
+<pre><code class="language-quote">[INFO] This is PyAvrOCD version 2.1.0
+[INFO] Connected to MPLAB Snap ICD CMSIS-DAP, SN: 021038102RYN
+[INFO] Starting GDB server
+[INFO] Looking for device atmega328p
+[INFO] Nvm instance created, iface: debugwire, HWBPs: 1, arch: avr8
+[INFO] Managing fuses: bootrst, dwen, lockbits, eesave
+[INFO] Listening on port 2000 for gdb connection
+</code></pre>
+<p>In another terminal window, you can now start a GDB session, providing the name of the ELF file as an argument. Note that initially, debugWIRE is not enabled and power-cycling is necessary:</p>
+<pre><code>$ avr-gdb cblink.elf
+GNU gdb (GDB) 17.2.2
+Copyright (C) 2025 Free Software Foundation, Inc.
+...
+Reading symbols from cblink.elf...
+(gdb) target remote :2000
+Remote debugging using :2000
+0x00000000 in __vectors ()
+(gdb) monitor debugwire
+debugWIRE is disabled
+(gdb) load
+❌️ Error erasing flash with vFlashErase packet
+(gdb) monitor debugwire enable
+*** Please power-cycle the target system ***
+*** Power-down recognized. Apply power again! ***
+debugWIRE is enabled
+(gdb) load
+Loading section .text, size 0xf6 lma 0x0
+Start address 0x00000000, load size 246
+Transfer rate: 1 KB/sec, 246 bytes/write.
+(gdb) list
+26
+27
+28  int main(void) {
+29
+30    // Init
+31    setBit(LED1_DDR, LED1);                      /* set LED pin for output */
+32    setBit(LED2_DDR, LED2);                      /* set LED pin for output */
+33
+34    // Mainloop
+35    while (1) {
+(gdb)
+36      episode();
+37    }
+38    return 0;                                          /* end mainloop */
+39  }
+(gdb) b 36
+Breakpoint 1 at 0xec: file cblink.c, line 36.
+Note: automatically using hardware breakpoints for read-only addresses.
+(gdb) continue
+Continuing.
+
+Breakpoint 1, main () at cblink.c:36
+36      episode();
+(gdb) continue
+Continuing.
+
+Breakpoint 1, main () at cblink.c:36
+36      episode();
+(gdb) step
+episode () at cblink.c:17
+17    setBit(LED1_PORT, LED1);
+(gdb) quit
+A debugging session is active.
+
+    Inferior 1 [Remote target] will be detached.
+
+Quit anyway? (y or n) y
+Detaching from program: /Users/nebel/GitHub/DEBUG/PyAvrOCD/tests/end-to-end/sketches/cblink/cblink.elf, Remote target
+Ending remote debugging.
+[Inferior 1 (Remote target) detached]
+</code></pre>
+<p>Note that after ending the debug session, debugWIRE mode is still activated. You need to deactivate it explicitly using <code>monitor debugwire disable</code> before leaving the GDB session.</p>
+<p>A list of the most important GDB commands can be found in this <a href="https://darkdust.net/files/GDB%20Cheat%20Sheet.pdf">cheat sheet</a>. PyAvrOCD's monitor commands are listed in the <a href="../monitor-commands/">respective section</a>.</p>
+<h3 id="step-8-start-over-or-terminate-the-debugging-session">Step 8: Start over or terminate the debugging session</h3>
+<p>You can now edit the source file and then start debugging again. This time, it is not necessary to activate debugWIRE. Note, however, that while debugWIRE mode is active, you cannot change any fuses or upload code using the ordinary SPI interface. For the other debug interfaces, things are simpler. You are always back to normal mode once you terminate the debug session.</p>
+<h3 id="step-9-restore-the-original-state-of-the-target">Step 9: Restore the original state of the target</h3>
+<p>Once debugging has been finished, you may need to restore the original state of the target board. Physically, this may involve resoldering a solder bridge or adding back a capacitor. In addition, you may want to restore the fuses to their state before you started debugging. And finally, you may want to reflash the bootloader.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../supporting-packages/" class="btn btn-neutral float-left" title="Arduino packages"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../quick_arduino/" class="btn btn-neutral float-right" title="Arduino IDE 2">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/felias-fogg/PyAvrOCD" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+        </span>
+    
+    
+      <span><a href="../supporting-packages/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../quick_arduino/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+      <script src="../js/version-select.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
