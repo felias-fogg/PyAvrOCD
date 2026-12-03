@@ -27,7 +27,7 @@ When using Arduino IDE 2, you can type such commands into the last line of the `
 | `monitor` `timers` [`run` \| `freeze`]                       | Timers can either be `frozen` when execution is stopped, or they can `run` freely. The latter option is helpful when PWM output is crucial, and it is the default. Changing the timer mode will imply an MCU reset. Note that on (U)PDI targets, the timers are always frozen when the CPU is stopped. |
 | `monitor` `verify` [`enable `\|` disable`]                   | Verify flash after loading each flash page. The default setting is for this option to be `enable`d. |
 | `monitor` `version`                                          | Show version number of PyAvrOCD.                             |
-<!-- | `monitor` `watchpoints` [`all` \|`software` \|`hardware`]    | <a id=monitor-wp></a>Restricts the kind of watchpoints that can be used. Either `all` types are permitted, only `software` watchpoints (emulated in PyAvrOCD) are allowed, or only `hardware` watchpoints can be used. Using `all` kinds is the default. | -->
+
 
 All commands can, as usual, be abbreviated. For example, `mo de e` is equivalent to `monitor debugwire enable`. If you use a command without an argument, the current setting is printed.
 
