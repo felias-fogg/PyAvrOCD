@@ -154,30 +154,30 @@ MCUs marked with an asterisk are supported by the [simulator simavr](supported-s
 | **ATtiny13A**\* | debugWIRE | [MicroCore](supporting-packages.md#microcore) |
 | <s>ATtiny15</s> | – | – |
 | <s>ATtiny20</s> | – | – |
-| **ATtiny24**\* | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
-| ATtiny24A | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
-| **ATtiny25**\* | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
+| **ATtiny24**\* | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
+| ATtiny24A | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
+| **ATtiny25**\* | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
 | <s>ATtiny26</s> | – | [TinyCore](supporting-packages.md#tinycore) |
 | <s>ATtiny40</s> | – | – |
-| **ATtiny43U** | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
-| ATtiny44\* | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
-| **ATtiny44A** | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
-| **ATtiny45**\* | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
-| **ATtiny48** | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
-| **ATtiny84**\* | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
-| **ATtiny84A** | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
-| **ATtiny85**\* | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
-| **ATtiny87** | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
-| **ATtiny88** | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
+| **ATtiny43U** | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
+| ATtiny44\* | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
+| **ATtiny44A** | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
+| **ATtiny45**\* | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
+| **ATtiny48** | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
+| **ATtiny84**\* | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
+| **ATtiny84A** | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
+| **ATtiny85**\* | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
+| **ATtiny87** | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
+| **ATtiny88** | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
 | <s>ATtiny102</s> | – | – |
 | <s>ATtiny104</s> | – | – |
-| **ATtiny167** | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
+| **ATtiny167** | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
 | **ATtiny202** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
 | **ATtiny204** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
 | **ATtiny212** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
 | **ATtiny214** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
-| ATtiny261 | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
-| **ATtiny261A** | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
+| ATtiny261 | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
+| **ATtiny261A** | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
 | **ATtiny402** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
 | **ATtiny404** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
 | **ATtiny406** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
@@ -188,9 +188,9 @@ MCUs marked with an asterisk are supported by the [simulator simavr](supported-s
 | **ATtiny424** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
 | **ATtiny426** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
 | <u>ATtiny427</u> | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
-| **ATtiny441** | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
-| ATtiny461 | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
-| **ATtiny461A** | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
+| **ATtiny441** | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
+| ATtiny461 | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
+| **ATtiny461A** | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
 | **ATtiny804** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
 | **ATtiny806** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
 | ATtiny807 | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
@@ -200,10 +200,10 @@ MCUs marked with an asterisk are supported by the [simulator simavr](supported-s
 | **ATtiny824** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
 | **ATtiny826** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
 | <u>ATtiny827</u> | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
-| **ATtiny828** | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
-| **ATtiny841** | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
-| ATtiny861 | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
-| **ATtiny861A** | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
+| **ATtiny828** | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
+| **ATtiny841** | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
+| ATtiny861 | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
+| **ATtiny861A** | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
 | **ATtiny1604** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
 | **ATtiny1606** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
 | **ATtiny1607** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
@@ -213,15 +213,15 @@ MCUs marked with an asterisk are supported by the [simulator simavr](supported-s
 | **ATtiny1624** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
 | **ATtiny1626** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
 | <u>ATtiny1627</u> | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
-| **ATtiny1634**\* | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
-| **ATtiny2313**\* | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
-| **ATtiny2313A**\* | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
+| **ATtiny1634**\* | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
+| **ATtiny2313**\* | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
+| **ATtiny2313A**\* | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
 | **ATtiny3216** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
 | **ATtiny3217** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
 | **ATtiny3224** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
 | **ATtiny3226** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
 | **ATtiny3227** | UPDI | [megaTinyCore (debug-configured)](supporting-packages.md#megatinycore) |
-| **ATtiny4313**\* | debugWIRE | [TinyCore](supporting-packages.md#tinycore), [ATTinyCore (debug-configured)](supporting-packages.md#attinycore) |
+| **ATtiny4313**\* | debugWIRE | [TinyCore](supporting-packages.md#tinycore) |
 | AVR16DD14 | UPDI | [DxCore (debug-configured)](supporting-packages.md#dxcore) |
 | AVR16DD20 | UPDI | [DxCore (debug-configured)](supporting-packages.md#dxcore) |
 | **AVR16DD28** | UPDI | [DxCore (debug-configured)](supporting-packages.md#dxcore) |
