@@ -45,76 +45,6 @@
               <ul class="current">
                   <li class="toctree-l1 current"><a class="reference internal current" href="#">MCUs</a>
     <ul class="current">
-    <li class="toctree-l2"><a class="reference internal" href="#classic-attinys">Classic ATtinys</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#attinys-supported-by-microcore">ATtinys supported by MicroCore</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#attinys-supported-by-tinycore-and-attinycore-debug-configured">ATtinys supported by TinyCore and ATTinyCore (debug-configured)</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#other-attinys-without-a-debug-interface">Other ATtinys without a debug interface</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#modern-attinys">Modern ATtinys</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#attiny-0-series-supported-by-megatinycore-debug-configured">ATtiny 0-series supported by megaTinyCore (debug-configured)</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#attiny-1-series-supported-by-megatinycore-debug-configured">ATtiny 1-series supported by megaTinyCore (debug-configured)</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#attiny-2-series-supported-by-megatinycore-debug-configured">ATtiny 2-series supported by megaTinyCore (debug-configured)</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#classic-atmegas">Classic ATmegas</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#atmegas-supported-by-minicore">ATmegas supported by MiniCore</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#atmegas-supported-by-xminicore">ATmegas supported by XMiniCore</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#atmegas-supported-by-mightycore">ATmegas supported by MightyCore</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#atmegas-supported-by-megacore">ATmegas supported by MegaCore</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#atmega-supported-by-majorcore">ATmega supported by MajorCore</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#atmegas-supported-by-avrdebugger">ATmegas supported by AvrDebugger</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#other-atmegas-with-debugwire-interface">Other ATmegas with debugWIRE interface</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#other-atmegas-with-jtag-interface">Other ATmegas with JTAG interface</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#modern-atmegas">Modern ATmegas</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#atmegas-supported-by-megacorex">ATmegas supported by MegaCoreX</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#atmega-supported-by-megaavrdebugger">ATmega supported by megaAvrDebugger</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#avr-dx-ex-lx-sx-devices">AVR Dx-, Ex-, Lx-, Sx- devices</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#avr-da-series-supported-by-dxcore-debug-configured">AVR DA series supported by DxCore (debug-configured)</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#avr-db-series-supported-by-dxcore-debug-configured">AVR DB series supported by DxCore (debug-configured)</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#avr-dd-series-supported-by-dxcore-debug-configured">AVR DD series supported by DxCore (debug-configured)</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#avr-du-series-supported-by-dxcore-debug-configured">AVR DU series supported by DxCore (debug-configured)</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#avr-ea-series-supported-by-dxcore-debug-configured">AVR EA series supported by DxCore (debug-configured)</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#avr-eb-series-supported-by-dxcore-debug-configured">AVR EB series supported by DxCore (debug-configured)</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#avr-la-series">AVR LA series</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#avr-sd-series">AVR SD series</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#xmegas">XMegas</a>
-    </li>
     </ul>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../supported-boards/">Boards</a>
@@ -221,382 +151,1516 @@
             <div class="section" itemprop="articleBody">
               
                 <h1 id="supported-mcus">Supported MCUs</h1>
-<p>This is the list of the AVR MCUs that should be compatible with PyAvrOCD. MCUs tested with PyAvrOCD are marked in bold. MCUs known not to work with PyAvrOCD are struck out. Underlined MCUs are sitting on my desk and are waiting to be tested. All other MCUs listed are supposed to be compatible because their close cousins are. However, this assumption can be wrong, as I have experienced repeatedly.</p>
+<p>This is the list of the AVR MCUs that are supposedly compatible with
+PyAvrOCD. MCUs tested with PyAvrOCD are marked in bold.  Underlined MCUs are sitting on my desk and are waiting to be
+tested. MCUs known not to work with PyAvrOCD are struck out. All other MCUs listed are most probably compatible because their
+close cousins are. However, this assumption can be wrong, as I have experienced repeatedly.</p>
 <p>MCUs marked with an asterisk are supported by the <a href="../supported-simulator/">simulator simavr</a>.</p>
-<p>The list is structured by the Arduino packages that support the chips, where some of the MCUs are supported by more than one package. If you want to know whether a particular chip is supported, simply use the search function.</p>
-<h2 id="classic-attinys">Classic ATtinys</h2>
-<h3 id="attinys-supported-by-microcore">ATtinys supported by <a href="../supporting-packages/#microcore">MicroCore</a></h3>
-<ul>
-<li>ATtiny13*, <strong>ATtiny13A</strong>*</li>
-</ul>
-<p>Because of its limited flash memory, debugging a sketch on an ATtiny13(A) is rather challenging.</p>
-<h3 id="attinys-supported-by-tinycore-and-attinycore-debug-configured">ATtinys supported by <a href="../supporting-packages/#tinycore">TinyCore</a> and <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></h3>
-<ul>
-<li><strong>ATtiny43U</strong></li>
-<li><strong>ATtiny2313*</strong>, <strong>ATtiny2313A*</strong></li>
-<li><strong>ATtiny4313*</strong></li>
-<li><strong>ATtiny24*</strong>, ATtiny24A,</li>
-<li>ATtiny44*, <strong>ATtiny44A</strong></li>
-<li><strong>ATtiny84*</strong>, <strong>ATtiny84A</strong></li>
-<li><strong>ATtiny441</strong></li>
-<li><strong>ATtiny841</strong></li>
-<li><strong>ATtiny25</strong>*</li>
-<li><strong>ATtiny45</strong>*</li>
-<li><strong>ATtiny85</strong>*</li>
-<li>ATtiny261, <strong>ATtiny261A</strong>,</li>
-<li>ATtiny461, <strong>ATtiny461A</strong>,</li>
-<li>ATtiny861, <strong>ATtiny861A</strong></li>
-<li><strong>ATtiny87</strong></li>
-<li><strong>ATtiny167</strong></li>
-<li><strong>ATtiny828</strong></li>
-<li><strong>ATtiny48</strong></li>
-<li><strong>ATtiny88</strong></li>
-<li><strong>ATtiny1634</strong>*</li>
-</ul>
-<h3 id="other-attinys-without-a-debug-interface">Other ATtinys without a debug interface</h3>
-<ul>
-<li><s>ATtiny4, ATtiny5, ATtiny9, ATtiny10</s></li>
-<li><s>ATtiny11, ATtiny12, ATtiny15</s></li>
-<li><s>ATtiny20 </s>, <s>ATtiny40</s></li>
-<li><s>ATtiny22</s></li>
-<li><s>ATtiny26</s></li>
-<li><s>ATtiny28</s></li>
-<li><s>ATtiny102, ATtiny104</s></li>
-</ul>
-<h2 id="modern-attinys">Modern ATtinys</h2>
-<h3 id="attiny-0-series-supported-by-megatinycore-debug-configured">ATtiny 0-series supported by <a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></h3>
-<ul>
-<li><strong>ATtiny202</strong></li>
-<li>
-<p><strong>ATtiny402</strong></p>
+<table>
+<thead>
+<tr>
+<th>MCU</th>
+<th>Debug interface</th>
+<th>Debug-capable Arduino package</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AT90CAN32</strong></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><strong>AT90CAN64</strong></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><strong>AT90CAN128</strong></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>AT90PWM1</td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td><u>AT90PWM2B</u></td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td>AT90PWM3</td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td>AT90PWM3B</td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td><u>AT90PWM81</u></td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td>AT90PWM161</td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td><u>AT90PWM216</u></td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td>AT90PWM316</td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td>AT90USB82</td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>AT90USB162</strong>*</td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td>AT90USB646</td>
+<td>JTAG</td>
+<td>–</td>
+</tr>
+<tr>
+<td>AT90USB647</td>
+<td>JTAG</td>
+<td>–</td>
+</tr>
+<tr>
+<td><u>AT90USB1286</u></td>
+<td>JTAG</td>
+<td>–</td>
+</tr>
+<tr>
+<td>AT90USB1287</td>
+<td>JTAG</td>
+<td>–</td>
+</tr>
+<tr>
+<td><s>ATmega8</s>*</td>
+<td>–</td>
+<td><a href="../supporting-packages/#minicore">MiniCore</a></td>
+</tr>
+<tr>
+<td><s>ATmega8A</s></td>
+<td>–</td>
+<td><a href="../supporting-packages/#minicore">MiniCore</a></td>
+</tr>
+<tr>
+<td><u>ATmega8HVA</u></td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td><u>ATmega8U2</u></td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>ATmega16</strong>*<sup id="fnref:2"><a class="footnote-ref" href="#fn:2">2</a></sup></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#mightycore">MightyCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega16A</strong><sup id="fnref2:2"><a class="footnote-ref" href="#fn:2">2</a></sup></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#mightycore">MightyCore</a></td>
+</tr>
+<tr>
+<td>ATmega16HVA</td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td><u>ATmega16HVB</u></td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td>ATmega16HVBrevB</td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td>ATmega16M1*</td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td>ATmega16U2</td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td>ATmega16U4</td>
+<td>JTAG</td>
+<td>–</td>
+</tr>
+<tr>
+<td>ATmega32*</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#mightycore">MightyCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega32A</strong></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#mightycore">MightyCore</a></td>
+</tr>
+<tr>
+<td>ATmega32C1</td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td>ATmega32HVB</td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td>ATmega32HVBrevB</td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td><u>ATmega32M1</u></td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td><u>ATmega32U2</u></td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>ATmega32U4</strong>*</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#avrdebugger">AvrDebugger</a></td>
+</tr>
+<tr>
+<td><strong><s>ATmega48</s></strong>*<sup id="fnref:1"><a class="footnote-ref" href="#fn:1">1</a></sup></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#minicore">MiniCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega48A</strong></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#minicore">MiniCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega48P</strong>*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#minicore">MiniCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega48PA</strong>*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#minicore">MiniCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega48PB</strong></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#minicore">MiniCore</a></td>
+</tr>
+<tr>
+<td>ATmega64<sup id="fnref3:2"><a class="footnote-ref" href="#fn:2">2</a></sup></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega64A</strong><sup id="fnref4:2"><a class="footnote-ref" href="#fn:2">2</a></sup></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega64C1</td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td>ATmega64HVE2</td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td><u>ATmega64M1</u>*</td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td>ATmega64RFR2</td>
+<td>JTAG</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong><s>ATmega88</s></strong>*<sup id="fnref2:1"><a class="footnote-ref" href="#fn:1">1</a></sup></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#minicore">MiniCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega88A</strong></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#minicore">MiniCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega88P</strong>*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#minicore">MiniCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega88PA</strong>*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#minicore">MiniCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega88PB</strong></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#minicore">MiniCore</a></td>
+</tr>
+<tr>
+<td>ATmega128*</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega128A</strong></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega128RFA1*</td>
+<td>JTAG</td>
+<td>–</td>
+</tr>
+<tr>
+<td>ATmega128RFR2*</td>
+<td>JTAG</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>ATmega162</strong></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#majorcore">MajorCore</a></td>
+</tr>
+<tr>
+<td>ATmega164A</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#mightycore">MightyCore</a></td>
+</tr>
+<tr>
+<td>ATmega164P*</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#mightycore">MightyCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega164PA</strong>*</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#mightycore">MightyCore</a></td>
+</tr>
+<tr>
+<td>ATmega165A</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega165P</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega165PA</strong></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega168</strong>*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#minicore">MiniCore</a>, <a href="../supporting-packages/#avrdebugger">AvrDebugger</a></td>
+</tr>
+<tr>
+<td><strong>ATmega168A</strong></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#minicore">MiniCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega168P</strong>*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#minicore">MiniCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega168PA</strong>*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#minicore">MiniCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega168PB</strong></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#minicore">MiniCore</a>, <a href="../supporting-packages/#xminicore">XMiniCore</a></td>
+</tr>
+<tr>
+<td>ATmega169A</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega169P</strong></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega169PA</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><u>ATmega256RFR2</u></td>
+<td>JTAG</td>
+<td>–</td>
+</tr>
+<tr>
+<td>ATmega324A*</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#mightycore">MightyCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega324P</strong>*</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#mightycore">MightyCore</a></td>
+</tr>
+<tr>
+<td>ATmega324PA*</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#mightycore">MightyCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega324PB</strong></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#mightycore">MightyCore</a></td>
+</tr>
+<tr>
+<td>ATmega325</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega325A</strong></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega325P</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega325PA</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega328</strong>*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#minicore">MiniCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega328P</strong>*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#minicore">MiniCore</a>, <a href="../supporting-packages/#xminicore">XMiniCore</a>, <a href="../supporting-packages/#avrdebugger">AvrDebugger</a></td>
+</tr>
+<tr>
+<td><strong>ATmega328PB</strong>*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#minicore">MiniCore</a>, <a href="../supporting-packages/#xminicore">XMiniCore</a></td>
+</tr>
+<tr>
+<td>ATmega329<sup id="fnref5:2"><a class="footnote-ref" href="#fn:2">2</a></sup></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega329A<sup id="fnref6:2"><a class="footnote-ref" href="#fn:2">2</a></sup></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega329P</strong><sup id="fnref7:2"><a class="footnote-ref" href="#fn:2">2</a></sup></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega329PA<sup id="fnref8:2"><a class="footnote-ref" href="#fn:2">2</a></sup></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega406</td>
+<td>JTAG</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>ATmega640</strong></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega644</strong>*</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#mightycore">MightyCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega644A</strong></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#mightycore">MightyCore</a></td>
+</tr>
+<tr>
+<td>ATmega644P*</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#mightycore">MightyCore</a></td>
+</tr>
+<tr>
+<td>ATmega644PA</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#mightycore">MightyCore</a></td>
+</tr>
+<tr>
+<td>ATmega644RFR2</td>
+<td>JTAG</td>
+<td>–</td>
+</tr>
+<tr>
+<td>ATmega645</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega645A</strong></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega645P</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega649</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega649A</strong></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega649P</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega808</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megacorex">MegaCoreX</a></td>
+</tr>
+<tr>
+<td><strong>ATmega809</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megacorex">MegaCoreX</a></td>
+</tr>
+<tr>
+<td><strong>ATmega1280</strong>*</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a>, <a href="../supporting-packages/#avrdebugger">AvrDebugger</a></td>
+</tr>
+<tr>
+<td><strong>ATmega1281</strong>*</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega1284*</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#mightycore">MightyCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega1284P</strong>*</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#mightycore">MightyCore</a></td>
+</tr>
+<tr>
+<td>ATmega1284RFR2</td>
+<td>JTAG</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>ATmega1608</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megacorex">MegaCoreX</a></td>
+</tr>
+<tr>
+<td><strong>ATmega1609</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megacorex">MegaCoreX</a></td>
+</tr>
+<tr>
+<td><strong>ATmega2560</strong>*</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a>, <a href="../supporting-packages/#avrdebugger">AvrDebugger</a></td>
+</tr>
+<tr>
+<td><strong>ATmega2561</strong>*</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega2564RFR2</td>
+<td>JTAG</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>ATmega3208</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megacorex">MegaCoreX</a></td>
+</tr>
+<tr>
+<td><strong>ATmega3209</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megacorex">MegaCoreX</a></td>
+</tr>
+<tr>
+<td>ATmega3250</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega3250A<sup id="fnref9:2"><a class="footnote-ref" href="#fn:2">2</a></sup></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega3250P</strong><sup id="fnref10:2"><a class="footnote-ref" href="#fn:2">2</a></sup></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega3250PA<sup id="fnref11:2"><a class="footnote-ref" href="#fn:2">2</a></sup></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega3290</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega3290A</strong></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega3290P</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega3290PA</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega4808</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megacorex">MegaCoreX</a></td>
+</tr>
+<tr>
+<td><strong>ATmega4809</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megacorex">MegaCoreX</a>, <a href="../supporting-packages/#megaavrdebugger">megaAvrDebugger</a></td>
+</tr>
+<tr>
+<td>ATmega6450</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega6450A</strong></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega6450P</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega6490</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><strong>ATmega6490A</strong></td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td>ATmega6490P</td>
+<td>JTAG</td>
+<td><a href="../supporting-packages/#megacore">MegaCore</a></td>
+</tr>
+<tr>
+<td><s>ATmega8515</s></td>
+<td>–</td>
+<td><a href="../supporting-packages/#majorcore">MajorCore</a></td>
+</tr>
+<tr>
+<td><s>ATmega8535</s></td>
+<td>–</td>
+<td><a href="../supporting-packages/#mightycore">MightyCore</a></td>
+</tr>
+<tr>
+<td>ATmegaS64M1</td>
+<td>debugWIRE</td>
+<td>–</td>
+</tr>
+<tr>
+<td>ATmegaS128</td>
+<td>JTAG</td>
+<td>–</td>
+</tr>
+<tr>
+<td><s>ATtiny4</s></td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td><s>ATtiny5</s></td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td><s>ATtiny9</s></td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td><s>ATtiny10</s></td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td><s>ATtiny11</s></td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td><s>ATtiny12</s></td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>ATtiny13*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#microcore">MicroCore</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny13A</strong>*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#microcore">MicroCore</a></td>
+</tr>
+<tr>
+<td><s>ATtiny15</s></td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td><s>ATtiny20</s></td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>ATtiny24</strong>*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>ATtiny24A</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny25</strong>*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><s>ATtiny26</s></td>
+<td>–</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a></td>
+</tr>
+<tr>
+<td><s>ATtiny40</s></td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>ATtiny43U</strong></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>ATtiny44*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny44A</strong></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny45</strong>*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny48</strong></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny84</strong>*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny84A</strong></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny85</strong>*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny87</strong></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny88</strong></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><s>ATtiny102</s></td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td><s>ATtiny104</s></td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>ATtiny167</strong></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny202</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny204</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny212</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny214</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>ATtiny261</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny261A</strong></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny402</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny404</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny406</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny412</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny414</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny416</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><u>ATtiny417</u></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny424</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny426</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><u>ATtiny427</u></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny441</strong></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>ATtiny461</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny461A</strong></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny804</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny806</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>ATtiny807</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny814</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny816</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny817</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny824</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny826</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><u>ATtiny827</u></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny828</strong></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny841</strong></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>ATtiny861</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny861A</strong></td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny1604</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny1606</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny1607</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny1614</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny1616</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><u>ATtiny1617</u></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny1624</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny1626</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><u>ATtiny1627</u></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny1634</strong>*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny2313</strong>*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny2313A</strong>*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny3216</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny3217</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny3224</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny3226</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny3227</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>ATtiny4313</strong>*</td>
+<td>debugWIRE</td>
+<td><a href="../supporting-packages/#tinycore">TinyCore</a>, <a href="../supporting-packages/#attinycore">ATTinyCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR16DD14</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR16DD20</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR16DD28</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR16DD32</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR16DU14</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR16DU20</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR16DU28</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR16DU32</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR16EA28</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR16EA32</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR16EA48</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR16EB14</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR16EB20</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR16EB28</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR16EB32</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR16LA14<sup id="fnref:3"><a class="footnote-ref" href="#fn:3">3</a></sup></td>
+<td>UPDI</td>
+<td>–</td>
+</tr>
+<tr>
+<td>AVR16LA20<sup id="fnref2:3"><a class="footnote-ref" href="#fn:3">3</a></sup></td>
+<td>UPDI</td>
+<td>–</td>
+</tr>
+<tr>
+<td>AVR16LA28<sup id="fnref3:3"><a class="footnote-ref" href="#fn:3">3</a></sup></td>
+<td>UPDI</td>
+<td>–</td>
+</tr>
+<tr>
+<td>AVR16LA32<sup id="fnref4:3"><a class="footnote-ref" href="#fn:3">3</a></sup></td>
+<td>UPDI</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>AVR32DA28</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR32DA28S</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR32DA32</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR32DA32S</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR32DA48</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR32DA48S</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR32DB28</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR32DB32</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR32DB48</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR32DD14</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR32DD20</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR32DD28</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR32DD32</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR32DU14</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR32DU20</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR32DU28</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR32DU32</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR32EA28</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR32EA32</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR32EA48</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR32EB14</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR32EB20</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR32EB28</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR32EB32</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR32LA14<sup id="fnref5:3"><a class="footnote-ref" href="#fn:3">3</a></sup></td>
+<td>UPDI</td>
+<td>–</td>
+</tr>
+<tr>
+<td>AVR32LA20<sup id="fnref6:3"><a class="footnote-ref" href="#fn:3">3</a></sup></td>
+<td>UPDI</td>
+<td>–</td>
+</tr>
+<tr>
+<td>AVR32LA28<sup id="fnref7:3"><a class="footnote-ref" href="#fn:3">3</a></sup></td>
+<td>UPDI</td>
+<td>–</td>
+</tr>
+<tr>
+<td>AVR32LA32<sup id="fnref8:3"><a class="footnote-ref" href="#fn:3">3</a></sup></td>
+<td>UPDI</td>
+<td>–</td>
+</tr>
+<tr>
+<td>AVR32SD20<sup id="fnref9:3"><a class="footnote-ref" href="#fn:3">3</a></sup></td>
+<td>UPDI</td>
+<td>–</td>
+</tr>
+<tr>
+<td>AVR32SD28<sup id="fnref10:3"><a class="footnote-ref" href="#fn:3">3</a></sup></td>
+<td>UPDI</td>
+<td>–</td>
+</tr>
+<tr>
+<td><u>AVR32SD32</u><sup id="fnref11:3"><a class="footnote-ref" href="#fn:3">3</a></sup></td>
+<td>UPDI</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>AVR64DA28</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR64DA28S</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR64DA32</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR64DA32S</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR64DA48</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR64DA48S</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR64DA64</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR64DA64S</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR64DB28</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR64DB32</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR64DB48</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR64DB64</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><u>AVR64DD14</u></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><u>AVR64DD20</u></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR64DD28</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR64DD32</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR64DU28</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR64DU32</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR64EA28</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR64EA32</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR64EA48</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR128DA28</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR128DA28S</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR128DA32</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR128DA32S</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR128DA48</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR128DA48S</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR128DA64</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td>AVR128DA64S</td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR128DB28</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><u>AVR128DB32</u></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><strong>AVR128DB48</strong></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+<tr>
+<td><u>AVR128DB64</u></td>
+<td>UPDI</td>
+<td><a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></td>
+</tr>
+</tbody>
+</table>
+<div class="footnote">
+<hr />
+<ol>
+<li id="fn:1">
+<p>The ATmega48 and ATmega88 (without an A- or P-suffix) sitting on my desk suffer from the problem that they either cannot be switched to debugWIRE mode, or, if you are successful, they become unresponsive. I suspect that this applies to all chips labeled this way. Even chips recently purchased through an official distributor had these issues. For this reason, PyAvrOCD will identify these chips and refuse to handle them.&#160;<a class="footnote-backref" href="#fnref:1" title="Jump back to footnote 1 in the text">&#8617;</a><a class="footnote-backref" href="#fnref2:1" title="Jump back to footnote 1 in the text">&#8617;</a></p>
 </li>
-<li>
-<p><strong>ATtiny204</strong></p>
+<li id="fn:2">
+<p>The ATmega16(A), ATmega64(A), ATmega329(P)(A), and ATmega3250(P)(A) MCUs sitting on my desk (and bought through an official distributor) have a stuck-at-one-bit in the program counter. This may lead to problems when you use an unpatched version of AVR-GDB. In this case, backtraces are garbled, and line-stepping might not work as expected. Use the AVR-GDB version shipped with PyAvrOCD instead, which can also be downloaded from the <a href="https://github.com/felias-fogg/avr-gdb/releases/latest">Releases page of my avr-gdb repo</a>.&#160;<a class="footnote-backref" href="#fnref:2" title="Jump back to footnote 2 in the text">&#8617;</a><a class="footnote-backref" href="#fnref2:2" title="Jump back to footnote 2 in the text">&#8617;</a><a class="footnote-backref" href="#fnref3:2" title="Jump back to footnote 2 in the text">&#8617;</a><a class="footnote-backref" href="#fnref4:2" title="Jump back to footnote 2 in the text">&#8617;</a><a class="footnote-backref" href="#fnref5:2" title="Jump back to footnote 2 in the text">&#8617;</a><a class="footnote-backref" href="#fnref6:2" title="Jump back to footnote 2 in the text">&#8617;</a><a class="footnote-backref" href="#fnref7:2" title="Jump back to footnote 2 in the text">&#8617;</a><a class="footnote-backref" href="#fnref8:2" title="Jump back to footnote 2 in the text">&#8617;</a><a class="footnote-backref" href="#fnref9:2" title="Jump back to footnote 2 in the text">&#8617;</a><a class="footnote-backref" href="#fnref10:2" title="Jump back to footnote 2 in the text">&#8617;</a><a class="footnote-backref" href="#fnref11:2" title="Jump back to footnote 2 in the text">&#8617;</a></p>
 </li>
-<li><strong>ATtiny404</strong></li>
-<li><strong>ATtiny804</strong></li>
-<li>
-<p><strong>ATtiny1604</strong></p>
+<li id="fn:3">
+<p>The AVR LA- and SD-MCUs have not been tested yet at all.&#160;<a class="footnote-backref" href="#fnref:3" title="Jump back to footnote 3 in the text">&#8617;</a><a class="footnote-backref" href="#fnref2:3" title="Jump back to footnote 3 in the text">&#8617;</a><a class="footnote-backref" href="#fnref3:3" title="Jump back to footnote 3 in the text">&#8617;</a><a class="footnote-backref" href="#fnref4:3" title="Jump back to footnote 3 in the text">&#8617;</a><a class="footnote-backref" href="#fnref5:3" title="Jump back to footnote 3 in the text">&#8617;</a><a class="footnote-backref" href="#fnref6:3" title="Jump back to footnote 3 in the text">&#8617;</a><a class="footnote-backref" href="#fnref7:3" title="Jump back to footnote 3 in the text">&#8617;</a><a class="footnote-backref" href="#fnref8:3" title="Jump back to footnote 3 in the text">&#8617;</a><a class="footnote-backref" href="#fnref9:3" title="Jump back to footnote 3 in the text">&#8617;</a><a class="footnote-backref" href="#fnref10:3" title="Jump back to footnote 3 in the text">&#8617;</a><a class="footnote-backref" href="#fnref11:3" title="Jump back to footnote 3 in the text">&#8617;</a></p>
 </li>
-<li>
-<p><strong>ATtiny406</strong></p>
-</li>
-<li><strong>ATtiny806</strong></li>
-<li>
-<p><strong>ATtiny1606</strong></p>
-</li>
-<li>
-<p>ATtiny807</p>
-</li>
-<li><strong>ATtiny1607</strong></li>
-</ul>
-<h3 id="attiny-1-series-supported-by-megatinycore-debug-configured">ATtiny 1-series supported by <a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></h3>
-<ul>
-<li><strong>ATtiny212</strong></li>
-<li>
-<p><strong>ATtiny412</strong></p>
-</li>
-<li>
-<p><strong>ATtiny214</strong></p>
-</li>
-<li><strong>ATtiny414</strong></li>
-<li><strong>ATtiny814</strong></li>
-<li>
-<p><strong>ATtiny1614</strong></p>
-</li>
-<li>
-<p><strong>ATtiny416</strong></p>
-</li>
-<li><strong>ATtiny816</strong></li>
-<li><strong>ATtiny1616</strong></li>
-<li>
-<p><strong>ATtiny3216</strong></p>
-</li>
-<li>
-<p><u>ATtiny417</u></p>
-</li>
-<li><strong>ATtiny817</strong></li>
-<li><u>ATtiny1617</u></li>
-<li><strong>ATtiny3217</strong></li>
-</ul>
-<h3 id="attiny-2-series-supported-by-megatinycore-debug-configured">ATtiny 2-series supported by <a href="../supporting-packages/#megatinycore">megaTinyCore (debug-configured)</a></h3>
-<ul>
-<li>
-<p><strong>ATtiny424</strong></p>
-</li>
-<li>
-<p><strong>ATtiny824</strong></p>
-</li>
-<li>
-<p><strong>ATtiny1624</strong></p>
-</li>
-<li>
-<p><strong>ATtiny3224</strong></p>
-</li>
-<li>
-<p><strong>ATtiny426</strong></p>
-</li>
-<li>
-<p><strong>ATtiny826</strong></p>
-</li>
-<li>
-<p><strong>ATtiny1626</strong></p>
-</li>
-<li>
-<p><strong>ATtiny3226</strong></p>
-</li>
-<li>
-<p><u>ATtiny427</u></p>
-</li>
-<li>
-<p><u>ATtiny827</u></p>
-</li>
-<li>
-<p><u>ATtiny1627</u></p>
-</li>
-<li>
-<p><strong>ATtiny3227</strong></p>
-</li>
-</ul>
-<h2 id="classic-atmegas">Classic ATmegas</h2>
-<h3 id="atmegas-supported-by-minicore">ATmegas supported by <a href="../supporting-packages/#minicore">MiniCore</a></h3>
-<ul>
-<li>
-<p><s>ATmega8</s>*</p>
-</li>
-<li>
-<p><strong><s>ATmega48</s>*</strong>, <strong>ATmega48A,</strong> <strong>ATmega48P*</strong>, <strong>ATmega48PA*</strong>, <strong>ATmega48PB</strong>,</p>
-</li>
-<li><strong><s>ATmega88</s>*</strong>, <strong>ATmega88A,</strong> <strong>ATmega88P*</strong>, <strong>ATmega88PA*</strong>, <strong>Atmega88PB</strong>,</li>
-<li><strong>ATmega168*</strong>, <strong>ATmega168A</strong>, <strong>ATmega168P*</strong>, <strong>ATmega168PA*</strong>, <strong>ATmega168PB</strong>,</li>
-<li><strong>ATmega328*</strong>, <strong>ATmega328P*</strong>, <strong>ATmega328PB*</strong></li>
-</ul>
-<p>The ATmega8 does not possess a debug interface. The ATmega48 and ATmega88 (without an A- or P-suffix) sitting on my desk suffer from the problem that they either cannot be switched to debugWIRE mode, or, if you are successful, they become unresponsive. I suspect that this applies to all chips labeled this way. Even chips recently purchased through an official distributor had these issues. For this reason, PyAvrOCD will identify these chips and refuse to handle them.</p>
-<h3 id="atmegas-supported-by-xminicore">ATmegas supported by <a href="../supporting-packages/#xminicore">XMiniCore</a></h3>
-<p>The following MCUs are already supported by MiniCore. However, XMiniCore goes some way to make it easier to deal with the Microchip Xplained Mini development boards so that debugging becomes plug-and-play.</p>
-<ul>
-<li><strong>ATmega328P</strong>* (Xplained Mini board)</li>
-<li><strong>ATmega168PB</strong> (Xplained Mini board)</li>
-<li><strong>ATmega328PB</strong>* (Xplained Mini board)</li>
-</ul>
-<h3 id="atmegas-supported-by-mightycore">ATmegas supported by <a href="../supporting-packages/#mightycore">MightyCore</a></h3>
-<ul>
-<li><strong>ATmega16*</strong>, <strong>ATmega16A</strong></li>
-<li>ATmega32*, <strong>ATmega32A</strong></li>
-<li>ATmega164A, ATmega164P*, <strong>ATmega164PA</strong>*</li>
-<li>ATmega324A*, <strong>ATmega324P*</strong>, ATmega324PA*</li>
-<li><strong>ATmega324PB</strong></li>
-<li><strong>ATmega644*</strong>, <strong>ATmega644A</strong>, ATmega644P*, ATmega644PA</li>
-<li>ATmega1284*, <strong>ATmega1284P*</strong></li>
-<li><s>ATmega8535</s></li>
-</ul>
-<p>The ATmega16 MCUs (with and without an A-suffix) have a stuck-at-one-bit in the program counter, which may lead to problems when you use an unpatched version of AVR-GDB. In this case, backtraces are garbled, and line-stepping might not work as expected. Use the AVR-GDB version shipped with PyAvrOCD instead, which can also be downloaded from the <a href="https://github.com/felias-fogg/avr-gdb/releases/latest">Releases page of my avr-gdb repo</a>.</p>
-<p>The ATmega8535 does not possess a debug interface.</p>
-<h3 id="atmegas-supported-by-megacore">ATmegas supported by <a href="../supporting-packages/#megacore">MegaCore</a></h3>
-<ul>
-<li>ATmega64, <strong>ATmega64A</strong></li>
-<li>ATmega128*, <strong>ATmega128A</strong></li>
-<li><strong>ATmega640</strong>, <strong>ATmega1280*</strong>, <strong>ATmega2560*</strong></li>
-<li><strong>ATmega1281*</strong>, <strong>ATmega2561*</strong></li>
-<li>ATmega165, ATmega165P, <strong>ATmega165PA</strong></li>
-<li>ATmega325, <strong>ATmega325A</strong>,  ATmega325P, ATmega325PA</li>
-<li>ATmega645, <strong>ATmega645A</strong>, ATmega645P</li>
-<li>ATmega169A, <strong>ATmega169P</strong>, ATmega169PA</li>
-<li>ATmega329, ATmega329A, <strong>ATmega329P</strong>, ATmega329PA</li>
-<li>ATmega649, <strong>ATmega649A</strong>, ATmega649PA</li>
-<li>ATmega3250, ATmega3250A, <strong>ATmega3250P</strong>, ATmega3250PA,</li>
-<li>ATmega6450, <strong>ATmega6450A</strong>, ATmega6450P</li>
-<li>ATmega3290, <strong>ATmega3290A</strong>, ATmega3290P, ATmega3290PA</li>
-<li>ATmega6490, <strong>ATmega6490A</strong>, ATmega6490P</li>
-<li><strong>AT90CAN32</strong></li>
-<li><strong>AT90CAN64</strong></li>
-<li><strong>AT90CAN128</strong></li>
-</ul>
-<p>The Atmega64(A), ATmega329(P)(A), and ATmega3250(P)(A) MCUs have a stuck-at-one-bit in the PC, which might lead to the same problem as for the ATmega16s mentioned above when an older, unpatched AVR-GDB version is used.</p>
-<p>The ATmega128(A) MCUs do not allow for software breakpoints. This means that you can use only four hardware breakpoints.</p>
-<h3 id="atmega-supported-by-majorcore">ATmega supported by <a href="../supporting-packages/#majorcore">MajorCore</a></h3>
-<ul>
-<li><strong>ATmega162</strong></li>
-<li><s>ATmega8515</s></li>
-</ul>
-<p>The ATmega8515 does not have a debug interface.</p>
-<h3 id="atmegas-supported-by-avrdebugger">ATmegas supported by <a href="../supporting-packages/#avrdebugger">AvrDebugger</a></h3>
-<p>Most of the MCUs covered by this package are already supported by other packages. However, one exception is the ATmega32U4 (on the Leonardo).</p>
-<ul>
-<li><strong>ATmega168</strong>*</li>
-<li><strong>Atmega328P</strong>*</li>
-<li><strong>ATmega32U4</strong>*</li>
-<li><strong>ATmega1280</strong>*</li>
-<li><strong>ATmega2560</strong>*</li>
-</ul>
-<h3 id="other-atmegas-with-debugwire-interface">Other ATmegas with debugWIRE interface</h3>
-<ul>
-<li>
-<p><u>ATmega8U2</u>,</p>
-</li>
-<li>
-<p>ATmega16U2</p>
-</li>
-<li>
-<p><u>ATmega32U2</u></p>
-</li>
-<li>
-<p>ATmega32C1</p>
-</li>
-<li>
-<p>ATmega64C1</p>
-</li>
-<li>
-<p>ATmega16M1*</p>
-</li>
-<li>
-<p><u>ATmega32M1</u></p>
-</li>
-<li>
-<p><u>ATmega64M1</u>*</p>
-</li>
-<li>
-<p>AT90USB82</p>
-</li>
-<li>
-<p><strong>AT90USB162</strong>*</p>
-</li>
-<li>
-<p>AT90PWM1</p>
-</li>
-<li>
-<p><u>AT90PWM2B</u></p>
-</li>
-<li>
-<p>AT90PWM3B</p>
-</li>
-<li>
-<p><u>AT90PWM81</u></p>
-</li>
-<li>
-<p>AT90PWM161</p>
-</li>
-<li>
-<p><u>AT90PWM216</u></p>
-</li>
-<li>
-<p>AT90PWM316</p>
-</li>
-<li>
-<p><u>ATmega8HVA</u></p>
-</li>
-<li>ATmega16HVA</li>
-<li><u>ATmega16HVB</u></li>
-<li>ATmega32HVB, ATmega32HVBrevB</li>
-<li>ATmega64HVE2</li>
-</ul>
-<h3 id="other-atmegas-with-jtag-interface">Other ATmegas with JTAG interface</h3>
-<ul>
-<li>
-<p>ATmega16U4</p>
-</li>
-<li>
-<p>AT90USB646, AT90USB647,</p>
-</li>
-<li>
-<p><u>AT90USB1286</u>, AT90USB1287</p>
-</li>
-<li>
-<p>ATmega644rfr2</p>
-</li>
-<li>
-<p>ATmega1284rfr2</p>
-</li>
-<li>
-<p>ATmega2564rfr2</p>
-</li>
-<li>
-<p>ATmega64rfr2</p>
-</li>
-<li>
-<p>ATmega128rfr2*</p>
-</li>
-<li>
-<p><u>ATmega256rfr2</u></p>
-</li>
-<li>
-<p>ATmega128rfa1*</p>
-</li>
-<li>
-<p>ATmega406</p>
-</li>
-</ul>
-<h2 id="modern-atmegas">Modern ATmegas</h2>
-<h3 id="atmegas-supported-by-megacorex">ATmegas supported by <a href="../supporting-packages/#megacorex">MegaCoreX</a></h3>
-<p>This is the megaAVR 0-series. The ATmega4809 made it on some Arduino boards.</p>
-<ul>
-<li><strong>ATmega808</strong>, <strong>ATmega809</strong></li>
-<li><strong>ATmega1608</strong>, <strong>ATmega1609</strong></li>
-<li><strong>ATmega3208</strong>, <strong>ATmega3209</strong></li>
-<li><strong>ATmega4808</strong>, <strong>ATmega4809</strong></li>
-</ul>
-<h3 id="atmega-supported-by-megaavrdebugger">ATmega supported by <a href="../supporting-packages/#megaavrdebugger">megaAvrDebugger</a></h3>
-<p>There exists only 2 Arduino boards, both using the</p>
-<ul>
-<li><strong>ATmega4809</strong></li>
-</ul>
-<h2 id="avr-dx-ex-lx-sx-devices">AVR Dx-, Ex-, Lx-, Sx- devices</h2>
-<h3 id="avr-da-series-supported-by-dxcore-debug-configured">AVR DA series supported by <a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></h3>
-<ul>
-<li><strong>AVR32DA28</strong>, AVR32DA28S, AVR32DA32, AVR32DA32S, AVR32DA48, AVR32DA48S</li>
-<li><strong>AVR64DA28</strong>, AVR64DA28S, AVR64DA32, AVR64DA32S, AVR64DA48, AVR64DA48S, AVR64DA64, AVR64DA64S</li>
-<li><strong>AVR128DA28</strong>, AVR128DA28S, AVR128DA32, AVR128DA32S, <strong>AVR128DA48</strong>, AVR128DA48S, AVR128DA64, AVR128DA64S</li>
-</ul>
-<h3 id="avr-db-series-supported-by-dxcore-debug-configured">AVR DB series supported by  <a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></h3>
-<ul>
-<li><strong>AVR32DB28</strong>, AVR32DB32, AVR32DB48</li>
-<li><strong>AVR64DB28</strong>, AVR64DB32, AVR64DB48, AVR64DB64</li>
-<li><strong>AVR128DB28</strong>, <u>AVR128DB32</u>, <strong>AVR128DB48</strong>, <u>AVR128DB64</u></li>
-</ul>
-<h3 id="avr-dd-series-supported-by-dxcore-debug-configured">AVR DD series supported by  <a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></h3>
-<ul>
-<li>
-<p>AVR16DD14, AVR16DD20, <strong>AVR16DD28</strong>, AVR16DD32</p>
-</li>
-<li>
-<p>AVR32DD14, AVR32DD20, <strong>AVR32DD28</strong>, AVR32DD32</p>
-</li>
-<li><u>AVR64DD14</u>, <u>AVR64DD20</u>, <strong>AVR64DD28</strong>, <strong>AVR64DD32</strong></li>
-</ul>
-<h3 id="avr-du-series-supported-by-dxcore-debug-configured">AVR DU series supported by  <a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></h3>
-<ul>
-<li>
-<p>AVR16DU14, AVR16DU20, <strong>AVR16DU28</strong>, AVR16DU32</p>
-</li>
-<li>
-<p>AVR32DU14, AVR32DU20, <strong>AVR32DU28</strong>, AVR32DU32</p>
-</li>
-<li><strong>AVR64DU28</strong>, <strong>AVR64DU32</strong></li>
-</ul>
-<h3 id="avr-ea-series-supported-by-dxcore-debug-configured">AVR EA series supported by  <a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></h3>
-<ul>
-<li>
-<p><strong>AVR16EA28</strong>, AVR16EA32, AVR16EA48</p>
-</li>
-<li>
-<p><strong>AVR32EA28</strong>, AVR32EA32, AVR32EA48</p>
-</li>
-<li><strong>AVR64EA28</strong>, AVR64EA32, <strong>AVR64EA48</strong></li>
-</ul>
-<h3 id="avr-eb-series-supported-by-dxcore-debug-configured">AVR EB series supported by  <a href="../supporting-packages/#dxcore">DxCore (debug-configured)</a></h3>
-<ul>
-<li>AVR16EB14, AVR16EB20, <strong>AVR16EB28</strong>, <strong>AVR16EB32</strong></li>
-<li>AVR32EB14, AVR32EB20, <strong>AVR32EB28</strong>, AVR32EB32</li>
-</ul>
-<h3 id="avr-la-series">AVR LA series</h3>
-<p>No support yet</p>
-<h3 id="avr-sd-series">AVR SD series</h3>
-<p>No support yet. Since DxCore will most probably not support these chips, it is questionable whether PyAvrOCD will. The device descriptions are in place, though, and one board is waiting on my desk.</p>
-<ul>
-<li>AVR32SD20, AVR32SD28, <u>AVR32SD32</u></li>
-</ul>
-<h2 id="xmegas">XMegas</h2>
-<p>There is no support yet for XMegas. Since they are not supported by any active Arduino packages and do not have any support in PlatformIO, the chances are not very high that I will dive into that.</p>
+</ol>
+</div>
               
             </div>
           </div><footer>
