@@ -195,7 +195,7 @@ def options(cmd: list[str]) -> argparse.Namespace:
 
     parser.add_argument("--svdexport",
                             metavar="FOLDER",
-                            help="Write the SVD files of all MCUs into FOLDER (e.g., for an IDE) and exit")
+                            help=argparse.SUPPRESS)
 
     parser.add_argument("-x", "--xarg",
                             metavar="XARG",
@@ -212,7 +212,7 @@ def options(cmd: list[str]) -> argparse.Namespace:
                             dest='outdated_elf',
                             choices=['warn', 'refuse'],
                             default='warn',
-                            help="If sources are newer than the ELF file: warn (default) or refuse to start")
+                            help=argparse.SUPPRESS)
 
     parser.add_argument("--arduino-ide",
                             dest='arduino_ide',
