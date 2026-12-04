@@ -21,13 +21,13 @@ $ xattr -d com.apple.quarantine FILE
 
 This message appears as a popup message inside Arduino IDE 2. Select the gdb-server console in order to see what has happened. As mentioned above, the log messages marked `[CRITICAL]` will give you a clue as to what went wrong.
 
-### `Request 2 cancelled on connection close`
+### `SERVER CONSOLE DEBUG: onBackendConnect: gdb-server session closed` immediately after session start
 
-This error message in the Arduino IDE 2 is an indication that the installed AVR-GDB tool or PyAvrOCD is not compatible with your platform.
+This message is *not an error message* of the Arduino IDE 2, but it will be printed when the debug session has come to an end.
 
-Perhaps you can find a compatible AVR-GDB version using your package manager under Linux or using Homebrew when working on  Mac. Another source for Linux and Windows AVR-GDB binaries is [Zak's repository](https://github.com/ZakKemble/avr-gcc-build). It should be possible to copy the new executable to the [place where the Arduino IDE 2 expects it](https://support.arduino.cc/hc/en-us/articles/4415103213714-Find-sketches-libraries-board-cores-and-other-files-on-your-computer).
+If, however, this message is printed immediately after starting debugging below the invocation line of pyavrocd, then it is an indication that PyAvrOCD could not be started. You may want to fall back on [installing the package with pip or pipx](install.md#pypi). It is then possible to copy the binary `pyacrocd` and the utility folder `pyavrocd-util`  installed under ~/.local/bin/ to any place where you need it, as shown in the `gdb-server` console.
 
-If the `gdb-server` console shows you a long command with pyavrocd in it, then AVR-GDB is probably working, but PyAvrOCD could not be started. You may want to fall back on [installing the package with pip or pipx](install.md#pypi). It is then possible to copy the binary installed under ~/.local/bin/ to any place where you need it, as shown in the `gdb-server` console.
+If the above message appears after pyavrocd has been started and two or three log lines with an [INFO] marker have been output, then it is an indication that the installed AVR-GDB is not compatible with your platform. Perhaps you can find a compatible AVR-GDB version using your package manager under Linux or using Homebrew when working on  Mac. Another source for Linux and Windows AVR-GDB binaries is [Zak's repository](https://github.com/ZakKemble/avr-gcc-build). It should be possible to copy the new executable to the place where the Arduino IDE 2 expects it, which is the same place where pyavrocd is located (see the invocation line in the gdb-server log).
 
 ### `No compatible tool discovered`
 
