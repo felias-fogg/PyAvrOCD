@@ -1,9 +1,6 @@
 # Supported MCUs
 
-This is the list of the AVR MCUs that are supposedly compatible with
-PyAvrOCD. MCUs tested with PyAvrOCD are marked in bold.  Underlined MCUs are sitting on my desk and are waiting to be
-tested. MCUs known not to work with PyAvrOCD are struck out. All other MCUs listed are most probably compatible because their
-close cousins are. However, this assumption can be wrong, as I have experienced repeatedly.
+This is the list of the AVR MCUs that are potentially compatible with PyAvrOCD. MCUs known not to work with PyAvrOCD are struck out. MCUs tested with PyAvrOCD are marked in bold.[^0]  Underlined MCUs are sitting on my desk and are waiting to be tested. All other MCUs listed are most probably compatible because their close cousins are. However, this assumption can be wrong, as I have experienced repeatedly.
 
 MCUs marked with an asterisk are supported by the [simulator simavr](supported-simulator.md).
 
@@ -306,6 +303,7 @@ MCUs marked with an asterisk are supported by the [simulator simavr](supported-s
 | **AVR128DB48** | UPDI | [DxCore (debug-configured)](supporting-packages.md#dxcore) |
 | <u>AVR128DB64</u> | UPDI | [DxCore (debug-configured)](supporting-packages.md#dxcore) |
 
+[^0]: MCUs are tested using my suite of roughly 30 end-to-end tests, covering the whole chain from the MCU over debug probe to PyAvrOCD and finally the avr-gdb client.
 [^1]: The ATmega48 and ATmega88 (without an A- or P-suffix) sitting on my desk suffer from the problem that they either cannot be switched to debugWIRE mode, or, if you are successful, they become unresponsive. I suspect that this applies to all chips labeled this way. Even chips recently purchased through an official distributor had these issues. For this reason, PyAvrOCD will identify these chips and refuse to handle them.
 [^2]: The ATmega16(A), ATmega64(A), ATmega329(P)(A), and ATmega3250(P)(A) MCUs sitting on my desk (and bought through an official distributor) have a stuck-at-one-bit in the program counter. This may lead to problems when you use an unpatched version of AVR-GDB. In this case, backtraces are garbled, and line-stepping might not work as expected. Use the AVR-GDB version shipped with PyAvrOCD instead, which can also be downloaded from the [Releases page of my avr-gdb repo](https://github.com/felias-fogg/avr-gdb/releases/latest).
 [^3]: The AVR LA- and SD-MCUs have not been tested yet at all.

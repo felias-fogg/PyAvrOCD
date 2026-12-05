@@ -3,7 +3,7 @@
 This quickstart guide covers the steps necessary to integrate CLI debugging into  your existing workflow, assuming that the following ingredients are already in place and working:
 
 1. The avr-gcc toolchain necessary to produce the binary in the form of an ELF file.
-2. A target board with a [supported AVR MCU](supported-debuggers.md) on it.
+2. A target board with a [supported AVR MCU](supported-mcus.md) on it.
 3. A [supported programmer/debugger](supported-debuggers.md) that is able to flash the binary onto the target.
 
 If that all works, you are only a few steps away from debugging the program on the chip.
