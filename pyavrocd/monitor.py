@@ -11,9 +11,11 @@ import fnmatch
 import importlib.metadata
 import logging
 import argparse
+import os
 
 # error exceptions
 from pyavrocd.errors import FatalError
+from pyavrocd import svdzip
 from pyavrocd.backend import DebugBackend, SwbpSupport
 
 
@@ -38,6 +40,7 @@ monopts: dict[str, tuple[ str | None, str | None, list [ str ] ] ] \
             'rangestepping'   : ('cli', 'enable', ['enable', 'disable']),
             'reset'           : (None, None, ['*']),
             'singlestep'      : ('cli', 'safe', ['safe', 'interruptible']),
+            'svdexport'       : (None, None, ['*']),
             'timers'          : ('cli', 'run', ['run', 'freeze']),
             'verify'          : ('cli', 'enable', ['enable', 'disable']),
             'version'         : (None, None, []),
@@ -96,6 +99,7 @@ class MonitorCommand():
             'rangestepping'   : self._mon_range_stepping,
             'reset'           : self._mon_reset,
             'singlestep'      : self._mon_singlestep,
+            'svdexport'       : self._mon_svdexport,
             'timers'          : self._mon_timers,
             'verify'          : self._mon_flash_verify,
             'version'         : self._mon_version,
@@ -440,6 +444,8 @@ load [readbeforewrite|writeonly|noinitialload]
 onlywhenloaded [enable|disable]     - execute only with loaded executable (def.)
 rangestepping [enable|disable]      - allow range stepping
 singlestep [safe|interruptible]     - single stepping mode; safe is default
+svdexport <folder>                  - write the SVD files of all MCUs into
+                                      <folder>, e.g., for an IDE
 timers [run|freeze]                 - run (def.) or freeze timers when stopped
                                       ('run' is impossible on UPDI targets)
 verify [enable|disable]             - verify that loading was successful (def.)""")
@@ -465,8 +471,23 @@ Single-stepping:          """ + ("safe" if self._safe else "interruptible")  + "
 Timers:                   """ + ("frozen when stopped"
                                      if self._timersfreeze else "run when stopped") + "{}")
 
+    def _svd(self) -> dict[str, Any] | None:
+        """The register description of the MCU, read once, when first asked for"""
+        return svdzip.read(self._dbg.get_devicename())
+
+    def _mon_svdexport(self, args : int | list [str]) -> tuple[ str, str ]:
+        if not isinstance(args, list) or not args:
+            return("", "The 'svdexport' command requires a folder as argument")
+        # the folder is on the machine the server runs on, relative to its working directory
+        folder = os.path.abspath(os.path.expanduser(" ".join(args)))
+        try:
+            written = svdzip.export(folder)
+        except OSError as e:
+            return("", f"Could not export the SVD files: {e}")
+        return("", f"{len(written)} files written to {folder}")
+
     def _mon_ioregister(self, args : int | list [str]) -> tuple[ str, str ]:
-        if not 'svd' in self._dbg.device_info:
+        if self._svd() is None:
             return("", f"No SVD information for '{self._dbg.get_devicename()}'")
         if isinstance(args, list) and len(args) == 1:
             return self._get_ioregister_value(args)
@@ -556,9 +577,10 @@ Timers:                   """ + ("frozen when stopped"
 
     def _matching_registers(self, expr : str) -> list[ dict[ str, Any ]]:
         result = []
-        if not expr:
+        svd = self._svd()
+        if not expr or svd is None:
             return []
-        for p in self._dbg.device_info['svd']['device']['peripherals']['peripheral']: # all peripherals
+        for p in svd['device']['peripherals']['peripheral']: # all peripherals
             for r in p['registers']['register']: # all registers
                 if fnmatch.fnmatch(p['name'] + '.' + r['name'], expr.upper()): # matching register
                     result.append({ 'name': p['name'] + '.' + r['name'],
@@ -569,9 +591,10 @@ Timers:                   """ + ("frozen when stopped"
 
     def _matching_fields(self, expr : str) -> list[ dict[ str, Any ]]:
         result = []
-        if not expr:
+        svd = self._svd()
+        if not expr or svd is None:
             return []
-        for p in self._dbg.device_info['svd']['device']['peripherals']['peripheral']: # all peripherals
+        for p in svd['device']['peripherals']['peripheral']: # all peripherals
             for r in p['registers']['register']: # all registers
                 if 'fields' not in r:
                     continue

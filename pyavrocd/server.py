@@ -146,14 +146,14 @@ class RspServer():
         finally:
             self._cleaning_up = True
             self.logger.info("Leaving GDB server")
-            if self.avrdebugger and self.avrdebugger.is_set_up():
-                leave : bool = self.avrdebugger.get_iface() != 'debugwire'
-                if self.handler is not None and \
-                    self.handler.mon is not None:
-                    leave = self.handler.mon.is_leaveonexit()
-                if self.handler is None or self.handler.mon is None or \
-                    self.handler.mon.is_debugger_active():
-                    self.avrdebugger.stop_debugging(leave=leave, graceful=True)
+            # Only a session that has started needs stopping. A session starts in the handler, at GDB's
+            # qSupported; without a handler, GDB has not even connected, and the interface was never
+            # activated. Cleaning up there anyway (OCDEN on JTAG: enter and leave programming mode on an
+            # inactive interface) locked up a PICkit 4 with the CMSIS-DAP v2 firmware (2026-12-07).
+            if self.avrdebugger and self.avrdebugger.is_set_up() and \
+                self.handler is not None and self.handler.mon is not None and \
+                self.handler.mon.is_debugger_active():
+                self.avrdebugger.stop_debugging(leave=self.handler.mon.is_leaveonexit(), graceful=True)
             if self.avrdebugger:
                 try:
                     self.avrdebugger.release()

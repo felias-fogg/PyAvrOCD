@@ -36,6 +36,7 @@ nav:
     - IDEs: 'supported-ides.md'
     - Arduino packages: 'supporting-packages.md'
   - Quickstart Guides:
+    - AVR-GDB: 'quick_avr_gdb.md'
     - Arduino IDE 2: 'quick_arduino.md'
     - PlatformIO: 'quick_pio.md'
   - Installation:

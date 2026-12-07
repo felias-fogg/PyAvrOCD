@@ -1,5 +1,12 @@
 # Release Notes
 
+## Release v2.2.0
+- **SVD data has been reorganized** so that it is shipped only once per bundle, inside the Python package as a ZIP file. The size of the executable is reduced from roughly 12 to 4 MB.
+- With the above change comes a **new command-line option** `--svdexport <folder>` and a **new monitor command** `monitor svdexport <folder>`. Both will write all SVD files into the specified folder, which can then be used by an IDE.
+- **Split bitfields in SVDs are now handled correctly**. This means that in an SVD window and the output of `monitor ioreg`, such bit  fields are not any longer overlapping with other bitfields.
+- **Hangs caused by serial I/O while connecting to a debug probe** are now prohibited.
+- **Connection to non-responding debug probes will be terminated** instead of waiting indefinitely in an unkillable state.
+
 ## Release v2.1.0
 
 - **The Arduino IDE now refuses to debug an outdated program.** If you change the sketch and click *Debug* without *Verify* first, the IDE would debug the previous version. PyAvrOCD now notices this and says so in the gdb-server terminal. Outside the Arduino IDE, it only warns (option `--outdated-elf`).

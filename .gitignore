@@ -19,6 +19,8 @@ site/**
 gdb.txt
 tests/end-to-end/log/*.log
 build/**
+# built from svd/ by extras/make_svd_zip.py; pyproject.toml includes it in sdist and wheel
+pyavrocd/svd.zip
 .coverage
 cov/**
 fuse.txt

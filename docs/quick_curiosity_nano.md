@@ -10,7 +10,7 @@ You need a Curiosity Nano board and a USB cable to connect the board to your com
 <img src="https://raw.githubusercontent.com/felias-fogg/pyavrocd/refs/heads/main/docs/pics/cnano.png" width="55%">
 </p>
 
-### Step 1: Install a debug-capable Arduino package
+### Step 1: Install debug-capable Arduino packages
 
 Add one of the following URLs, depending on [what board you want to deal with](supported-boards.md), to the list of *boards manager URL*s in the `Preferences` dialog:
 
@@ -20,7 +20,7 @@ https://felias-fogg.github.io/megaTinyCore/package_SpenceKonde_megaTinyCore_inde
 https://felias-fogg.github.io/DxCore/package_SpenceKonde_DxCore_index.json
 ```
 
-In addition, you need the `AvrDebugger` board package as well.[^*] So add the following URL:
+In addition, you need the `AvrDebugger` board package as well. So add the following URL:
 
 ```
 https://felias-fogg.github.io/AvrDebugger/package_felias-fogg_AvrDebugger_index.json
@@ -56,5 +56,3 @@ If you want to stop debugging, it may be a good idea to deactivate the `Optimize
 ### Potential problems
 
 If something goes wrong, it is a good idea to have a look at the output of the `gdb-server` console. Messages with the prefix \[CRITICAL] often tell what went wrong. It may also be a good idea to consult the [Troubleshooting](troubleshooting.md) and the [Limitations](limitations.md) section of the PyAvrOCD manual.
-
-[^*]: Strictly speaking, you need to install it only for future board packages. But then it does not hurt to do that right now, already.

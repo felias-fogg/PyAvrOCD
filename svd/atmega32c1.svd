@@ -4890,55 +4890,16 @@
           <access>read-write</access>
           <fields>
             <field>
-              <name>WDP</name>
-              <description>Watchdog Timer Prescaler Bits</description>
-              <bitRange>[5:0]</bitRange>
+              <name>WDP2_0</name>
+              <description>Watchdog Timer Prescaler Bits (bits 2..0 of WDP)</description>
+              <bitRange>[2:0]</bitRange>
               <access>read-write</access>
-              <writeConstraint>
-                <useEnumeratedValues>true</useEnumeratedValues>
-              </writeConstraint>
-              <enumeratedValues>
-                <enumeratedValue>
-                  <name>OSCILLATOR_CYCLES_2K</name>
-                  <description>Oscillator Cycles 2K</description>
-                  <value>0</value>
-                </enumeratedValue>
-                <enumeratedValue>
-                  <name>OSCILLATOR_CYCLES_4K</name>
-                  <description>Oscillator Cycles 4K</description>
-                  <value>1</value>
-                </enumeratedValue>
-                <enumeratedValue>
-                  <name>OSCILLATOR_CYCLES_8K</name>
-                  <description>Oscillator Cycles 8K</description>
-                  <value>2</value>
-                </enumeratedValue>
-                <enumeratedValue>
-                  <name>OSCILLATOR_CYCLES_16K</name>
-                  <description>Oscillator Cycles 16K</description>
-                  <value>3</value>
-                </enumeratedValue>
-                <enumeratedValue>
-                  <name>OSCILLATOR_CYCLES_32K</name>
-                  <description>Oscillator Cycles 32K</description>
-                  <value>4</value>
-                </enumeratedValue>
-                <enumeratedValue>
-                  <name>OSCILLATOR_CYCLES_64K</name>
-                  <description>Oscillator Cycles 64K</description>
-                  <value>5</value>
-                </enumeratedValue>
-                <enumeratedValue>
-                  <name>OSCILLATOR_CYCLES_128K</name>
-                  <description>Oscillator Cycles 128K</description>
-                  <value>6</value>
-                </enumeratedValue>
-                <enumeratedValue>
-                  <name>OSCILLATOR_CYCLES_256K</name>
-                  <description>Oscillator Cycles 256K</description>
-                  <value>7</value>
-                </enumeratedValue>
-              </enumeratedValues>
+            </field>
+            <field>
+              <name>WDP3</name>
+              <description>Watchdog Timer Prescaler Bits (bit 3 of WDP)</description>
+              <bitRange>[5:5]</bitRange>
+              <access>read-write</access>
             </field>
             <field>
               <name>WDE</name>

@@ -23,13 +23,13 @@ Go to the [PyAvrOCD GitHub repo](https://github.com/felias-fogg/PyAvrOCD), and d
 <p></p>
 <p>Click on the <code>Latest</code> button below <b>Releases</b> on the right side of the page.</p>
 <p align="center">
-<img src="https://raw.githubusercontent.com/felias-fogg/pyavrocd/refs/heads/main/docs/pics/repo.png" width="55%">
+<img src="https://raw.githubusercontent.com/felias-fogg/pyavrocd/refs/heads/main/docs/pics/repo.png" width="75%">
 </p>
 <p>
 This will open the latest release page with all its assets.
 </p>
 <p align="center">
-<img src="https://raw.githubusercontent.com/felias-fogg/pyavrocd/refs/heads/main/docs/pics/release.png" width="55%">
+<img src="https://raw.githubusercontent.com/felias-fogg/pyavrocd/refs/heads/main/docs/pics/release.png" width="75%">
 </p>
 <p>
 Select the archive matching your architecture and download it.
@@ -86,7 +86,7 @@ Now you should be able to start the GDB server. The binary is stored under <code
 </details>
 <p></p>
 
-Note that the folder with [SVD](https://arduino-craft-corner.de/index.php/2025/08/01/system-view-descriptions-of-avr-mcus/) files is not part of the PyPI installation. If you want to use SVD files, they have to be downloaded separately from the [release page](https://github.com/felias-fogg/PyAvrOCD/releases/latest) of the GitHub repo. The release asset is called `svd.tar.gz`.
+The [SVD](https://arduino-craft-corner.de/index.php/2025/08/01/system-view-descriptions-of-avr-mcus/) files come with the PyPI installation as well, packed into one archive. If you want to use them in an IDE, `pyavrocd --svdexport <folder>` writes them into a folder of your choice. They are also available from the [release page](https://github.com/felias-fogg/PyAvrOCD/releases/latest) of the GitHub repo, as the release asset `svd.tar.gz`.
 
 ## GitHub
 
@@ -105,7 +105,7 @@ After having cloned the repo, install Poetry:
 In the PyAvrOCD project folder, you can now start executing the script as follows:
 </p>
 <pre>
-<code class="language-bash hljs">poetry install
+<code class="language-bash hljs">poetry install --all-extras
 poetry run pyavrocd ...
 </code>
 </pre>

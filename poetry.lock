@@ -58,7 +58,7 @@ description = "Composable command line interface toolkit"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "extra == \"dev\" or extra == \"docs\""
+markers = "extra == \"docs\""
 files = [
     {file = "click-8.5.0-py3-none-any.whl", hash = "sha256:255bc9599cf7748b4b1a446ccc735421bd08a2ae529a8b88597d3de5664ee360"},
     {file = "click-8.5.0.tar.gz", hash = "sha256:ba0d2089de75ea0310e2dde03160e6ca10009947fb95a182f9b54021bb272e34"},
@@ -1620,23 +1620,6 @@ files = [
 ]
 
 [[package]]
-name = "svd2py"
-version = "1.0.2"
-description = "CMSIS SVD file parser that allows to convert SVD format to Python data structure"
-optional = true
-python-versions = "<4.0,>=3.9"
-groups = ["main"]
-markers = "extra == \"dev\""
-files = [
-    {file = "svd2py-1.0.2-py3-none-any.whl", hash = "sha256:54fb340728d0b22cb373bbfa22d119dc3cb9c4eb15810c348cdc3c6d0c1f2576"},
-    {file = "svd2py-1.0.2.tar.gz", hash = "sha256:57dd020f5dc56fd90fa99de6667dfecf308081a311da45ffa4183e74e30c84ad"},
-]
-
-[package.dependencies]
-click = ">=8.1,<9.0"
-pyyaml = ">=6.0,<7.0"
-
-[[package]]
 name = "tomlkit"
 version = "0.15.1"
 description = "Style preserving TOML library"
@@ -1744,10 +1727,10 @@ watchmedo = ["PyYAML (>=3.10)"]
 
 [extras]
 build = ["pyinstaller"]
-dev = ["mypy", "pexpect", "pre-commit", "pylint", "pytest", "pytest-cov", "svd2py"]
+dev = ["mypy", "pexpect", "pre-commit", "pylint", "pytest", "pytest-cov"]
 docs = ["markdown-include", "mike", "mkdocs"]
 
 [metadata]
 lock-version = "2.1"
 python-versions = "<3.15,>=3.11"
-content-hash = "71fca61b7c5bb07926c38b30e92dd1278ca225c94891029823bf0909f7e967bd"
+content-hash = "15d85f611fdce23c394dd2972525486d736d4e4cc08cdecdb563cff0ece66e04"

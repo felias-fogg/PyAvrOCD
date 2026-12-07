@@ -10,28 +10,36 @@ For most of the error messages, it should be obvious what to do. However, there 
 
 ### `Apple could not verify “...” is free of malware that may harm your Mac or compromise your privacy.`
 
-This is an error message you may get under macOS. It happens when you download executables with a browser or from e-mail, which sets a particular extended attribute. You can remove this extended attribute from the file `FILE` as follows. Afterward, macOS will start these executables without any problems.
+This is an error message you may get under macOS as a popup message. It happens when you download non-notarized executables with a browser or from e-mail, which sets a particular extended attribute. You can remove this extended attribute from the file `FILE` as follows. Afterward, macOS will start these executables without any problems.
 
 
 ```bash
 $ xattr -d com.apple.quarantine FILE
 ```
 
-### `Request 2 cancelled on connection close`
-
-This error message in the Arduino IDE 2 is an indication that the installed AVR-GDB tool or PyAvrOCD is not compatible with your platform.
-
-Perhaps you can find a compatible AVR-GDB version using your package manager under Linux or using Homebrew when working on  Mac. Another source for Linux and Windows AVR-GDB binaries is [Zak's repository](https://github.com/ZakKemble/avr-gcc-build). It should be possible to copy the new executable to the [place where the Arduino IDE 2 expects it](https://support.arduino.cc/hc/en-us/articles/4415103213714-Find-sketches-libraries-board-cores-and-other-files-on-your-computer).
-
-If the `gdb-server` console shows you a long command with pyavrocd in it, then AVR-GDB is probably working, but PyAvrOCD could not be started. You may want to fall back on [installing the package with pip or pipx](install.md#pypi). It is then possible to copy the binary installed under ~/.local/bin/ to any place where you need it, as shown in the `gdb-server` console.
-
 ### `OpenOCD: GDB Server Quit Unexpectedly. See gdb-server output for more details.`
 
-This could be the same problem as above. If you tried to start the simulator, then it might be an indication that simavr is not compatible with your platform. You could try to build simavr from source.
+This message appears as a popup message inside Arduino IDE 2. Select the gdb-server console in order to see what has happened. As mentioned above, the log messages marked `[CRITICAL]` will give you a clue as to what went wrong.
+
+### `SERVER CONSOLE DEBUG: onBackendConnect: gdb-server session closed` immediately after session start
+
+This message is *not an error message* of the Arduino IDE 2, but it will be printed when the debug session has come to an end.
+
+If, however, this message is printed immediately after starting debugging below the invocation line of pyavrocd, then it is an indication that PyAvrOCD could not be started. You may want to fall back on [installing the package with pip or pipx](install.md#pypi). It is then possible to copy the binary `pyacrocd` and the utility folder `pyavrocd-util` installed under ~/.local/bin/ to any place where you need them: see the invocation line of pyavrocd in the `gdb-server` console.
+
+If the above message appears after pyavrocd has been started and two or three log lines with an [INFO] marker have been output, then it is an indication that the installed AVR-GDB is not compatible with your platform. Perhaps you can find a compatible AVR-GDB version using your package manager under Linux or using Homebrew when working on  Mac. Another source for Linux and Windows AVR-GDB binaries is [Zak's repository](https://github.com/ZakKemble/avr-gcc-build). It should be possible to copy the new executable to the place where the Arduino IDE 2 expects it, which is the same place where pyavrocd is located (see the invocation line in the `gdb-server` console).
 
 ### `No compatible tool discovered`
 
 This could mean that no debug tool is connected, that you specified an incompatible debug probe using the `--tool` option, that the serial line the tool is attached to is busy, or that [you have not yet installed the necessary udev rules under Linux](install.md).
+
+### `More than one compatible tool`
+
+Disconnect all debug probes except for the one you want to use or use the `--tool` or `--usbsn` option to specify the probe to be used. If you are using an IDE, you can use a [configuration file](command-line-options.md#providing-command-line-options-in-configuration-files) to do that.
+
+### `More than one serial port`
+
+If you intend to use dw-link or another serial-port-based debug probe, only one USB serial port can be connected to the host, or you have to specify the port of the probe using the `-u` or `--usbsn` option. If you are using an IDE, you can use a [configuration file](command-line-options.md#providing-command-line-options-in-configuration-files) to do that.
 
 ### `No dw-link (version 7 or later) answers on ...`
 
@@ -121,7 +129,7 @@ It is also possible that you locked yourself out by setting the wrong fuses (thi
 
 Usually, the bootloader is erased before debugging starts. As stated in [the section on restoring your target board after debugging](restore-original-state.md), you may have to reflash the bootloader and set some fuses after debugging.
 
-### The AVR Dragon no longer responds, or debugging fails, after the target was power-cycled
+### The AVR Dragon or JTAGICE mkII no longer responds, or debugging fails, after the target was power-cycled
 
 Unplug it and plug it in again. To avoid it, end PyAvrOCD before you power-cycle the target, as Microchip Studio also asks.
 

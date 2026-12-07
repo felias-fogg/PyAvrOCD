@@ -1,6 +1,6 @@
 [project]
 name = "pyavrocd"
-version = "2.1.0"
+version = "2.2.0"
 description = "A cross-platform GDB server for AVR MCUs"
 authors = [
     {name = "Bernhard Nebel",email = "nebel@arduino-craft-corner.de"}
@@ -18,9 +18,10 @@ classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Environment :: Console",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Topic :: Software Development :: Debuggers"
 ]
+# The code is MIT; the device descriptions and the SVD files are Microchip's data, Apache-2.0
+license = "MIT AND Apache-2.0"
 license-files = ["LICENSE*"]
 readme = "README.md"
 requires-python = "<3.15,>=3.11"
@@ -52,10 +53,7 @@ dev = [
     "pytest (>=9.0.3,<10.0.0)",
     "pytest-cov (>=7.0.0,<8.0.0)",
     "mypy (>=1.19.1, <1.20.0)",
-    "pexpect (>=4.9.0,<5.0.0)",
-    # only pyavrocd/deviceinfo/addsvd.py needs this, and that script is run
-    # by hand when a device description is regenerated
-    "svd2py (>=1.0.0,<2.0.0)"
+    "pexpect (>=4.9.0,<5.0.0)"
 ]
 build = [
     "pyinstaller (>=6.12.0,<7.0.0)"
@@ -75,6 +73,9 @@ documentation = "https://pyavrocd.io"
 pyavrocd = 'pyavrocd.main:main'
 
 [tool.poetry]
+# The SVD files, built from svd/ by extras/make_svd_zip.py. Git ignores the archive, and
+# poetry leaves out what git ignores unless it is named here.
+include = [{ path = "pyavrocd/svd.zip", format = ["sdist", "wheel"] }]
 
 [tool.poetry.requires-plugins]
 poetry-plugin-export = ">=1.8"
@@ -97,7 +98,7 @@ markers = [
 
 [tool.pylint.MASTER]
 ignore-patterns = ["(attiny|atmega|at90|avr16|avr32|avr64|avr128|avr256).*\\.py" ]
-ignore-paths = [".poetry",".*alldevices.py",".*addsvd.py"]
+ignore-paths = [".poetry",".*alldevices.py"]
 jobs = 1
 
 [tool.pylint.'MESSAGE CONTROL']
