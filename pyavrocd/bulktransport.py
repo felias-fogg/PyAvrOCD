@@ -8,9 +8,13 @@ everything above the transport is pyedbglib's and pymcuprog's own code, unchange
 libusb what pyedbglib's CyHidApiTransport does over hidapi. Being a HidTransportBase, it is treated by
 pymcuprog as a USB HID tool, for the housekeeping session, the reboot and the disconnect alike.
 
-The PICkit Basic has the same USB interface in its CMSIS-DAP firmware (01.01.0015), but only the
-housekeeping scope answers there; the AVR8 and ISP scopes stay silent, after which the probe answers
-nothing until it is unplugged (measured 2026-11-26). It is therefore not offered.
+The PICkit Basic, the Snap and the PICkit 4 have the same USB interface in their CMSIS-DAP v2
+firmware. In the PICkit Basic's released firmware (01.01.0015) only the housekeeping scope answers;
+the AVR8 and ISP scopes stay silent, after which the probe answers nothing until it is unplugged
+(measured 2026-11-26). Microchip's test images from pymcuprog issue #61 (PICkit 5 1.4.46, PICkit
+Basic 1.3.54, Snap 1.3.48, PICkit 4 1.3.45) pass the end-to-end tests over debugWIRE, UPDI and JTAG
+(2026-12-07). A firmware floor at sign-on, which would turn the released PICkit Basic firmware away
+with a message, is still missing; until then, UNSUPPORTED only names the probe when none is found.
 """
 import logging
 from typing import Any
@@ -30,7 +34,9 @@ from pyavrocd.jtag2 import usb_backend
 
 VENDOR_MICROCHIP : int = 0x04D8
 PRODUCTS : dict[int, str] = { 0x90B0 : 'pickit5',      # CMSIS-DAP firmware
-                              0x90B1 : 'snap' }        # CMSIS-DAP v2 firmware, instead of the HID one
+                              0x90B1 : 'snap',         # CMSIS-DAP v2 firmware, instead of the HID one
+                              0x90AC : 'pickit_basic',    # CMSIS-DAP firmware 1.3.54 and later
+                              0x90AF : 'pickit4' }        # CMSIS-DAP v2 firmware, instead of the HID one
 UNSUPPORTED : dict[int, str] = { 0x90AC : 'PICkit Basic' }   # CMSIS-DAP firmware, but no AVR8 scope
 PACKET_SIZE : int = 512
 TIMEOUT_MS : int = 5000     # a reply to AVR_CMD or AVR_RSP takes milliseconds; HID waits forever

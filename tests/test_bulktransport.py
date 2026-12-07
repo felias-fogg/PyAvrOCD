@@ -24,6 +24,7 @@ VENDOR = 0x04D8
 PK5 = 0x90B0
 SNAP_V2 = 0x90B1
 PK_BASIC = 0x90AC
+PK4_V2 = 0x90AF
 
 class FakeEndpoint:     # pylint: disable=too-few-public-methods
     """A pyusb endpoint: address, attributes, and what was written or is to be read"""
@@ -97,7 +98,7 @@ class TestDiscovery(UsbTestCase):
     def test_detect_two_ignores_others(self):
         self.devices = [fake_device(serial="A1"), fake_device(serial="B2"),
                         fake_device(product=PK_BASIC, serial="C3"), fake_device(product=0x1234, serial="D4")]
-        self.assertEqual([d.serial_number for d in self.transport().devices], ["A1", "B2"])
+        self.assertEqual([d.serial_number for d in self.transport().devices], ["A1", "B2", "C3"])
 
     def test_serial_unreadable(self):
         dev = fake_device()
@@ -110,11 +111,21 @@ class TestDiscovery(UsbTestCase):
     def test_discover(self):
         self.devices = [fake_device(serial="A1"), fake_device(product=PK_BASIC, serial="C3")]
         found = bulktransport.discover()
-        self.assertEqual(len(found), 1)
+        self.assertEqual(len(found), 2)
         self.assertEqual((found[0].tool, found[0].product, found[0].address),
                          ('pickit5', "PICkit 5 CMSIS-DAP", "A1"))
+        self.assertEqual((found[1].tool, found[1].address), ('pickit_basic', "C3"))
         self.assertEqual(len(bulktransport.discover('pickit5')), 1)
+        self.assertEqual(len(bulktransport.discover('pickit_basic')), 1)
         self.assertEqual(bulktransport.discover('atmelice'), [])
+
+    def test_discover_pickit4_v2(self):
+        # the PICkit 4 with the CMSIS-DAP v2 firmware is a 'pickit4' like the HID one; only 'bulk' tells them apart
+        self.devices = [fake_device(product=PK4_V2, serial="BUR202972177\0\0\0\0\0\0", name="PICkit 4 CMSIS-DAP")]
+        found = bulktransport.discover()
+        self.assertEqual((found[0].tool, found[0].address, found[0].bulk), ('pickit4', "BUR202972177", True))
+        self.assertEqual(len(bulktransport.discover('pickit4')), 1)
+        self.assertEqual(bulktransport.discover('pickit5'), [])
 
     def test_discover_snap_v2(self):
         # the Snap with the CMSIS-DAP v2 firmware is a 'snap' like the HID one; only 'bulk' tells them apart

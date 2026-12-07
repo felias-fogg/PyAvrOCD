@@ -602,6 +602,7 @@ PROBE_PROVIDES : dict[str, dict[str, Any]] = {
     'pickit4_jtag' : { 'hwwatch' : True },
     'snap_jtag' : { 'hwwatch' : True },
     'pickit5_jtag' : { 'hwwatch' : True },
+    'pickit_basic_jtag' : { 'hwwatch' : True },
     'jtag2' : { 'hwwatch' : True },
     'dragon_jtag' : { 'hwwatch' : True },
     }
@@ -634,6 +635,8 @@ def identify_programmer(intf : str, usbsn : str | None = None) -> tuple [ str, s
                   0x2180: 'snap_',
                   0x90B0: 'pickit5_',     # PICkit 5 in CMSIS-DAP mode (VID 0x04D8)
                   0x90B1: 'snap_',        # Snap with the CMSIS-DAP v2 firmware (VID 0x04D8)
+                  0x90AC: 'pickit_basic_',  # PICkit Basic in CMSIS-DAP mode (VID 0x04D8)
+                  0x90AF: 'pickit4_',     # PICkit 4 with the CMSIS-DAP v2 firmware (VID 0x04D8)
                   0x2103: 'jtag2',        # JTAGICE mkII: 'jtag2' for JTAG, 'jtag2isp' (see below)
                   0x2107: 'dragon_' }
 
