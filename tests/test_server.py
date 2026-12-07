@@ -12,6 +12,10 @@ from pyavrocd.server import RspServer
 from pyavrocd.handler import GdbHandler
 from pyavrocd.errors import  EndOfSession, TerminationRequest
 
+def ACTIVE() -> Mock:
+    """The monitor of a handler whose debug session has started"""
+    return Mock(is_debugger_active=Mock(return_value=True), is_leaveonexit=Mock(return_value=True))
+
 class TestRspServer(TestCase):
 
     def setUp(self):
@@ -69,7 +73,7 @@ class TestRspServer(TestCase):
         self.set_up()
         mock_socket.return_value.accept.return_value = (Mock(close=Mock()), '111.222.333.444')
         mock_socket.return_value.accept.return_value[0].recv.side_effect = EndOfSession("")
-        mock_handler.return_value = Mock(mon=None, spec=GdbHandler)
+        mock_handler.return_value = Mock(mon=ACTIVE(), spec=GdbHandler)
         mock_select.side_effect = [(1,0,0)]
         cleanup_done = []
         def stop_debugging(**_kwargs):
@@ -91,7 +95,7 @@ class TestRspServer(TestCase):
         self.set_up()
         mock_socket.return_value.accept.return_value = (Mock(close=Mock()), '111.222.333.444')
         mock_socket.return_value.accept.return_value[0].recv.side_effect = TerminationRequest()
-        mock_handler.return_value = Mock(mon=None, spec=GdbHandler)
+        mock_handler.return_value = Mock(mon=ACTIVE(), spec=GdbHandler)
         mock_select.side_effect = [(1,0,0)]
         self.assertEqual(self.rs.serve(), 0)
         self.rs.avrdebugger.stop_debugging.assert_called_once()
@@ -176,6 +180,22 @@ class TestRspServer(TestCase):
     @patch('pyavrocd.server.time.sleep',Mock())
     @patch('pyavrocd.server.signal.signal',Mock())
     @patch('pyavrocd.server.socket.socket')
+    @patch('pyavrocd.server.GdbHandler')
+    def test_serve_SIGTERM_before_gdb_connects(self, mock_handler, mock_socket):
+        # an IDE ends the server while it still waits for GDB: no session has started, the interface
+        # was never activated, so nothing is to be stopped (on JTAG, the OCDEN cleanup locked up a
+        # PICkit 4 with the CMSIS-DAP v2 firmware); the probe is released all the same
+        self.set_up()
+        mock_socket.return_value.accept.side_effect = TerminationRequest()
+        self.assertEqual(self.rs.serve(), 0)
+        mock_handler.assert_not_called()
+        self.rs.avrdebugger.stop_debugging.assert_not_called()
+        self.rs.avrdebugger.release.assert_called_once_with()
+        self.rs.gdb_socket.close.assert_called_once() #pylint: disable=no-member
+
+    @patch('pyavrocd.server.time.sleep',Mock())
+    @patch('pyavrocd.server.signal.signal',Mock())
+    @patch('pyavrocd.server.socket.socket')
     @patch('pyavrocd.server.select.select')
     @patch('pyavrocd.server.GdbHandler')
     def test_serve_probe_gone(self, mock_handler, mock_select, mock_socket):
@@ -201,7 +221,7 @@ class TestRspServer(TestCase):
         self.set_up()
         mock_socket.return_value.accept.return_value = (Mock(close=Mock()), '111.222.333.444')
         mock_socket.return_value.accept.return_value[0].recv.side_effect = KeyboardInterrupt("")
-        mock_handler.return_value = Mock(mon=None, spec=GdbHandler)
+        mock_handler.return_value = Mock(mon=ACTIVE(), spec=GdbHandler)
         mock_select.side_effect = [(1,0,0), (1,0,0), (1,0,0)]
         self.rs.logger.getEffectiveLevel.return_value = logging.CRITICAL
         self.assertEqual(self.rs.serve(), 1)
