@@ -344,7 +344,10 @@ class TestDeviceData(TestCase):
 
 
 class TestSoftReset(TestCase):
-    """PAR_SOFT_RESET (0x2D) is left at its default: with 3, the AVR Dragon hangs at the next target power cycle"""
+    """
+    PAR_SOFT_RESET (0x2D) is set to a hard reset at every sign-on: with 3, which Microchip Studio 7 sets
+    and the AVR Dragon keeps, the Dragon hangs at the next target power cycle
+    """
 
     def make(self):
         with patch('pyavrocd.session.logging.getLogger', MagicMock()):
@@ -354,12 +357,21 @@ class TestSoftReset(TestCase):
         backend.protocol.sign_on.return_value = MagicMock(master_firmware=(7, 0x27))
         return backend
 
-    def test_not_set_at_sign_on(self):
+    def test_hard_reset_set_at_sign_on(self):
         backend = self.make()
         backend._sign_on()
         self.assertIsNotNone(backend.sign_on_info)
-        for call in backend.protocol.set_parameter.call_args_list:
-            self.assertNotEqual(call.args[0], jtag2.PAR_SOFT_RESET)
+        backend.protocol.set_parameter.assert_any_call(jtag2.PAR_SOFT_RESET, bytes([jtag2.SOFT_RESET_HARD]))
+
+    def test_hard_reset_set_after_reopening(self):
+        # the sign-on that needs a second attempt (after a target power cycle) sets it as well
+        backend = self.make()
+        backend.protocol.sign_on.side_effect = [jtag2.Jtag2UsbTimeout("no answer"),
+                                                MagicMock(master_firmware=(7, 0x27))]
+        with patch.object(backend, '_close'), patch.object(backend, '_open'):
+            backend._sign_on()
+        soft = [c.args[1] for c in backend.protocol.set_parameter.call_args_list if c.args[0] == jtag2.PAR_SOFT_RESET]
+        self.assertEqual(soft, [bytes([jtag2.SOFT_RESET_HARD])])
 
 
 class TestRelease(TestCase):
