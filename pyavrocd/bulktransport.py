@@ -13,10 +13,15 @@ firmware. In the PICkit Basic's released firmware (01.01.0015) only the housekee
 the AVR8 and ISP scopes stay silent, after which the probe answers nothing until it is unplugged
 (measured 2026-11-26). Microchip's test images from pymcuprog issue #61 (PICkit 5 1.4.46, PICkit
 Basic 1.3.54, Snap 1.3.48, PICkit 4 1.3.45) pass the end-to-end tests over debugWIRE, UPDI and JTAG
-(2026-12-07). A firmware floor at sign-on, which would turn the released PICkit Basic firmware away
-with a message, is still missing; until then, UNSUPPORTED only names the probe when none is found.
+(2026-12-07). Older CMSIS-DAP firmware is turned away at sign-on (see PROBES, 'floor').
+
+The USB product ID tells which firmware a probe runs: the native one that MPLAB uses, its recovery
+bootloader, or the CMSIS-DAP v2 one; the Snap and the PICkit 4 also have an AVR mode, under Atmel's
+vendor ID, which pymcuprog drives over HID. It does not tell the version: the released CMSIS-DAP
+firmware and the test images share their product IDs.
 """
 import logging
+from dataclasses import dataclass
 from typing import Any
 
 import usb.core
@@ -33,11 +38,33 @@ from pyavrocd.backend import ProbeCandidate
 from pyavrocd.jtag2 import usb_backend
 
 VENDOR_MICROCHIP : int = 0x04D8
-PRODUCTS : dict[int, str] = { 0x90B0 : 'pickit5',      # CMSIS-DAP firmware
-                              0x90B1 : 'snap',         # CMSIS-DAP v2 firmware, instead of the HID one
-                              0x90AC : 'pickit_basic',    # CMSIS-DAP firmware 1.3.54 and later
-                              0x90AF : 'pickit4' }        # CMSIS-DAP v2 firmware, instead of the HID one
-UNSUPPORTED : dict[int, str] = { 0x90AC : 'PICkit Basic' }   # CMSIS-DAP firmware, but no AVR8 scope
+FIRMWARE_SOURCE : str = "https://pyavrocd.io/latest/supported-debuggers/#cmsis-dap-firmware"
+
+@dataclass(frozen=True)
+class Probe:
+    """A Microchip probe, by the product IDs of its firmwares (all under VENDOR_MICROCHIP)"""
+    name : str                      # as the user knows it
+    boot : tuple[int, ...]          # recovery bootloader
+    mplab : tuple[int, ...]         # the native firmware
+    cmsis_v2 : tuple[int, ...]      # CMSIS-DAP v2, with the EDBG commands over bulk
+    floor : tuple[int, int, int]    # the oldest CMSIS-DAP v2 firmware that debugs AVRs (major, minor, build)
+    avr_mode : str | None = None    # avrdude's programmer that switches it to AVR mode, if it has one
+
+# The product IDs are those of pycmsisdapswitcher's targets_info.py (Microchip's own switcher, 2.0.2.19).
+# The floors are the test images of pymcuprog issue #61 that passed the end-to-end tests (2026-12-07):
+# the released PICkit 5 firmware 1.1.14 cuts replies short, the released PICkit Basic firmware 1.1.21
+# has no AVR at all. The Snap and the PICkit 4 have not had a released CMSIS-DAP v2 firmware.
+PROBES : dict[str, Probe] = {
+    'pickit5' : Probe("PICkit 5", (0x9035,), (0x9036,), (0x90B0,), (1, 4, 3)),
+    'pickit_basic' : Probe("PICkit Basic", (0x9057,), (0x9054, 0x9055, 0x9056),
+                               (0x90AB, 0x90AC, 0x90AD, 0x90AE), (1, 3, 54)),
+    'snap' : Probe("Snap", (0x9019,), (0x9018, 0x901C, 0x901E, 0x9029), (0x90B1,), (1, 3, 3), 'snap_isp'),
+    'pickit4' : Probe("PICkit 4", (0x9017,), (0x9012, 0x901B, 0x901D, 0x9028), (0x90AF,), (1, 3, 45),
+                          'pickit4_isp'),
+    }
+PRODUCTS : dict[int, str] = { pid : tool for tool, probe in PROBES.items() for pid in probe.cmsis_v2 }
+OTHER_MODES : dict[int, str] = { **{ pid : tool for tool, probe in PROBES.items() for pid in probe.mplab },
+                                 **{ pid : tool for tool, probe in PROBES.items() for pid in probe.boot } }
 PACKET_SIZE : int = 512
 TIMEOUT_MS : int = 5000     # a reply to AVR_CMD or AVR_RSP takes milliseconds; HID waits forever
 
@@ -66,10 +93,23 @@ def discover(tool : str | None = None) -> list[ProbeCandidate]:
                                address=usb_serial(d), bulk=True)
             for d in find_devices(PRODUCTS) if tool is None or PRODUCTS[d.idProduct] == tool]
 
-def unsupported_attached() -> list[str]:
-    """Names of attached probes in CMSIS-DAP mode that cannot debug AVRs (for an explanation)"""
+def mode_hint(pid : int) -> list[str]:
+    """What to do with a probe whose firmware has product ID pid, which is one of OTHER_MODES"""
+    probe = PROBES[OTHER_MODES[pid]]
+    if pid in probe.boot:
+        return ["The {} is in its recovery bootloader.".format(probe.name),
+                "Finish the recovery with MPLAB X or pycmsisdapswitcher, or unplug it and plug it in again."]
+    if probe.avr_mode:
+        return ["The {} is in MPLAB mode. Switch it to AVR mode with:".format(probe.name),
+                "avrdude -c {} -Pusb -xmode=avr".format(probe.avr_mode)]
+    return ["The {} is in MPLAB mode. AVR targets need its CMSIS-DAP firmware, {}.{}.{} or later;".format(
+                probe.name, *probe.floor),
+            "see {}".format(FIRMWARE_SOURCE)]
+
+def other_modes_attached() -> list[list[str]]:
+    """For each attached probe whose firmware cannot debug AVRs: what to do (for an explanation)"""
     try:
-        return [UNSUPPORTED[d.idProduct] for d in find_devices(UNSUPPORTED)]
+        return [mode_hint(d.idProduct) for d in find_devices(OTHER_MODES)]
     except (usb.core.NoBackendError, usb.core.USBError):
         return []
 
@@ -222,4 +262,22 @@ class EdbgToolBackend(pymcuprog.backend.Backend):
         self.transport = transport
         self.housekeeper = housekeepingprotocol.Jtagice3HousekeepingProtocol(self.transport)
         self.housekeeper.start_session()
+        self._check_firmware(transport)
         self.connected_to_tool = True
+
+    def _check_firmware(self, transport : CmsisDapBulkTransport) -> None:
+        """Turn away firmware older than the probe's floor, after letting go of the probe"""
+        house = self.housekeeper
+        firmware = (house.get_byte(house.HOUSEKEEPING_CONTEXT_CONFIG, house.HOUSEKEEPING_CONFIG_FWREV_MAJ),
+                    house.get_byte(house.HOUSEKEEPING_CONTEXT_CONFIG, house.HOUSEKEEPING_CONFIG_FWREV_MIN),
+                    house.get_le16(house.HOUSEKEEPING_CONTEXT_CONFIG, house.HOUSEKEEPING_CONFIG_BUILD))
+        probe = PROBES[PRODUCTS[transport.device.product_id]]
+        if firmware >= probe.floor:
+            return
+        try:
+            house.end_session()
+        finally:
+            transport.disconnect()
+        raise PymcuprogToolConnectionError(
+            "{} with CMSIS-DAP firmware {}.{}.{}, which cannot debug AVR targets; {}.{}.{} or later "
+            "is needed, see {}".format(probe.name, *firmware, *probe.floor, FIRMWARE_SOURCE))

@@ -32,11 +32,11 @@ def no_hid_tools():
 
 def without_real_usb(test : TestCase) -> None:
     """
-    The hint for a PICkit Basic looks for one on USB whenever no probe is found. The real libusb
+    The hints for probes in other modes look for them on USB whenever no probe is found. The real libusb
     would start its event thread on macOS, and a SIGTERM to the process could then go to that thread
     (see test_termination).
     """
-    unsupported = patch('pyavrocd.main.bulktransport.unsupported_attached', return_value=[])
+    unsupported = patch('pyavrocd.main.bulktransport.other_modes_attached', return_value=[])
     unsupported.start()
     test.addCleanup(unsupported.stop)
 
@@ -990,17 +990,17 @@ class TestOutdatedElf(TestCase):
 
 
 class TestExplainMissingProbe(TestCase):
-    """explain_missing_probe looks for a PICkit Basic only if a bulk probe can have been meant"""
+    """explain_missing_probe looks for probes in other modes only if a Microchip probe can have been meant"""
 
     def test_no_scan_with_other_tool(self):
-        with patch('pyavrocd.main.bulktransport.unsupported_attached', return_value=[]) as scan:
+        with patch('pyavrocd.main.bulktransport.other_modes_attached', return_value=[]) as scan:
             main_module.explain_missing_probe(SimpleNamespace(tool='dwlink'), True, MagicMock())
         scan.assert_not_called()
 
     def test_scan_without_tool(self):
         logger = MagicMock()
-        with patch('pyavrocd.main.bulktransport.unsupported_attached',
-                   return_value=['PICkit Basic']) as scan:
+        with patch('pyavrocd.main.bulktransport.other_modes_attached',
+                   return_value=[['The Snap is in MPLAB mode.', 'avrdude ...']]) as scan:
             main_module.explain_missing_probe(SimpleNamespace(tool=None), True, logger)
         scan.assert_called_once()
-        logger.warning.assert_any_call("The %s in CMSIS-DAP mode cannot debug AVR targets", 'PICkit Basic')
+        logger.warning.assert_has_calls([call('%s', 'The Snap is in MPLAB mode.'), call('%s', 'avrdude ...')])

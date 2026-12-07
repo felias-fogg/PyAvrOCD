@@ -721,10 +721,14 @@ def lacking_udev_rules(logger : logging.Logger) -> bool:
     return lacking
 
 def explain_missing_probe(args : argparse.Namespace, libusb : bool, logger : logging.Logger) -> None:
-    """After 'No compatible tool discovered': why a JTAGICE mkII or AVR Dragon may not have been seen"""
-    if args.tool is None or args.tool in BULK_TOOLS:     # only then can a PICkit Basic have been meant
-        for name in bulktransport.unsupported_attached():
-            logger.warning("The %s in CMSIS-DAP mode cannot debug AVR targets", name)
+    """
+    After 'No compatible tool discovered': a Microchip probe whose firmware cannot debug AVRs, or why
+    a JTAGICE mkII or AVR Dragon may not have been seen
+    """
+    if args.tool is None or args.tool in BULK_TOOLS:     # only then can one of these have been meant
+        for hint in bulktransport.other_modes_attached():
+            for line in hint:
+                logger.warning("%s", line)
     if args.tool is not None and args.tool not in JTAG2_TOOLS:
         return
     if platform.system() == 'Windows':

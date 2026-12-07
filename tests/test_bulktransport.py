@@ -80,7 +80,7 @@ class UsbTestCase(TestCase):
 
 
 class TestDiscovery(UsbTestCase):
-    """Finding the probes: detect_devices, discover, unsupported_attached"""
+    """Finding the probes: detect_devices, discover, other_modes_attached"""
 
     def test_detect_none(self):
         self.assertEqual(len(self.transport().devices), 0)
@@ -135,13 +135,32 @@ class TestDiscovery(UsbTestCase):
         self.assertEqual(len(bulktransport.discover('snap')), 1)
         self.assertEqual(bulktransport.discover('pickit5'), [])
 
-    def test_unsupported_attached(self):
-        self.devices = [fake_device(serial="A1"), fake_device(product=PK_BASIC, serial="C3")]
-        self.assertEqual(bulktransport.unsupported_attached(), ['PICkit Basic'])
+    def test_all_cmsis_v2_pids_are_products(self):
+        # the PICkit Basic has four of them; only 0x90AC has been seen here
+        for pid in (0x90AB, 0x90AC, 0x90AD, 0x90AE):
+            self.assertEqual(bulktransport.PRODUCTS[pid], 'pickit_basic')
+        self.assertFalse(set(bulktransport.PRODUCTS) & set(bulktransport.OTHER_MODES))
 
-    def test_unsupported_attached_without_libusb(self):
+    def test_other_modes_attached(self):
+        # a probe in CMSIS-DAP v2 mode is no other mode; MPLAB mode and the bootloader are
+        self.devices = [fake_device(serial="A1"), fake_device(product=0x9018, serial="S1"),
+                        fake_device(product=0x9036, serial="P5"), fake_device(product=0x9057, serial="B0")]
+        hints = bulktransport.other_modes_attached()
+        self.assertEqual(len(hints), 3)
+        self.assertEqual(hints[0], ["The Snap is in MPLAB mode. Switch it to AVR mode with:",
+                                    "avrdude -c snap_isp -Pusb -xmode=avr"])
+        self.assertIn("PICkit 5 is in MPLAB mode. AVR targets need its CMSIS-DAP firmware, 1.4.3 or later",
+                      hints[1][0])
+        self.assertIn(bulktransport.FIRMWARE_SOURCE, hints[1][1])
+        self.assertEqual(hints[2][0], "The PICkit Basic is in its recovery bootloader.")
+
+    def test_other_modes_pickit4(self):
+        self.devices = [fake_device(product=0x9012, serial="BUR1")]
+        self.assertEqual(bulktransport.other_modes_attached()[0][1], "avrdude -c pickit4_isp -Pusb -xmode=avr")
+
+    def test_other_modes_attached_without_libusb(self):
         with patch('pyavrocd.bulktransport.usb.core.find', Mock(side_effect=usb.core.NoBackendError("none"))):
-            self.assertEqual(bulktransport.unsupported_attached(), [])
+            self.assertEqual(bulktransport.other_modes_attached(), [])
 
 
 @patch('pyavrocd.bulktransport.usb.util.dispose_resources')
@@ -283,10 +302,18 @@ class TestEdbgToolBackend(TestCase):
         parent.assert_called_once_with(connection)
         bulk.assert_not_called()
 
+    @staticmethod
+    def probe_with_firmware(bulk : Mock, housekeeping : Mock, pid : int, firmware : tuple[int, int, int]) -> None:
+        """The probe that the bulk transport connects to, and the firmware its housekeeping reports"""
+        bulk.return_value.connect.return_value = True
+        bulk.return_value.device.product_id = pid
+        housekeeping.return_value.get_byte.side_effect = firmware[:2]
+        housekeeping.return_value.get_le16.return_value = firmware[2]
+
     @patch('pyavrocd.bulktransport.housekeepingprotocol.Jtagice3HousekeepingProtocol')
     @patch('pyavrocd.bulktransport.CmsisDapBulkTransport')
     def test_bulk_tool(self, bulk, housekeeping):
-        bulk.return_value.connect.return_value = True
+        self.probe_with_firmware(bulk, housekeeping, PK5, (1, 4, 46))
         backend = EdbgToolBackend()
         backend.connect_to_tool(ToolUsbBulkConnection(serialnumber="066639", tool_name="pickit5"))
         bulk.return_value.connect.assert_called_once_with(serial_number="066639", product="pickit5")
@@ -304,6 +331,38 @@ class TestEdbgToolBackend(TestCase):
             backend.connect_to_tool(ToolUsbBulkConnection(serialnumber="nope", tool_name="pickit5"))
         housekeeping.assert_not_called()
         self.assertFalse(backend.connected_to_tool)
+
+    @patch('pyavrocd.bulktransport.housekeepingprotocol.Jtagice3HousekeepingProtocol')
+    @patch('pyavrocd.bulktransport.CmsisDapBulkTransport')
+    def test_firmware_at_floor(self, bulk, housekeeping):
+        self.probe_with_firmware(bulk, housekeeping, PK_BASIC, (1, 3, 54))
+        backend = EdbgToolBackend()
+        backend.connect_to_tool(ToolUsbBulkConnection(serialnumber="000901", tool_name="pickit_basic"))
+        self.assertTrue(backend.connected_to_tool)
+        bulk.return_value.disconnect.assert_not_called()
+
+    @patch('pyavrocd.bulktransport.housekeepingprotocol.Jtagice3HousekeepingProtocol')
+    @patch('pyavrocd.bulktransport.CmsisDapBulkTransport')
+    def test_firmware_below_floor(self, bulk, housekeeping):
+        # the released PICkit Basic firmware, 01.01.0015, has no AVR: turned away, the probe let go
+        self.probe_with_firmware(bulk, housekeeping, PK_BASIC, (1, 1, 21))
+        backend = EdbgToolBackend()
+        with self.assertRaises(PymcuprogToolConnectionError) as cm:
+            backend.connect_to_tool(ToolUsbBulkConnection(serialnumber="000901", tool_name="pickit_basic"))
+        self.assertIn("PICkit Basic with CMSIS-DAP firmware 1.1.21, which cannot debug AVR targets; "
+                      "1.3.54 or later is needed", str(cm.exception))
+        self.assertFalse(backend.connected_to_tool)
+        housekeeping.return_value.end_session.assert_called_once()
+        bulk.return_value.disconnect.assert_called_once()
+
+    @patch('pyavrocd.bulktransport.housekeepingprotocol.Jtagice3HousekeepingProtocol')
+    @patch('pyavrocd.bulktransport.CmsisDapBulkTransport')
+    def test_firmware_build_counts(self, bulk, housekeeping):
+        # 1.4.2 is below the PICkit 5's floor 1.4.3, 1.3.99 too; the build is compared last
+        for firmware in ((1, 4, 2), (1, 3, 99)):
+            self.probe_with_firmware(bulk, housekeeping, PK5, firmware)
+            with self.assertRaises(PymcuprogToolConnectionError):
+                EdbgToolBackend().connect_to_tool(ToolUsbBulkConnection(serialnumber=None, tool_name="pickit5"))
 
     @patch('pyavrocd.bulktransport.CmsisDapBulkTransport', Mock(side_effect=usb.core.USBError("busy")))
     def test_bulk_tool_usberror(self):

@@ -25,6 +25,8 @@ In addition, the following probes are supported, which rely on the USB bulk tran
 
 * **[AVR Dragon](https://www.microchip.com/en-us/development-tool/atavrdragon)** (firmware version 7.0 or newer),
 * [**AVR JTAGICE mkII**](https://www.microchip.com/en-us/development-tool/atjtagice2) (firmware version 7.0 or newer).
+* [**MPLAB PICkit 5**](https://www.microchip.com/en-us/development-tool/PG164150) ([experimentally supported by CMSIS-DAP v2 firmware](#cmsis-dap-firmware))
+* [**MPLAB PICkit Basic**](https://www.microchip.com/en-us/development-tool/PG164110) ([experimentally supported by CMSIS-DAP v2 firmware](#cmsis-dap-firmware))
 
 Note that under Windows, you may have to install the WinUSB driver using [Zadig](https://zadig.akeo.ie).
 
@@ -52,6 +54,31 @@ avrdude -c pickit4_isp -Pusb -xmode=avr
 
 In both cases, you can check whether you were successful by typing the same command again. If you get the message that the debugger is still in 'PIC' mode, the firmware of the debug probe is ancient, and you need to [flash new firmware first using MPLAB X](https://arduino-craft-corner.de/index.php/2025/04/16/snap-debugging-for-the-masses/#appendix-installing-a-recent-firmware-version).
 
-## Downgrading more recent debug probes
+## CMSIS-DAP firmware
 
-If you do not own one of the above debug probes, but you own a [PICkit5](https://www.microchip.com/en-us/development-tool/PG164150) or [PICkit Basic](https://www.microchip.com/en-us/development-tool/PG164110), you can consider [downgrading](https://arduino-craft-corner.de/index.php/2026/05/25/downgrading-your-pickit5/) it to a PICkit4 or SNAP, respectively.
+*Experimental.* Microchip's newer probes can run a CMSIS-DAP v2 firmware instead of their native one, which MPLAB X uses. With it, they speak the same protocol as the Atmel-ICE, over USB bulk transfer, and PyAvrOCD supports them on debugWIRE, JTAG, and UPDI, provided the firmware is at least the following version:
+
+| Probe              | Firmware |
+| ------------------ | -------- |
+| MPLAB PICkit 5     | 1.4.3    |
+| MPLAB PICkit Basic | 1.3.54   |
+| MPLAB Snap         | 1.3.3    |
+| MPLAB PICkit 4     | 1.3.45   |
+
+For now, these versions are test images that Microchip provides in [pymcuprog issue #61](https://github.com/microchip-pic-avr-tools/pymcuprog/issues/61#issuecomment-7486715214). Microchip's switcher [pycmsisdapswitcher](https://pypi.org/project/pycmsisdapswitcher/) can install such an image:
+
+```
+pycmsisdapswitcher --target <target> --appsource <fw-file>
+```
+
+where `<target>`  is one of  `pickitbasic`, `snap`, `pickit5`, `pickit4` and `<fw-file>` is the path to the extracted HEX file.
+
+Without specifying the `fw-file`, it installs the firmware from Microchip's tool packs, which is too old for AVR targets.
+
+You can also use pycmsisdapswitcher to bring a probe back to its native firmware:
+
+```
+pycmsisdapswitcher --target <target> --fw-type mplab
+```
+
+The Snap and the PICkit 4 do not need the CMSIS-DAP firmware: [AVR mode](#switching-to-avr-mode) is the established way to use them. Note that avrdude cannot use any of these probes yet while they run the CMSIS-DAP firmware.
