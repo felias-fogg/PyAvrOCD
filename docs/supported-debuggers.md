@@ -67,7 +67,7 @@ If you want to switch back to 'PIC mode', you can use the same command with the 
 | MPLAB Snap         | 1.3.3    |
 | MPLAB PICkit 4     | 1.3.45   |
 
-For now, these versions are test images that Microchip provides in [pymcuprog issue #61](https://github.com/microchip-pic-avr-tools/pymcuprog/issues/61#issuecomment-7486715214). Microchip's switcher [pycmsisdapswitcher](https://pypi.org/project/pycmsisdapswitcher/) can install such an image:
+For now, these versions are preview images that Microchip provides in [pymcuprog issue #61](https://github.com/microchip-pic-avr-tools/pymcuprog/issues/61#issuecomment-7486715214). Microchip's switcher [pycmsisdapswitcher](https://pypi.org/project/pycmsisdapswitcher/) can install such an image:
 
 ```
 pycmsisdapswitcher --target <target> --appsource <fw-file>
