@@ -204,11 +204,14 @@ class Jtag2Backend(AvrSession):
             self._open()
             info = self._proto().sign_on()
         self.sign_on_info = info
-        # PAR_SOFT_RESET stays at its default (hard reset after CMND_SIGN_OFF), on purpose. With 3, as
-        # Microchip Studio 7 sets it, the probe stays on the bus after a sign-off, but an AVR Dragon
+        # PAR_SOFT_RESET is set to a hard reset after CMND_SIGN_OFF, its default after power-up. With 3,
+        # as Microchip Studio 7 sets it, the probe stays on the bus after a sign-off, but an AVR Dragon
         # that has not been reset since its last sign-on hangs at the next power cycle of the target,
-        # until it is replugged (see release; the JTAGICE mkII clone forgets the 3 at the next
-        # sign-off and does not hang)
+        # until it is replugged (see release). The Dragon keeps a 3 across any number of sign-offs and
+        # sign-ons until something sets 0 (measured 2026-12-03, FW 7.27): after a session with Studio,
+        # relying on the default would leave it in that state. The JTAGICE mkII clone forgets the 3 at
+        # the next sign-off by itself.
+        self._proto().set_parameter(jtag2.PAR_SOFT_RESET, bytes([jtag2.SOFT_RESET_HARD]))
         if announce:
             self.logger.info("Signed on to: %s FW: %X.%02X, HW: %d, SN: %s", info.ident,
                                  info.master_firmware[0], info.master_firmware[1],
