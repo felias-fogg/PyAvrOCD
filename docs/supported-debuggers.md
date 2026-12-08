@@ -54,6 +54,8 @@ avrdude -c pickit4_isp -Pusb -xmode=avr
 
 In both cases, you can check whether you were successful by typing the same command again. If you get the message that the debugger is still in 'PIC' mode, the firmware of the debug probe is ancient, and you need to [flash new firmware first using MPLAB X](https://arduino-craft-corner.de/index.php/2025/04/16/snap-debugging-for-the-masses/#appendix-installing-a-recent-firmware-version).
 
+If you want to switch back to 'PIC mode', you can use the same command with the option `-xmode=pic`. However, MPLAB X will do that for you as well when you are going to debug a PIC MCU.
+
 ## CMSIS-DAP firmware
 
 *Experimental.* Microchip's newer probes can run a CMSIS-DAP v2 firmware instead of their native one, which MPLAB X uses. With it, they speak the same protocol as the Atmel-ICE, over USB bulk transfer, and PyAvrOCD supports them on debugWIRE, JTAG, and UPDI, provided the firmware is at least the following version:
@@ -71,9 +73,9 @@ For now, these versions are test images that Microchip provides in [pymcuprog is
 pycmsisdapswitcher --target <target> --appsource <fw-file>
 ```
 
-where `<target>`  is one of  `pickitbasic`, `snap`, `pickit5`, `pickit4` and `<fw-file>` is the path to the extracted HEX file.
+where `<target>`  is one of  `pickitbasic`, `snap`, `pickit5`, `pickit4`, and `<fw-file>` is the path to the extracted HEX file.
 
-Without specifying the `fw-file`, it installs the firmware from Microchip's tool packs, which is too old for AVR targets.
+Without specifying the `<fw-file>`, it installs the firmware from Microchip's tool packs, which is too old for AVR targets.
 
 You can also use pycmsisdapswitcher to bring a probe back to its native firmware:
 
@@ -81,4 +83,4 @@ You can also use pycmsisdapswitcher to bring a probe back to its native firmware
 pycmsisdapswitcher --target <target> --fw-type mplab
 ```
 
-The Snap and the PICkit 4 do not need the CMSIS-DAP firmware: [AVR mode](#switching-to-avr-mode) is the established way to use them. Note that avrdude cannot use any of these probes yet while they run the CMSIS-DAP firmware.
+The Snap and the PICkit 4 do not need the CMSIS-DAP v2 firmware: [AVR mode](#switching-to-avr-mode) is the established way to use them. Note that currently avrdude cannot communicate with any of these probes while they run the CMSIS-DAP v2 firmware.
