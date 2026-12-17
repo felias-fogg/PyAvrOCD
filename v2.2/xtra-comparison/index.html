@@ -148,7 +148,10 @@
             <div class="section" itemprop="articleBody">
               
                 <h1 id="comparison-of-open-source-avr-gdb-servers">Comparison of open-source AVR GDB servers</h1>
-<p>There are a number of different <a href="https://arduino-craft-corner.de/index.php/2026/02/10/pyavrocd-1-0-0-released/#what-are-alternatives-to-pyavrocd">GDB servers for AVR MCUs</a>. However, there are only a few that provide broad coverage.  Below I compare <a href="https://github.com/avrdudes/avarice">AVaRICE</a>, <a href="https://bloom.oscillate.io/download">Bloom,</a> and <a href="https://pyavrocd.io/">PyAvrOCD</a> along different dimensions.</p>
+<p>There exists a fair number of <a href="https://arduino-craft-corner.de/index.php/2026/02/10/pyavrocd-1-0-0-released/#what-are-alternatives-to-pyavrocd">GDB servers for AVR MCUs</a>. However, only a few provide broad coverage concerning debug probes, MCUs, and platforms. Below I compare the three GDB servers with the broadest coverage: <a href="https://github.com/avrdudes/avarice">AVaRICE</a>, <a href="https://bloom.oscillate.io/download">Bloom,</a> and <a href="https://pyavrocd.io/">PyAvrOCD</a>.</p>
+<p>AVaRICE is the oldest AVR GDB server. Originally meant to address only Linux users, it can also be built for macOS and Windows, as demonstrated by the workflow files. Currently, however, the macOS and Windows builds are not successful. Linux distributions and Homebrew provide packages that promise easy installs. Linux is not a problem at all. The Homebrew package is from 2012 and too old to be useful. The documentation is quite sparse; it consists only of a man page and a few outdated documents.</p>
+<p>Bloom provides ready-made binary packages for installation. However, the author states that building Bloom from source can be quite demanding because of the multitude of dependencies. <a href="https://bloom.oscillate.io">Bloom's documentation</a> is satisfactory, although one wishes to have a survey of some of the possible values for the YAML configuration file options sometimes. What I found personally annoying is the political messaging in the documentation.</p>
+<p>PyAvrOCD is in contrast to the other two contenders programmed in Python, making it easy to provide it cross-platform. It is an easy-to-build and easy-to-install package. In addition, you can get it automatically installed when using debug-enhanced Arduino packages or PlatformIO platforms. Finally, <a href="https://pyavrocd.io">PyAvrOCD's documentation</a> is plentiful and easy to access via ReadTheDocs web pages.</p>
 <h2 id="installation-and-documentation">Installation and Documentation</h2>
 <p>Ease of building and installation and support by documentation are subjective measures to a large degree. Nevertheless, one can roughly quantify how much support one gets in each case.</p>
 <table>
@@ -156,15 +159,15 @@
 <tr>
 <th>Installation and Documentation</th>
 <th>AVaRICE</th>
-<th>Bloom</th>
-<th>PyAvrOCD</th>
+<th>Bloom⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀</th>
+<th>PyAvrOCD⠀⠀⠀⠀⠀⠀⠀⠀⠀</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Building from source</td>
-<td>Medium: Follow workflow file (once you have figured that out)</td>
-<td>Difficult: Too many dependencies (as stated by author)</td>
+<td>Medium to difficult: Follow the workflow file. Under Linux, it works. Under macOS and Windows it does not.</td>
+<td>Difficult: Too many dependencies with compatibility issues (as stated by the author)</td>
 <td>Easy: Python install using, e.g., PyPI, Poetry &amp; PyInstaller</td>
 </tr>
 <tr>
@@ -181,32 +184,29 @@
 </tr>
 </tbody>
 </table>
-<p>AVaRICE is the oldest AVR GDB server. Originally meant to address only Linux users, it can also be built for macOS and Linux, as demonstrated by the workflow files. Many Linux distributions and Homebrew provide packages that promise easy installs. At least under macOS, the package did not provide support for the modern debug probes that require a HIDAPI module. The documentation is quite sparse; it consists only of a man page and a few outdated documents.</p>
-<p>Bloom provides ready-made binary packages for installation. However, the author states that building Bloom from source can be quite demanding because of the multitude of dependencies. The documentation is satisfactory, although one wishes to have a survey of some of the possible values for the YAML configuration file options sometimes. What I found personally annoying is the political messaging in the documentation.</p>
-<p>PyAvrOCD is in contrast to the other two contenders programmed in Python, making it easy to provide it cross-platform. It is an easy to build and easy to install package. In addition, you can get it automatically installed when using debug-enhanced Arduino packages or PlatformIO platforms. Finally, documentation is also plentiful and easy to access via the ReadTheDocs web pages.</p>
 <h2 id="coverage">Coverage</h2>
 <p>So, how much is covered by each of the systems? What platforms are required, which debug probes can be used, which debug interfaces are covered, and which types of MCUs are supported?</p>
 <table>
 <thead>
 <tr>
 <th>Coverage</th>
-<th>AVaRICE</th>
-<th>Bloom</th>
+<th>AVaRICE⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀</th>
+<th>Bloom⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀</th>
 <th>PyAvrOCD</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Platforms</td>
-<td>Linux, macOS, Windows</td>
+<td>Linux, (macOS), (Windows)</td>
 <td>Linux</td>
 <td>Linux, macOS, Windows</td>
 </tr>
 <tr>
 <td>Debug probes</td>
-<td>11<br>JTAG ICE, JTAGICE mkII, Dragon, JTAGICE3, Atmel-ICE, PowerDebugger EDBG, mEDBG, nEDBG, PICkit4(?), SNAP(?)</td>
+<td>7<br>JTAG ICE, JTAGICE mkII, Dragon, JTAGICE3, Atmel-ICE, PowerDebugger, EDBG</td>
 <td>8<br>JTAGICE3, Atmel-ICE, PowerDebugger, EDBG, mEDBG, nEDBG, PICkit4, SNAP</td>
-<td>13<br>JTAG ICE, JTAGICE mkII, Dragon, JTAGICE3, Atmel-ICE, PowerDebugger, EDBG, mEDBG, nEDBG, PICkit4, SNAP, dw-link, microUPDI</td>
+<td>14<br>JTAG ICE, JTAGICE mkII, Dragon, JTAGICE3, Atmel-ICE, PowerDebugger, EDBG, mEDBG, nEDBG, PICkit4, SNAP, PICkit5, PICkit Basic, dw-link</td>
 </tr>
 <tr>
 <td>Debug interfaces</td>
@@ -216,43 +216,44 @@
 </tr>
 <tr>
 <td>MCUs</td>
-<td>classic ATmegas and ATtinys, Xmegas</td>
+<td>most of the classic ATmegas and ATtinys, Xmegas</td>
 <td>classic ATmegas and ATtinys, Xmegas, modern ATmegas and ATtinys, AVR Dx devices</td>
 <td>classic ATmegas and ATtinys, modern ATmegas and ATtinys, AVR Dx devices</td>
 </tr>
 </tbody>
 </table>
-<p>While Bloom is Linux-only, the other two are cross-platform. Bloom just covers the EDBG-based debug probes, while AVaRICE and PyAvrOCD also cover the older probes. PyAvrOCD also supports a few DIY probes, such as dw-link and microUPDI, whereby the latter is basically a probe using Microchip's mEDBG firmware.</p>
-<p>When it comes to the number of supported debug interfaces and MCUs, all of the probes support debugWIRE and JTAG and all the classic MCUS. AVaRICE supports PDI and Xmega in addition, while PyAvrOCD goes for the modern AVR MCUs supporting the UPDI interface. Bloom is the clear winner since it covers all interfaces and MCUs.</p>
+<p>While Bloom is Linux-only, the other two are cross-platform, whereby AVaRICE needs some maintenance work to be compilable again under macOS and Windows.</p>
+<p>Bloom just covers the EDBG-based debug probes, while AVaRICE <em>and</em> PyAvrOCD also cover the older probes. And PyAvrOCD also supports a DIY probe.</p>
+<p>When it comes to the number of supported debug interfaces and MCUs, all of the probes support debugWIRE and JTAG and mostly all the classic MCUS. AVaRICE supports PDI and Xmega in addition, while PyAvrOCD goes for the modern AVR MCUs supporting the UPDI interface. Bloom is the clear winner here since it covers all interfaces and MCUs.</p>
 <h2 id="implemented-rsp-features">Implemented RSP Features</h2>
 <p>As stated in the <a href="https://sourceware.org/gdb/current/onlinedocs/gdb.html/Overview.html#Overview">RSP specification</a>, a GDB server has to handle as a minimum six different commands: querying the stop reason, reading and writing the general registers, reading and writing memory cells, and continuing execution (<code>?</code>, <code>g</code>, <code>G</code>, <code>m</code>, <code>M</code>, <code>c</code>). However, to make it useful, at least single-stepping (<code>s</code>) and/or setting breakpoints (<code>Z0</code>/<code>z0</code>) should be added to this set. Further RSP commands are useful to make the interaction between GDB and the GDB server more useful and more efficient. Often, the question is not whether the command has been implemented, but how it has been done.</p>
 <table>
 <thead>
 <tr>
 <th>RSP Feature</th>
-<th>AVaRICE</th>
-<th>Bloom⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀</th>
-<th>PyAvrOCD⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀</th>
+<th>AVaRICE⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀</th>
+<th>Bloom⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀</th>
+<th>PyAvrOCD⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Extended mode (<code>!</code> )</td>
-<td>Yes, but the command is simply accepted without implementing the semantics.</td>
+<td>The command is simply accepted without implementing the semantics.</td>
 <td>?</td>
-<td>Yes, and implementing the semantics spelled out in the <a href="https://sourceware.org/gdb/current/onlinedocs/gdb.html/Connecting.html#Connecting">GDB manual Section 20.1</a>.</td>
+<td>The semantics spelled out in the <a href="https://sourceware.org/gdb/current/onlinedocs/gdb.html/Connecting.html#Connecting">GDB manual Section 20.1</a> have been implemented. This includes the <code>--once</code> command-line option for immediate termination.</td>
 </tr>
 <tr>
 <td>Breakpoints (<code>z0</code>/<code>Z0</code>, <code>z1</code>/<code>Z1</code> )</td>
-<td>Yes. Using step-over of Microchip's debug probes after hitting a breakpoint. This means usually no reflashing a software breakpoint after hitting a breakpoint. However, for debugWIRE targets, a software breakpoint at a double-word instruction is reflashed.</td>
-<td>Yes, but reflashing a software breakpoint after each breakpoint hit.</td>
-<td>Yes, and never reflashing a software breakpoint at a breakpoint hit.</td>
+<td>Yes. Using a single instruction step of Microchip's debug probes after hitting a breakpoint. This means usually no reflashing a software breakpoint after hitting a breakpoint. However, for debugWIRE targets, a software breakpoint at a double-word instruction is reflashed.</td>
+<td>Yes, but reflashing a software breakpoint after each breakpoint hit. This is not only slow. It also wears down flash memory considerably.</td>
+<td>Yes, and never reflashing a software breakpoint after a breakpoint hit.</td>
 </tr>
 <tr>
-<td>Hardware watchpoints for JTAG targets (<code>z2</code>/<code>Z2</code>, <code>z3</code>/<code>Z3</code>, <code>z4</code>/<code>Z4</code> )</td>
-<td>Yes</td>
+<td>Hardware watchpoints (<code>z2</code>/<code>Z2</code>, <code>z3</code>/<code>Z3</code>, <code>z4</code>/<code>Z4</code> )</td>
+<td>Yes, only for JTAG and PDI targets</td>
 <td>No</td>
-<td>Yes</td>
+<td>Yes, only for JTAG targets</td>
 </tr>
 <tr>
 <td>Binary upload (<code>X</code>)</td>
@@ -262,7 +263,7 @@
 </tr>
 <tr>
 <td>Single-stepping (<code>s</code> or <code>vCont;s</code> )</td>
-<td>Yes. If the GDB server is started with <code>--intr</code>, single steps are interrupt-protected. However, since this is handled by a 'repair' mechanism, it may fail in some corner cases.</td>
+<td>Yes. Further, if the GDB server is started with <code>--intr</code>, single steps are interrupt-protected. However, since this is handled by a 'repair' mechanism, it may fail in some corner cases.</td>
 <td>Yes. But there is no way to protect single steps against interrupts.</td>
 <td>Yes. And by default, single steps are protected against interrupts. In contrast to AVaRICE, this protection is safe, i.e., no confusion about the state can arise. Further, one can disable this mode using a <code>monitor</code> command.</td>
 </tr>
@@ -275,11 +276,11 @@
 <tr>
 <td>Program flashing (<code>vFlashX</code>)</td>
 <td>Yes</td>
-<td>Yes. Bloom implements delta-programming for UPDI and debugWIRE targets. At the second and later load, new contents is compared to the already loaded binary.</td>
+<td>Yes. Bloom implements delta-programming for UPDI and debugWIRE targets. At the second and later loads, new contents are compared to the already loaded binary.</td>
 <td>Yes. For UPDI and debugWIRE targets read-before-write minimizes flash wear and speeds up loading binaries.</td>
 </tr>
 <tr>
-<td><code>Ctrl-C</code> Asynchronous stop</td>
+<td>Asynchronous stop (<code>Ctrl-C</code>)</td>
 <td>?</td>
 <td>?</td>
 <td>Yes, and the stop command is synchronized with the flow of commands so that stops are handled even under heavy single-step loads.</td>
@@ -287,25 +288,61 @@
 </tbody>
 </table>
 <h2 id="gdb-server-management">GDB Server Management</h2>
-<p>Ease of use of a GDB server is also dependent on how much the server helps you in setting up or exiting a debugging session. Does it check for code integrity? Is it able to recognize special MCU features and mitigate the associated problems? Does it provide support for integration into IDEs?</p>
+<p>Ease of use of a GDB server is also dependent on how much the server helps you in setting up or exiting a debugging session. Does it set debugging fuses and tell you at critical points to power-cycle the target system? Does it check for code integrity? Is it able to recognize special MCU features and mitigate the associated problems? Does it provide support for integration into IDEs?</p>
 <table>
 <thead>
 <tr>
-<th></th>
-<th>AVaRICE</th>
+<th>Feature⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀</th>
+<th>AVaRICE⠀⠀⠀⠀⠀⠀⠀⠀⠀</th>
 <th>Bloom</th>
 <th>PyAvrOCD</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Managing debug-related fuses</td>
+<td>Managing Lock bits (initial erasure)</td>
+<td>No</td>
 <td>No</td>
 <td>Yes</td>
-<td>Yes, fine-grained</td>
 </tr>
 <tr>
-<td>I/O-register display/setting through monitor commands</td>
+<td>Managing debug-related fuses OCDEN, DWEN</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Asking for power-cycle or doing it automatically</td>
+<td>No</td>
+<td>Yes. Bloom tried to perform an automatic power-cycle, but does not ask the user do that.</td>
+<td>Yes. PyAvrOCD tries automatic power-cycling and asks the user if necessary.</td>
+</tr>
+<tr>
+<td>Managing EESAVE</td>
+<td>?</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Managing BOOTRST / BOOTSIZE / BOOTEND</td>
+<td>?</td>
+<td>?</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Hardware breakpoints only</td>
+<td>?</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Software breakpoints only</td>
+<td>?</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>I/O-register display/setting through <code>monitor</code> commands</td>
 <td>No</td>
 <td>Yes</td>
 <td>Yes</td>
@@ -353,6 +390,12 @@
 <td>Yes</td>
 </tr>
 <tr>
+<td>Limitation to 4 hardware breakpoints on ATmega128</td>
+<td>?</td>
+<td>?</td>
+<td>Yes</td>
+</tr>
+<tr>
 <td>Recognition of stuck-at-one bits in PC (ATmega 329/3250)</td>
 <td>?</td>
 <td>?</td>
@@ -361,6 +404,13 @@
 </tbody>
 </table>
 <h2 id="speed">Speed</h2>
+<p>Speed may not be considered the most important aspect of a GDB server. However, code uploads should happen reasonably fast, for example. Also, when it comes to repeated single-stepping, to line-stepping over lines containing (implicit) loops, or to conditional breakpoints, speed can make the difference.</p>
+<p>Since the employed debug probe can make a difference, I will use a probe all the GDB servers support, Atmel-ICE, in all cases. If possible, I will also make a difference between the default speed set by the GDB server and the maximal possible speed.</p>
+<p>Finally, the debug interface makes much of a difference. While JTAG und UPDI are reasably fast, debugWIRE is the slowest one.</p>
+<h3 id="debugwire">debugWIRE</h3>
+<h3 id="jtag">JTAG</h3>
+<h3 id="pdi">PDI</h3>
+<h3 id="updi">UPDI</h3>
 <table>
 <thead>
 <tr>
@@ -372,19 +422,7 @@
 </thead>
 <tbody>
 <tr>
-<td>Load debugWIRE</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Load JTAG</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Load UPDI</td>
+<td>Load</td>
 <td></td>
 <td></td>
 <td></td>
@@ -408,13 +446,13 @@
 <td></td>
 </tr>
 <tr>
-<td>Hardware breakpoint set and break</td>
+<td>Conditional hardware breakpoint set and break</td>
 <td></td>
 <td></td>
 <td></td>
 </tr>
 <tr>
-<td>Software breakpoint set and break</td>
+<td>Comditional software breakpoint set and break</td>
 <td></td>
 <td></td>
 <td></td>
