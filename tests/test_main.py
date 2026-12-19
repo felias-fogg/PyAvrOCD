@@ -12,6 +12,8 @@ import sys
 import tempfile
 from usb.core import NoBackendError
 import pymcuprog.pymcuprog_errors
+from pymcuprog.toolconnection import ToolUsbHidConnection
+from pyavrocd.bulktransport import ToolUsbBulkConnection
 from pyavrocd.main import options,  setup_logging, \
      process_arguments, startup_helper_prog, run_server, startup, handle_simavr, \
      find_probe, EDBG_PRODUCTS, version_tuple
@@ -28,7 +30,20 @@ def hid_tool(pid=0x2141, product='Atmel-ICE CMSIS-DAP', sn='J42700018184'):
 def no_hid_tools():
     return MagicMock(get_available_hid_tools=MagicMock(return_value=[]))
 
+def without_real_usb(test : TestCase) -> None:
+    """
+    The hints for probes in other modes look for them on USB whenever no probe is found. The real libusb
+    would start its event thread on macOS, and a SIGTERM to the process could then go to that thread
+    (see test_termination).
+    """
+    unsupported = patch('pyavrocd.main.bulktransport.other_modes_attached', return_value=[])
+    unsupported.start()
+    test.addCleanup(unsupported.stop)
+
 class TestMain(TestCase):
+
+    def setUp(self):
+        without_real_usb(self)
 
     @patch('pyavrocd.main.os.path.exists', MagicMock(return_value=False))
     @patch('pyavrocd.main.sys.exit', MagicMock())
@@ -586,23 +601,49 @@ class TestMain(TestCase):
     @patch('pyavrocd.main.importlib.metadata.version')
     @patch('pyavrocd.main.usb.core.find')
     @patch('pyavrocd.main.pymcuprog.backend.Backend')
-    def test_startup_with_tool(self, mock_backend, mock_find,  mock_version, mock_dwlink):
+    @patch('pyavrocd.main.EdbgToolBackend')   # the backend the probe is connected with
+    def test_startup_with_tool(self, mock_toolbackend, mock_backend, mock_find,  mock_version, mock_dwlink):
         mock_logger = MagicMock()
         mock_version.return_value='VERSION'
         t3 = hid_tool()
         mock_find.return_value=[ t3 ]
         mock_backend.return_value = MagicMock(connect_to_tool=Mock(),get_available_hid_tools=MagicMock(return_value=[t3]),transport=Mock())
+        mock_toolbackend.return_value = mock_backend.return_value
         self.assertNotEqual(startup(['-d', 'atmega328p', '-v=all'], mock_logger), 1)
         self.assertEqual(mock_dwlink.call_count,0)
         mock_logger.info.assert_has_calls([call('This is PyAvrOCD version %s', 'VERSION'),
                                                call('Connected to %s, SN: %s', ANY, ANY),
                                                call('Starting GDB server')])
 
+    @patch('pyavrocd.main.EdbgBackend', MagicMock())
+    @patch('pyavrocd.main.RspServer', MagicMock())
+    @patch('pyavrocd.main.dwlinkbackend.discover', return_value=[])
+    @patch('pyavrocd.main.importlib.metadata.version', return_value='VERSION')
+    @patch('pyavrocd.main.usb.core.find', return_value=[])
+    @patch('pyavrocd.main.jtag2.discover', return_value=[])
+    @patch('pyavrocd.main.bulktransport.discover')
+    @patch('pyavrocd.main.pymcuprog.backend.Backend')
+    @patch('pyavrocd.main.EdbgToolBackend')   # the backend the probe is connected with
+    def test_startup_connection_by_transport(self, mock_toolbackend, mock_backend, mock_bulk, *_):
+        # a Snap is 'snap' with the HID and with the CMSIS-DAP v2 firmware: the transport decides
+        hid_snap = hid_tool(pid=0x2180, product='MPLAB Snap ICD CMSIS-DAP', sn='021038102RYN')
+        bulk_snap = ProbeCandidate('snap', 'Snap CMSIS-DAP', '021038102RYN005036', bulk=True)
+        for hid, bulk, connection in (([hid_snap], [], ToolUsbHidConnection),
+                                      ([], [bulk_snap], ToolUsbBulkConnection)):
+            with self.subTest(connection=connection.__name__):
+                mock_backend.return_value = MagicMock(get_available_hid_tools=MagicMock(return_value=hid))
+                mock_bulk.return_value = bulk
+                mock_toolbackend.reset_mock()
+                self.assertNotEqual(startup(['-d', 'atmega328p'], MagicMock()), 1)
+                tool = mock_toolbackend.return_value.connect_to_tool.call_args.args[0]
+                self.assertIs(type(tool), connection)
+
     @patch('pyavrocd.main.dwlinkbackend.discover', return_value=[])
     @patch('pyavrocd.main.importlib.metadata.version')
     @patch('pyavrocd.main.usb.core.find')
     @patch('pyavrocd.main.pymcuprog.backend.Backend')
-    def test_startup_oserror_busy(self, mock_backend, mock_find,  mock_version, mock_dwlink):
+    @patch('pyavrocd.main.EdbgToolBackend')   # the backend the probe is connected with
+    def test_startup_oserror_busy(self, mock_toolbackend, mock_backend, mock_find,  mock_version, mock_dwlink):
         mock_logger = MagicMock()
         mock_version.return_value='VERSION'
         t3 = hid_tool()
@@ -610,6 +651,7 @@ class TestMain(TestCase):
         mock_backend.return_value = MagicMock(connect_to_tool=Mock(side_effect=OSError("open failed")),
                                                   get_available_hid_tools=MagicMock(return_value=[t3]),
                                                   transport=Mock())
+        mock_toolbackend.return_value = mock_backend.return_value
         self.assertEqual(startup(['-d', 'atmega328p', '-v=all'], mock_logger), 1)
         self.assertEqual(mock_dwlink.call_count,0)
         mock_logger.info.assert_has_calls([call('This is PyAvrOCD version %s', 'VERSION')])
@@ -620,7 +662,8 @@ class TestMain(TestCase):
     @patch('pyavrocd.main.importlib.metadata.version')
     @patch('pyavrocd.main.usb.core.find')
     @patch('pyavrocd.main.pymcuprog.backend.Backend')
-    def test_startup_oserror_other(self, mock_backend, mock_find,  mock_version):
+    @patch('pyavrocd.main.EdbgToolBackend')   # the backend the probe is connected with
+    def test_startup_oserror_other(self, mock_toolbackend, mock_backend, mock_find,  mock_version):
         mock_logger = MagicMock()
         mock_version.return_value='VERSION'
         t3 = hid_tool()
@@ -628,6 +671,7 @@ class TestMain(TestCase):
         mock_backend.return_value = MagicMock(connect_to_tool=Mock(side_effect=OSError("other")),
                                                   get_available_hid_tools=MagicMock(return_value=[t3]),
                                                   transport=Mock())
+        mock_toolbackend.return_value = mock_backend.return_value
         self.assertEqual(startup(['-d', 'atmega328p', '-v=all'], mock_logger), 1)
         mock_logger.info.assert_has_calls([call('This is PyAvrOCD version %s', 'VERSION')])
         mock_logger.critical.assert_has_calls([call('Could not connect to debug probe: %s', 'other')])
@@ -637,12 +681,14 @@ class TestMain(TestCase):
     @patch('pyavrocd.main.importlib.metadata.version')
     @patch('pyavrocd.main.usb.core.find')
     @patch('pyavrocd.main.pymcuprog.backend.Backend')
-    def test_startup_reboot(self, mock_backend, mock_find,  mock_version):
+    @patch('pyavrocd.main.EdbgToolBackend')   # the backend the probe is connected with
+    def test_startup_reboot(self, mock_toolbackend, mock_backend, mock_find,  mock_version):
         mock_logger = MagicMock()
         mock_version.return_value='VERSION'
         t3 = hid_tool()
         mock_find.return_value=[ t3 ]
         mock_backend.return_value = MagicMock(connect_to_tool=Mock(),get_available_hid_tools=MagicMock(return_value=[t3]),transport=Mock())
+        mock_toolbackend.return_value = mock_backend.return_value
         self.assertNotEqual(startup(['-d', 'atmega328p', '-v=all', '--reboot'], mock_logger), 1)
         mock_logger.info.assert_has_calls([call('This is PyAvrOCD version %s', 'VERSION'),
                                            call('Connected to %s, SN: %s', ANY, ANY),
@@ -816,6 +862,9 @@ class TestFindJtagice1(TestCase):
     MKI = ProbeCandidate('jtagice1', 'JTAGICE mkI', '/dev/cu.usbserial-23210')
     OTHER = ProbeCandidate('jtagice1', 'JTAGICE mkI', '/dev/cu.usbmodem242101', 'SN42')
 
+    def setUp(self):
+        without_real_usb(self)
+
     def find(self, device='atmega16', ports=(), cmd=(), usb_found=()):
         logger = MagicMock()
         args = options(['-d', device] + list(cmd))
@@ -938,3 +987,110 @@ class TestOutdatedElf(TestCase):
         self.assertEqual(options(["-d", "atmega328p"]).outdated_elf, 'warn')
         self.assertEqual(options(["--arduino-ide"]).outdated_elf, 'refuse')
         self.assertEqual(options(["--arduino-ide", "--outdated-elf", "warn"]).outdated_elf, 'warn')
+
+
+class TestExplainMissingProbe(TestCase):
+    """explain_missing_probe looks for probes in other modes only if a Microchip probe can have been meant"""
+
+    def test_no_scan_with_other_tool(self):
+        with patch('pyavrocd.main.bulktransport.other_modes_attached', return_value=[]) as scan:
+            main_module.explain_missing_probe(SimpleNamespace(tool='dwlink'), True, MagicMock())
+        scan.assert_not_called()
+
+    def test_scan_without_tool(self):
+        logger = MagicMock()
+        with patch('pyavrocd.main.bulktransport.other_modes_attached',
+                   return_value=[['The Snap is in MPLAB mode.', 'avrdude ...']]) as scan:
+            main_module.explain_missing_probe(SimpleNamespace(tool=None), True, logger)
+        scan.assert_called_once()
+        logger.warning.assert_has_calls([call('%s', 'The Snap is in MPLAB mode.'), call('%s', 'avrdude ...')])
+
+    def test_no_mkii_advice_after_mode_hint(self):
+        # a probe in MPLAB mode is the reason: the advice on the mkII and the Dragon would be noise
+        for hints, advice in (([['The PICkit 5 is in MPLAB mode. ...', 'see ...']], False), ([], True)):
+            with self.subTest(hints=bool(hints)), \
+                 patch('pyavrocd.main.bulktransport.other_modes_attached', return_value=hints), \
+                 patch('pyavrocd.main.platform.system', return_value='Darwin'):
+                logger = MagicMock()
+                main_module.explain_missing_probe(SimpleNamespace(tool=None), True, logger)
+                lines = " ".join(str(c.args[0]) for c in logger.info.call_args_list + logger.warning.call_args_list)
+                self.assertEqual('JTAGICE mkII' in lines, advice)
+
+
+class TestWindowsOnArm(TestCase):
+    """A probe on libusb bulk is refused on Windows on Arm once it is chosen; HID and serial probes are not"""
+
+    PK5 = ProbeCandidate('pickit5', 'PICkit 5 CMSIS-DAP', '020026703AUR002990', bulk=True)
+    DRAGON = ProbeCandidate('dragon', 'AVRDRAGON', '00A200050860')
+    ICE = ProbeCandidate('atmelice', 'Atmel-ICE CMSIS-DAP', 'J42700018184')
+    PORT = ProbeCandidate('dwlink', 'dw-link', 'COM3')
+
+    @staticmethod
+    def kernel32(native_machine=None):
+        """kernel32 whose IsWow64Process2 reports native_machine, or that lacks it (None)"""
+        def is_wow64_process2(_process, process_machine, native):
+            process_machine._obj.value = 0x8664   # pylint: disable=protected-access
+            native._obj.value = native_machine     # pylint: disable=protected-access
+            return 1
+        if native_machine is None:
+            return SimpleNamespace(GetCurrentProcess=MagicMock(return_value=-1))
+        return SimpleNamespace(IsWow64Process2=is_wow64_process2, GetCurrentProcess=MagicMock(return_value=-1))
+
+    def test_windows_on_arm(self):
+        for platform_, native, expected in (('darwin', None, False), ('linux', None, False),
+                                            ('win32', 0xAA64, True), ('win32', 0x8664, False),
+                                            ('win32', None, False)):
+            with self.subTest(platform=platform_, native=native), \
+                 patch('pyavrocd.main.sys.platform', platform_), \
+                 patch('ctypes.WinDLL', create=True, return_value=self.kernel32(native)):
+                self.assertIs(main_module.windows_on_arm(), expected)
+
+    def test_refused_on_arm(self):
+        for probe in (self.PK5, self.DRAGON):
+            logger = MagicMock()
+            with patch('pyavrocd.main.windows_on_arm', return_value=True):
+                self.assertTrue(main_module.refuse_bulk_on_windows_on_arm(probe, logger))
+            first = logger.critical.call_args_list[0].args
+            self.assertIn('Windows on Arm', first[0])
+            self.assertEqual(first[1], probe.product)
+            self.assertIn('Atmel-ICE', logger.critical.call_args_list[1].args[0])
+
+    def test_allowed(self):
+        for probe, arm in ((self.ICE, True), (self.PORT, True), (self.PK5, False), (self.DRAGON, False)):
+            with self.subTest(probe=probe.tool, arm=arm), \
+                 patch('pyavrocd.main.windows_on_arm', return_value=arm):
+                self.assertFalse(main_module.refuse_bulk_on_windows_on_arm(probe, MagicMock()))
+
+    @patch('pyavrocd.main.windows_on_arm', return_value=True)
+    @patch('pyavrocd.main.dwlinkbackend.discover', return_value=[])
+    @patch('pyavrocd.main.importlib.metadata.version', return_value='VERSION')
+    @patch('pyavrocd.main.usb.core.find', return_value=[])
+    @patch('pyavrocd.main.jtag2.discover', return_value=[])
+    @patch('pyavrocd.main.bulktransport.discover')
+    @patch('pyavrocd.main.pymcuprog.backend.Backend')
+    @patch('pyavrocd.main.EdbgToolBackend')
+    def test_startup_does_not_connect(self, mock_toolbackend, mock_backend, mock_bulk, *_):
+        mock_backend.return_value = no_hid_tools()
+        mock_bulk.return_value = [self.PK5]
+        logger = MagicMock()
+        self.assertEqual(startup(['-d', 'atmega328p'], logger), 1)
+        mock_toolbackend.return_value.connect_to_tool.assert_not_called()
+        self.assertIn('Windows on Arm', logger.critical.call_args_list[0].args[0])
+
+
+class TestUdevRulesCmsisV2(TestCase):
+    """On Linux without the udev rules, a probe in CMSIS-DAP v2 mode shows up without a serial number"""
+
+    def test_linux_without_udev_rules(self):
+        unreadable = ProbeCandidate('pickit5', 'PICkit 5 CMSIS-DAP', '', bulk=True)
+        logger = MagicMock()
+        with patch('pyavrocd.main.platform.system', return_value='Linux'), \
+             patch('pyavrocd.main.usb.core.find', return_value=[]), \
+             patch('pyavrocd.main.jtag2.discover', return_value=[]), \
+             patch('pyavrocd.main.bulktransport.discover', return_value=[unreadable]), \
+             patch('pyavrocd.main.pymcuprog.backend.Backend', return_value=no_hid_tools()):
+            self.assertTrue(main_module.lacking_udev_rules(logger))
+            logger.critical.assert_any_call("Perhaps you need to install the udev rules first:")
+            with patch('pyavrocd.main.bulktransport.discover',
+                       return_value=[ProbeCandidate('pickit5', 'PICkit 5 CMSIS-DAP', '0200267', bulk=True)]):
+                self.assertFalse(main_module.lacking_udev_rules(MagicMock()))

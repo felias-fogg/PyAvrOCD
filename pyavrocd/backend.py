@@ -612,6 +612,7 @@ class ProbeCandidate:
     product: str    # what the probe calls itself
     address: str    # USB serial number or serial port
     serial: str = ""   # of a serial port: the USB serial number of the device behind it, if it has one
+    bulk: bool = False # an EDBG probe in CMSIS-DAP v2 mode, reached over USB bulk instead of HID
 
     def matches(self, suffix : str) -> bool:
         """Does the address, or the serial number of a serial port, end in suffix (-u)? Case does not matter"""
