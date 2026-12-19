@@ -22,7 +22,7 @@ platform = https://github.com/felias-fogg/platform-atmelavr.git
 
 This debug-ready platform fork has already the right `debug_server` command with all the right parameters and contains the `debug_init_cmds` setting up a GDB session with PyAvrOCD. If you want to change something in these settings, you should check the original settings in `~/.platformio/platforms/atmelavr/platform.py`.
 
-A complete platformio.ini file for an ATtiny85 project when using the [dw-link debug probe](https://github.com/felias-fogg/dw-link) could look las follows:
+A complete platformio.ini file for an ATtiny85 project when using the [dw-link debug probe](https://github.com/felias-fogg/dw-link) could look as follows:
 
 ```
 [platformio]
