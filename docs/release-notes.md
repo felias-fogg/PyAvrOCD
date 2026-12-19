@@ -1,5 +1,10 @@
 # Release Notes
 
+## Release v2.2.1
+- **AVR Dragon no longer hangs after a session with Microchip Studio.** Studio leaves a setting behind that made the Dragon hang at the next power cycle of the target until it was replugged. PyAvrOCD now sets it back at each sign-on.
+- **Ending PyAvrOCD before GDB has connected leaves the target alone.** On JTAG, the cleanup could lock up a PICkit 4 with the CMSIS-DAP v2 firmware.
+- `--svdexport` and `--outdated-elf` are no longer shown by `--help`. They still work.
+
 ## Release v2.2.0
 - **SVD data has been reorganized** so that it is shipped only once per bundle, inside the Python package as a ZIP file. The size of the executable is reduced from roughly 12 to 4 MB.
 - With the above change comes a **new command-line option** `--svdexport <folder>` and a **new monitor command** `monitor svdexport <folder>`. Both will write all SVD files into the specified folder, which can then be used by an IDE.
