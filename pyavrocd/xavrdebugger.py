@@ -35,6 +35,7 @@ from pyavrocd.backend import DebugBackend, SwbpSupport, BackendError, BackendNot
 from pyavrocd.session import AvrSession, OcdNotEnabledError, OcdLockedError
 from pyavrocd.breakexec import straight_line_length
 from pyavrocd.termination import guard_probe_transactions
+from pyavrocd import probemode
 from pyavrocd.xnvmdebugwire import XNvmAccessProviderCmsisDapDebugwire
 from pyavrocd.xnvmmegaavrjtag import XNvmAccessProviderCmsisDapMegaAvrJtag
 from pyavrocd.xnvmupdi import XNvmAccessProviderCmsisDapUpdi
@@ -705,6 +706,16 @@ class EdbgBackend(AvrSession, AvrDebugger):
         that termination.guard_probe_transactions wraps
         """
         guard_probe_transactions()
+
+    def probe_mode(self) -> str | None:
+        """See DebugBackend.probe_mode"""
+        return probemode.probe_mode(self.transport)
+
+    def enter_mplab_mode(self) -> None:
+        """See DebugBackend.enter_mplab_mode"""
+        if self.probe_mode() != 'avr':
+            DebugBackend.enter_mplab_mode(self)
+        probemode.enter_mplab_mode(self.transport)
 
     # AvrDebugger's implementations, which DebugBackend's abstract or SERVER methods
     # would hide otherwise (see the class docstring)

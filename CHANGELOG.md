@@ -1,9 +1,12 @@
 # Changelog
 
-## 2.2.1
+## 2.3.0
 
 - **Changed:**
   - `--svdexport` and `--outdated-elf` are no longer listed by `--help`. Both still work; they are meant for the IDE integration (`--arduino-ide` sets `--outdated-elf refuse`).
+- **Added:**
+  - Experimental support for MPLAB PICkit 5 and MPLAB Basic using the alternative CMSIS-DAP v2 firmware.
+  - `--mode avr|mplab` and `monitor mode [avr|mplab]` switch a PICkit 4 or Snap between MPLAB mode and AVR mode, as avrdude's `-x mode=avr|mplab` does. With `--mode avr`, the session starts after the switch.
 - **Fixed:**
   - AVR Dragon: after a session with Microchip Studio, the Dragon hung at the next power cycle of the target until it was replugged. PyAvrOCD now sets the probe's reset behavior after sign-off explicitly instead of relying on its power-up default, which Studio changes and the Dragon keeps.
   - When PyAvrOCD ended before GDB had connected, it still cleaned up the debug session on the target. On JTAG, this entered and left programming mode on an interface that had never been activated, which locked up a PICkit 4 with the CMSIS-DAP v2 firmware. Now only a session that has started is stopped.

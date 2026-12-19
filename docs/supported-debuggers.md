@@ -40,7 +40,15 @@ Finally, there are debug probes that use the serial line:
 
 ## Switching to AVR mode
 
-Note that Snap and PICkit4 need to be switched to 'AVR mode'. This can be accomplished as follows by using avrdude (>= Version 7.3):
+Note that Snap and PICkit4 need to be switched to 'AVR mode'. PyAvrOCD does this itself when started with `--mode avr`:
+
+```
+pyavrocd --mode avr
+```
+
+With `-d` and the other options of a debug session, the session starts right after the switch. `--mode mplab` switches the probe back to MPLAB mode.
+
+Alternatively, you can use avrdude (>= Version 7.3):
 
 ```
 avrdude -c snap_isp -Pusb -xmode=avr
@@ -67,7 +75,7 @@ If you want to switch back to 'PIC mode', you can use the same command with the 
 | MPLAB Snap         | 1.3.3    |
 | MPLAB PICkit 4     | 1.3.45   |
 
-For now, these versions are preview images that Microchip provides in [pymcuprog issue #61](https://github.com/microchip-pic-avr-tools/pymcuprog/issues/61#issuecomment-7486715214). Microchip's switcher [pycmsisdapswitcher](https://pypi.org/project/pycmsisdapswitcher/) can install such an image:
+For now, these versions are preview images that are provided in [pymcuprog issue #61](https://github.com/microchip-pic-avr-tools/pymcuprog/issues/61#issuecomment-7486715214). Microchip's switcher [pycmsisdapswitcher](https://pypi.org/project/pycmsisdapswitcher/) can install such an image:
 
 ```
 pycmsisdapswitcher --target <target> --appsource <fw-file>
@@ -80,7 +88,7 @@ Without specifying the `<fw-file>`, it installs the firmware from Microchip's to
 You can also use pycmsisdapswitcher to bring a probe back to its native firmware:
 
 ```
-pycmsisdapswitcher --target <target> --fw-type mplab
+pycmsisdapswitcher --target <target> --fwtype mplab
 ```
 
 The Snap and the PICkit 4 do not need the CMSIS-DAP v2 firmware: [AVR mode](#switching-to-avr-mode) is the established way to use them. Note that currently avrdude cannot communicate with any of these probes while they run the CMSIS-DAP v2 firmware.

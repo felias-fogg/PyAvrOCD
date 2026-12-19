@@ -445,6 +445,28 @@ class TestMonitorCommand(TestCase):
         self.assertEqual(self.mo.dispatch(['timers', 'run']),
                              ("", "On (U)PDI targets, timers are frozen when execution is stopped"))
 
+    def test_mode_avr(self):
+        self.set_up()
+        self.mockdbg.probe_mode.return_value = 'avr'
+        self.assertEqual(self.mo.dispatch(['mode']), ("", "The debug probe is in AVR mode"))
+        self.assertEqual(self.mo.dispatch(['mode', 'a']), ("", "The debug probe is in AVR mode"))
+        self.assertEqual(self.mo.dispatch(['mo', 'mp'])[0], "mplab")
+        self.assertEqual(self.mo.dispatch(['mode', 'pic']), ("", "Unknown argument in 'monitor' command"))
+
+    def test_mode_cmsis_dap(self):
+        # the CMSIS-DAP v2 firmware is left only by flashing, which PyAvrOCD does not do
+        self.set_up()
+        self.mockdbg.probe_mode.return_value = 'cmsis-dap'
+        self.assertEqual(self.mo.dispatch(['mode']), ("", "The debug probe runs its CMSIS-DAP v2 firmware"))
+        self.assertEqual(self.mo.dispatch(['mode', 'mplab'])[0], "")
+        self.assertIn("pycmsisdapswitcher", self.mo.dispatch(['mode', 'mplab'])[1])
+
+    def test_mode_none(self):
+        self.set_up()
+        self.mockdbg.probe_mode.return_value = None
+        for tokens in (['mode'], ['mode', 'avr'], ['mode', 'mplab']):
+            self.assertEqual(self.mo.dispatch(tokens), ("", "This debug probe has no modes"))
+
 
 SVD = { 'device' : { 'peripherals' : { 'peripheral' : [
     { 'name' : 'TCA0', 'baseAddress' : 0x0A00, 'registers' : { 'register' : [
@@ -626,3 +648,4 @@ class TestMonitorIORegister(TestCase):
     def test_sram_write16bitreg_single_byte(self):
         self.mo._sram_write16bitreg(0x0A00, b'\x07')
         self.assertEqual(self.mockdbg.sram_masked_write.mock_calls, [ call(0x0A00, b'\x07') ])
+

@@ -147,8 +147,8 @@ class TestDiscovery(UsbTestCase):
                         fake_device(product=0x9036, serial="P5"), fake_device(product=0x9057, serial="B0")]
         hints = bulktransport.other_modes_attached()
         self.assertEqual(len(hints), 3)
-        self.assertEqual(hints[0], ["The Snap is in MPLAB mode. Switch it to AVR mode with:",
-                                    "avrdude -c snap_isp -Pusb -xmode=avr"])
+        self.assertEqual(hints[0], ["The Snap is in MPLAB mode. Start PyAvrOCD with --mode avr to switch it to "
+                                    "AVR mode."])
         self.assertIn("PICkit 5 is in MPLAB mode. AVR targets need its CMSIS-DAP firmware, 1.4.3 or later",
                       hints[1][0])
         self.assertIn(bulktransport.FIRMWARE_SOURCE, hints[1][1])
@@ -156,7 +156,19 @@ class TestDiscovery(UsbTestCase):
 
     def test_other_modes_pickit4(self):
         self.devices = [fake_device(product=0x9012, serial="BUR1")]
+        self.assertIn("--mode avr", bulktransport.other_modes_attached()[0][0])
+
+    def test_other_modes_not_switchable(self):
+        # MPLAB-mode IDs that avrdude does not switch keep avrdude's advice; --mode avr has not been tried on them
+        self.devices = [fake_device(product=0x901B, serial="BUR1")]
         self.assertEqual(bulktransport.other_modes_attached()[0][1], "avrdude -c pickit4_isp -Pusb -xmode=avr")
+
+    def test_other_modes_switchable_bootloader(self):
+        # the bootloader of a PICkit 4 or Snap is left with --mode avr, that of a PICkit 5 is not
+        self.devices = [fake_device(product=0x9017, serial="BUR1"), fake_device(product=0x9035, serial="P5")]
+        hints = bulktransport.other_modes_attached()
+        self.assertIn("--mode avr", hints[0][-1])
+        self.assertNotIn("--mode avr", " ".join(hints[1]))
 
     def test_other_modes_attached_without_libusb(self):
         with patch('pyavrocd.bulktransport.usb.core.find', Mock(side_effect=usb.core.NoBackendError("none"))):

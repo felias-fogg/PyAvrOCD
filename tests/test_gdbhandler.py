@@ -1044,6 +1044,21 @@ class TestGdbHandler(TestCase):
         mock_sleep.assert_called_once_with(1)
 
     @patch('pyavrocd.handler.time.sleep')
+    def test_monitorCommand_mplab(self, mock_sleep):
+        # the session is stopped before the probe leaves the bus, then the server ends
+        self.set_up()
+        self.gh.mon.dispatch.return_value = ('mplab', 'Bye')
+        self.gh.mon.is_debugger_active.return_value = True
+        self.gh.mon.is_leaveonexit.return_value = True
+        with self.assertRaises(EndOfSession):
+            self.gh.dispatch('qRcmd', b',6d6f6465206d706c6162') # mode mplab
+        self.assertEqual([c[0] for c in self.gh.dbg.mock_calls if c[0] in ('stop_debugging', 'enter_mplab_mode')],
+                         ['stop_debugging', 'enter_mplab_mode'])
+        self.gh.dbg.stop_debugging.assert_called_once_with(leave=True, graceful=True)
+        self.gh.comsocket.sendall.assert_called_with(rsp("4279650A"))
+        mock_sleep.assert_called_once_with(1)
+
+    @patch('pyavrocd.handler.time.sleep')
     def test_monitorCommand_exit_debugger_inactive(self, mock_sleep):
         self.set_up()
         self.gh.mon.dispatch.return_value = ('exit', 'Bye')

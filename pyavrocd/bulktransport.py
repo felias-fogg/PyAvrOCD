@@ -49,6 +49,7 @@ class Probe:
     cmsis_v2 : tuple[int, ...]      # CMSIS-DAP v2, with the EDBG commands over bulk
     floor : tuple[int, int, int]    # the oldest CMSIS-DAP v2 firmware that debugs AVRs (major, minor, build)
     avr_mode : str | None = None    # avrdude's programmer that switches it to AVR mode, if it has one
+    avr_switch : tuple[int, ...] = ()   # the native firmware or bootloader that --mode avr switches
 
 # The product IDs are those of pycmsisdapswitcher's targets_info.py (Microchip's own switcher, 2.0.2.19).
 # The floors are the test images of pymcuprog issue #61 that passed the end-to-end tests (2026-12-07):
@@ -58,10 +59,13 @@ PROBES : dict[str, Probe] = {
     'pickit5' : Probe("PICkit 5", (0x9035,), (0x9036,), (0x90B0,), (1, 4, 3)),
     'pickit_basic' : Probe("PICkit Basic", (0x9057,), (0x9054, 0x9055, 0x9056),
                                (0x90AB, 0x90AC, 0x90AD, 0x90AE), (1, 3, 54)),
-    'snap' : Probe("Snap", (0x9019,), (0x9018, 0x901C, 0x901E, 0x9029), (0x90B1,), (1, 3, 3), 'snap_isp'),
+    'snap' : Probe("Snap", (0x9019,), (0x9018, 0x901C, 0x901E, 0x9029), (0x90B1,), (1, 3, 3), 'snap_isp',
+                       (0x9018, 0x9019)),
     'pickit4' : Probe("PICkit 4", (0x9017,), (0x9012, 0x901B, 0x901D, 0x9028), (0x90AF,), (1, 3, 45),
-                          'pickit4_isp'),
+                          'pickit4_isp', (0x9012, 0x9017)),
     }
+# avr_switch: the product IDs avrdude switches with -x mode=avr (usbdevs.h, jtag3.c jtag3_open_common);
+# the other MPLAB-mode IDs from targets_info.py have not been tried.
 PRODUCTS : dict[int, str] = { pid : tool for tool, probe in PROBES.items() for pid in probe.cmsis_v2 }
 OTHER_MODES : dict[int, str] = { **{ pid : tool for tool, probe in PROBES.items() for pid in probe.mplab },
                                  **{ pid : tool for tool, probe in PROBES.items() for pid in probe.boot } }
@@ -98,7 +102,11 @@ def mode_hint(pid : int) -> list[str]:
     probe = PROBES[OTHER_MODES[pid]]
     if pid in probe.boot:
         return ["The {} is in its recovery bootloader.".format(probe.name),
-                "Finish the recovery with MPLAB X or pycmsisdapswitcher, or unplug it and plug it in again."]
+                "Finish the recovery with MPLAB X or pycmsisdapswitcher, or unplug it and plug it in again."] + \
+                (["Or start PyAvrOCD with --mode avr to leave it for AVR mode."] if pid in probe.avr_switch else [])
+    if pid in probe.avr_switch:
+        return ["The {} is in MPLAB mode. Start PyAvrOCD with --mode avr to switch it to AVR mode.".format(
+                    probe.name)]
     if probe.avr_mode:
         return ["The {} is in MPLAB mode. Switch it to AVR mode with:".format(probe.name),
                 "avrdude -c {} -Pusb -xmode=avr".format(probe.avr_mode)]

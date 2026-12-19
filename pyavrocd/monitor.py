@@ -36,6 +36,7 @@ monopts: dict[str, tuple[ str | None, str | None, list [ str ] ] ] \
             'info'            : (None, None, []),
             'ioregister'      : (None, None, ['*']),
             'load'            : ('cli', None, ['readbeforewrite', 'writeonly', 'noinitialload']),
+            'mode'            : (None, None, ['avr', 'mplab']),   # --mode: see main.options
             'onlywhenloaded'  : ('cli', None, ['enable', 'disable']),
             'rangestepping'   : ('cli', 'enable', ['enable', 'disable']),
             'reset'           : (None, None, ['*']),
@@ -95,6 +96,7 @@ class MonitorCommand():
             'info'            : self._mon_info,
             'ioregister'      : self._mon_ioregister,
             'load'            : self._mon_load,
+            'mode'            : self._mon_mode,
             'onlywhenloaded'  : self._mon_noload,
             'rangestepping'   : self._mon_range_stepping,
             'reset'           : self._mon_reset,
@@ -441,6 +443,8 @@ load [readbeforewrite|writeonly|noinitialload]
                                     - read flash before writing (default for
                                       debugWIRE), write blindly, or read
                                       w/o flashing initially
+mode [avr|mplab]                    - mode of a PICkit 4 or Snap; 'mplab'
+                                      switches it to MPLAB mode and exits
 onlywhenloaded [enable|disable]     - execute only with loaded executable (def.)
 rangestepping [enable|disable]      - allow range stepping
 singlestep [safe|interruptible]     - single stepping mode; safe is default
@@ -508,6 +512,21 @@ Timers:                   """ + ("frozen when stopped"
             self._read_before_write = False
             return("", "No reading before writing when loading")
         return self._mon_unknown_arg(0)
+
+    def _mon_mode(self, optix : int | list[str]) -> tuple[ str, str ]:
+        mode : str | None = self._dbg.probe_mode()
+        if optix not in [0, 1, 2]:
+            return self._mon_unknown_arg(0)
+        if mode is None:
+            return("", "This debug probe has no modes")
+        if mode == 'cmsis-dap':
+            if optix == 2:
+                return("", "The debug probe runs its CMSIS-DAP v2 firmware\n" +
+                           "Back to the native firmware only with MPLAB X or pycmsisdapswitcher")
+            return("", "The debug probe runs its CMSIS-DAP v2 firmware")
+        if optix == 2:
+            return("mplab", "The debug probe is switched to MPLAB mode, the GDB server ends")
+        return("", "The debug probe is in AVR mode")
 
     def _mon_noload(self, optix : int | list[str]) -> tuple[ str, str ]:
         if optix == 1 or(optix == 0 and self._noload is False):

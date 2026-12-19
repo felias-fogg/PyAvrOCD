@@ -456,6 +456,15 @@ class GdbHandler():
                 with self._keep_alive():
                     self.dbg.stop_debugging(leave=self.mon.is_leaveonexit(), graceful=True)
                 self.mon.set_debug_mode_active(False)
+            elif 'mplab' == response[0]:
+                if self.mon.is_debugger_active():
+                    with self._keep_alive():
+                        self.dbg.stop_debugging(leave=self.mon.is_leaveonexit(), graceful=True)
+                    self.mon.set_debug_mode_active(False)
+                self.dbg.enter_mplab_mode()
+                self.send_reply_packet(response[1])
+                time.sleep(1)
+                raise EndOfSession()
             elif 'exit' == response[0]:
                 if self.mon.is_debugger_active():
                     with self._keep_alive():

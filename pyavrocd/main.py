@@ -45,6 +45,7 @@ from pyavrocd.elfdevice import check_elf_device
 from pyavrocd import bulktransport
 from pyavrocd.bulktransport import EdbgToolBackend, ToolUsbBulkConnection
 from pyavrocd import jtag1backend
+from pyavrocd import probemode
 from pyavrocd.jtag1backend import Jtag1Backend
 from pyavrocd.backend import DebugBackend, ProbeCandidate
 from pyavrocd.deviceinfo.devices.alldevices import dev_id, dev_iface
@@ -55,7 +56,8 @@ from pyavrocd.server import RspServer
 
 # What a meta option stands for: defaults that only make sense when an IDE starts the server.
 # Options that a core sets itself do not belong here.
-IDE_EXPANSIONS : dict[str, list[str]] = { 'arduino_ide' : ['--once', '--outdated-elf', 'refuse'] }
+IDE_EXPANSIONS : dict[str, list[str]] = { 'arduino_ide' : ['--once', '--outdated-elf', 'refuse',
+                                                           '--mode', 'avr'] }
 
 class ExpandAction(argparse.Action):
     """
@@ -204,6 +206,11 @@ def options(cmd: list[str]) -> argparse.Namespace:
                             type=str,
                             action='append',
                             help="Extra argument for simavr (give multiple times)")
+
+    parser.add_argument("--mode",
+                            choices=['avr', 'mplab', 'keep', 'a', 'm', 'k'],
+                            help="Switch a PICkit 4 or Snap to AVR mode (before the session) or "
+                                 "to MPLAB mode (and exit); 'keep': do not switch")
 
     parser.add_argument("--once",
                             dest='once',
@@ -412,7 +419,7 @@ def process_arguments(args : argparse.Namespace, logger : logging.Logger) -> tup
 
     device : str = args.dev
 
-    if not device and not args.reboot:
+    if not device and not args.reboot and not (args.mode and args.mode[0] in 'am'):
         print("Please specify target MCU with -d option")
         return 1, "", ""
     if device:
@@ -421,7 +428,7 @@ def process_arguments(args : argparse.Namespace, logger : logging.Logger) -> tup
             print("Device '%s' is not supported by PyAvrOCD" % device)
             return 1, "", ""
     else:
-        return None, "", "" # We only want to reboot
+        return None, "", "" # We only want to reboot or switch the probe's mode
 
     intf : list[str]
     if args.interface:
@@ -899,9 +906,17 @@ def startup(command_line : list[str], logger : logging.Logger) -> int:
     if not args.skipsig and check_elf_device(args.elffile, device, logger):
         return 1
 
+    if args.mode and args.mode[0] == 'a':
+        if not switch_to_avr_mode(args, bool(device), logger):
+            return 1
+        if not device:
+            return 0
+
     abort, probe = find_probe(args, intf, logger)
     if abort or probe is None:
         return 1
+    if args.mode and args.mode[0] == 'm':
+        return switch_to_mplab_mode(probe, logger)
     if refuse_bulk_on_windows_on_arm(probe, logger):
         return 1
     if probe.tool in JTAG2_TOOLS:
@@ -943,6 +958,51 @@ def startup(command_line : list[str], logger : logging.Logger) -> int:
     return reboot_or_serve(EdbgBackend, EdbgProbe(backend, tool),
                                lambda: EdbgBackend(backend.transport, device, intf, args),
                                device, intf, args, toolname, logger)
+
+def switch_to_avr_mode(args : argparse.Namespace, session : bool, logger : logging.Logger) -> bool:
+    """
+    --mode avr (see probemode). Returns False if PyAvrOCD has to stop. Without a session, the switch
+    is all that was asked for, and whatever stands in its way is an error. Before a session --
+    --arduino-ide implies --mode avr -- a probe is switched only if it is clearly the one meant:
+    not when -t names another kind of probe, and not when a probe that can debug is on USB already,
+    so that a PICkit 4 or Snap that is in MPLAB mode for MPLAB X is left alone. Where nothing can
+    be switched, the session's own probe search speaks.
+    """
+    if session:
+        if args.tool is not None and args.tool not in probemode.AVR_MODE.values():
+            return True
+        if windows_on_arm():
+            logger.debug("--mode avr: no libusb bulk transfer on Windows on Arm, nothing switched")
+            return True
+        if usb_probes(args, logger)[0]:
+            logger.debug("--mode avr: a debug probe is ready, nothing switched")
+            return True
+    elif windows_on_arm():
+        logger.critical("--mode avr needs USB bulk transfer through libusb, which does not work on Windows on Arm")
+        return False
+    return probemode.switch_to_avr_mode(args.tool, args.serialnumber, logger, quiet=session)
+
+def switch_to_mplab_mode(probe : ProbeCandidate, logger : logging.Logger) -> int:
+    """
+    --mode mplab: send a PICkit 4 or Snap in AVR mode back to MPLAB mode and end, like
+    avrdude -x mode=mplab (see probemode). Returns the exit code.
+    """
+    if probe.tool not in probemode.AVR_MODE.values():
+        logger.critical("The %s has no MPLAB mode", probe.product)
+        return 1
+    if probe.bulk:
+        logger.critical("The %s runs its CMSIS-DAP v2 firmware; back to the native firmware", probe.product)
+        logger.critical("only with MPLAB X or pycmsisdapswitcher")
+        return 1
+    backend : pymcuprog.backend.Backend = pymcuprog.backend.Backend()
+    try:
+        backend.connect_to_tool(ToolUsbHidConnection(serialnumber=probe.address, tool_name=probe.tool))
+        probemode.enter_mplab_mode(backend.transport)
+    except (PymcuprogToolConnectionError, OSError, pyedbglib.protocols.jtagice3protocol.Jtagice3ResponseError) as e:
+        logger.critical("Could not switch the %s to MPLAB mode: %s", probe.product, e)
+        return 1
+    logger.info("The %s is switched to MPLAB mode", probe.product)
+    return 0
 
 #pylint: disable=too-many-positional-arguments,too-many-arguments
 def reboot_or_serve(backend_class : type[DebugBackend], candidate : Any,

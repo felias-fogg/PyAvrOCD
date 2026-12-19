@@ -165,6 +165,17 @@ class DebugBackend(ABC):
     def get_toolname(self) -> str:
         """Human readable name of the debug probe (for messages)"""
 
+    def probe_mode(self) -> str | None:
+        """
+        The mode of the probe's firmware, for 'monitor mode': 'avr' for a PICkit 4 or Snap in AVR
+        mode, 'cmsis-dap' for the CMSIS-DAP v2 firmware, None for a probe that has no modes
+        """
+        return None
+
+    def enter_mplab_mode(self) -> None:
+        """Send a PICkit 4 or Snap in AVR mode to MPLAB mode (it leaves the bus); see probemode"""
+        raise BackendNotSupportedError("This debug probe has no MPLAB mode")
+
     # ----- session lifecycle -------------------------------------------------
 
     @abstractmethod
