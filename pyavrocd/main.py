@@ -1029,7 +1029,7 @@ def serve(make_backend : Callable[[], DebugBackend], device : str, intf : str,
     logger.info("Starting GDB server")
     try:
         avrdebugger = make_backend()
-        if args.debugwire:
+        if args.debugwire and args.debugwire[0] != 'k':     # 'keep' overrides an earlier --debugwire
             if intf != 'debugwire':
                 if args.debugwire[0] == 'd':
                     logger.critical("Cannot disable debugWIRE on %s target", intf)

@@ -40,13 +40,13 @@ Finally, there are debug probes that use the serial line:
 
 ## Switching to AVR mode
 
-Note that Snap and PICkit4 need to be switched to 'AVR mode'. PyAvrOCD does this itself when started with `--mode avr`:
+Note that Snap and PICkit4 need to be switched to 'AVR mode' before they can be used with PyAvrOCD. PyAvrOCD does this itself when started with `--mode avr`:
 
 ```
 pyavrocd --mode avr
 ```
 
-With `-d` and the other options of a debug session, the session starts right after the switch. `--mode mplab` switches the probe back to MPLAB mode.
+With `-d` and the other options of a debug session, the session starts right after the switch. In the Arduino IDE 2, such a switch will be initiated by default. `--mode mplab` switches the probe back to MPLAB mode. You can also initiate such a switch back to 'MPLAB' mode by using the monitor command `monitor mode mplab`.
 
 Alternatively, you can use avrdude (>= Version 7.3):
 
@@ -60,9 +60,9 @@ With PICkit4, it is similar:
 avrdude -c pickit4_isp -Pusb -xmode=avr
 ```
 
-In both cases, you can check whether you were successful by typing the same command again. If you get the message that the debugger is still in 'PIC' mode, the firmware of the debug probe is ancient, and you need to [flash new firmware first using MPLAB X](https://arduino-craft-corner.de/index.php/2025/04/16/snap-debugging-for-the-masses/#appendix-installing-a-recent-firmware-version).
+In both cases, you can check whether you were successful by typing the same command again. If you get the message that the debugger is still in 'MPLAB' mode, the firmware of the debug probe is ancient, and you need to [flash new firmware first using MPLAB X](https://arduino-craft-corner.de/index.php/2025/04/16/snap-debugging-for-the-masses/#appendix-installing-a-recent-firmware-version).
 
-If you want to switch back to 'PIC mode', you can use the same command with the option `-xmode=pic`. However, MPLAB X will do that for you as well when you are going to debug a PIC MCU.
+If you want to switch back to 'MPLAB' mode, you can use the same command with the option `-xmode=mplab`.
 
 ## CMSIS-DAP firmware
 

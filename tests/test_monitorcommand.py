@@ -251,10 +251,20 @@ class TestMonitorCommand(TestCase):
         self.assertTrue(self.mo._debugger_activated_once)
         self.assertEqual(self.mo.dispatch(['debugwire', 'bla']), ("", "Unknown argument in 'monitor' command"))
 
+    def test_dispatch_debugWIRE_keep(self):
+        # 'keep' changes nothing and reports, like no argument
+        self.set_up()
+        for active, answer in ((True, "debugWIRE is enabled"), (False, "debugWIRE is disabled")):
+            self.mo._debugger_active = active
+            self.assertEqual(self.mo.dispatch(['debugwire', 'keep']), ("", answer))
+            self.assertEqual(self.mo.dispatch(['de', 'k']), ("", answer))
+            self.assertEqual(self.mo._debugger_active, active)
+
 
     def test_dispatch_debugWIRE_other(self):
         self.set_up()
         self.mo._iface = "other"
+        self.assertEqual(self.mo.dispatch(['debugwire', 'keep']), ("", "This is not a debugWIRE target"))
         self.assertEqual(self.mo.dispatch(['debugwire', 'e']), ("reset", "This is not a debugWIRE target"))
         self.assertEqual(self.mo.dispatch(['debugwire']), ("", "This is not a debugWIRE target"))
         self.assertEqual(self.mo.dispatch(['debugwire', 'bla']), ("", "Unknown argument in 'monitor' command"))
@@ -450,6 +460,7 @@ class TestMonitorCommand(TestCase):
         self.mockdbg.probe_mode.return_value = 'avr'
         self.assertEqual(self.mo.dispatch(['mode']), ("", "The debug probe is in AVR mode"))
         self.assertEqual(self.mo.dispatch(['mode', 'a']), ("", "The debug probe is in AVR mode"))
+        self.assertEqual(self.mo.dispatch(['mode', 'keep']), ("", "The debug probe is in AVR mode"))
         self.assertEqual(self.mo.dispatch(['mo', 'mp'])[0], "mplab")
         self.assertEqual(self.mo.dispatch(['mode', 'pic']), ("", "Unknown argument in 'monitor' command"))
 
@@ -464,7 +475,7 @@ class TestMonitorCommand(TestCase):
     def test_mode_none(self):
         self.set_up()
         self.mockdbg.probe_mode.return_value = None
-        for tokens in (['mode'], ['mode', 'avr'], ['mode', 'mplab']):
+        for tokens in (['mode'], ['mode', 'avr'], ['mode', 'mplab'], ['mode', 'keep']):
             self.assertEqual(self.mo.dispatch(tokens), ("", "This debug probe has no modes"))
 
 

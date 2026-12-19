@@ -1043,6 +1043,14 @@ class TestGdbHandler(TestCase):
         self.gh.comsocket.sendall.assert_called_with(rsp("4279650A"))
         mock_sleep.assert_called_once_with(1)
 
+    def test_debugwire_option_starts_debugwire(self):
+        # only 'enable' starts debugWIRE early; 'keep' overrides an earlier --debugwire
+        self.set_up()       # for its prepared backend mock
+        for argv, start in (([], False), (['--debugwire', 'enable'], True),
+                            (['--debugwire', 'enable', '--debugwire', 'keep'], False)):
+            gh = GdbHandler(MagicMock(), self.gh.dbg, "atmega328p", options(['-d', 'atmega328p'] + argv), "Tool")
+            self.assertEqual(gh._dw_start, start, argv)
+
     @patch('pyavrocd.handler.time.sleep')
     def test_monitorCommand_mplab(self, mock_sleep):
         # the session is stopped before the probe leaves the bus, then the server ends

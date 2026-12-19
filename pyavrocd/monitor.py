@@ -28,7 +28,7 @@ monopts: dict[str, tuple[ str | None, str | None, list [ str ] ] ] \
         = { 'atexit'          : ('cli', None, ['stay', 'leave']),
             'breakpoints'     : ('cli', 'all', ['all', 'software', 'hardware']),
             'caching'         : ('cli', 'enable', ['enable', 'disable']),
-            'debugwire'       : ('cli', None, ['enable', 'disable']),
+            'debugwire'       : ('cli', None, ['enable', 'disable', 'keep']),
             'disconnect'      : (None, None, []),
             'erasebeforeload' : ('cli', None, ['enable', 'disable']),
             'exit'            : ('None', 'None', []),
@@ -36,7 +36,7 @@ monopts: dict[str, tuple[ str | None, str | None, list [ str ] ] ] \
             'info'            : (None, None, []),
             'ioregister'      : (None, None, ['*']),
             'load'            : ('cli', None, ['readbeforewrite', 'writeonly', 'noinitialload']),
-            'mode'            : (None, None, ['avr', 'mplab']),   # --mode: see main.options
+            'mode'            : (None, None, ['avr', 'mplab', 'keep']),   # --mode: see main.options
             'onlywhenloaded'  : ('cli', None, ['enable', 'disable']),
             'rangestepping'   : ('cli', 'enable', ['enable', 'disable']),
             'reset'           : (None, None, ['*']),
@@ -375,9 +375,10 @@ class MonitorCommand():
         return self._mon_unknown_arg(0)
 
     def _mon_debugwire(self, optix : int | list[str]) -> tuple[ str, str ]:
-        if self._iface != "debugwire" and optix in [0, 1, 2]:
-            return("reset" if optix != 0 else "", "This is not a debugWIRE target")
-        if optix == 0:
+        # 'keep' changes nothing: on the command line, it overrides an earlier --debugwire
+        if self._iface != "debugwire" and optix in [0, 1, 2, 3]:
+            return("reset" if optix in [1, 2] else "", "This is not a debugWIRE target")
+        if optix in [0, 3]:
             if self._debugger_active:
                 return("", "debugWIRE is enabled")
             return("", "debugWIRE is disabled")
@@ -434,7 +435,7 @@ exit                                - disconnect from tool and exit
 atexit [stay|leave]                 - stay in/leave debug mode on exit
 breakpoints [all|software|hardware] - allow breakpoints of a certain kind
 caching [enable|disable]            - use loaded executable as cache (default)
-debugwire [enable|disable]          - activate/deactivate debugWIRE mode,
+debugwire [enable|disable|keep]     - activate/deactivate debugWIRE mode,
 erasebeforeload [enable|disable]    - erase flash memory before load (default
                                       only for JTAG targets)
 ioregister <ioreg-expr> [<int>]     - display I/O register or bitfield and
@@ -443,7 +444,7 @@ load [readbeforewrite|writeonly|noinitialload]
                                     - read flash before writing (default for
                                       debugWIRE), write blindly, or read
                                       w/o flashing initially
-mode [avr|mplab]                    - mode of a PICkit 4 or Snap; 'mplab'
+mode [avr|mplab|keep]               - mode of a PICkit 4 or Snap; 'mplab'
                                       switches it to MPLAB mode and exits
 onlywhenloaded [enable|disable]     - execute only with loaded executable (def.)
 rangestepping [enable|disable]      - allow range stepping
@@ -515,7 +516,7 @@ Timers:                   """ + ("frozen when stopped"
 
     def _mon_mode(self, optix : int | list[str]) -> tuple[ str, str ]:
         mode : str | None = self._dbg.probe_mode()
-        if optix not in [0, 1, 2]:
+        if optix not in [0, 1, 2, 3]:       # 3: 'keep', which only reports, like no argument
             return self._mon_unknown_arg(0)
         if mode is None:
             return("", "This debug probe has no modes")

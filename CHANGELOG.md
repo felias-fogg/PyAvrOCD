@@ -7,6 +7,7 @@
 - **Added:**
   - Experimental support for MPLAB PICkit 5 and MPLAB Basic using the alternative CMSIS-DAP v2 firmware.
   - `--mode avr|mplab` and `monitor mode [avr|mplab]` switch a PICkit 4 or Snap between MPLAB mode and AVR mode, as avrdude's `-x mode=avr|mplab` does. With `--mode avr`, the session starts after the switch.
+  - `keep` as a value of `--debugwire` and `--mode` (and of the monitor commands, where it changes nothing), so that an option given later on the command line can undo an earlier one, e.g., one implied by `--arduino-ide`.
 - **Fixed:**
   - AVR Dragon: after a session with Microchip Studio, the Dragon hung at the next power cycle of the target until it was replugged. PyAvrOCD now sets the probe's reset behavior after sign-off explicitly instead of relying on its power-up default, which Studio changes and the Dragon keeps.
   - When PyAvrOCD ended before GDB had connected, it still cleaned up the debug session on the target. On JTAG, this entered and left programming mode on an interface that had never been activated, which locked up a PICkit 4 with the CMSIS-DAP v2 firmware. Now only a session that has started is stopped.

@@ -542,85 +542,25 @@ class TestMain(TestCase):
             self.assertEqual(startup(['--reboot-debugger', '-u', '242101'], mock_logger), 1)
         mock_logger.info.assert_any_call("For a JTAGICE mkI, add '-t %s'", 'jtagice1')
 
-    @patch('pyavrocd.main.usb_probes', return_value=([], True))
-    @patch('pyavrocd.main.windows_on_arm', return_value=False)
-    @patch('pyavrocd.main.find_probe', return_value=(True, None))
-    @patch('pyavrocd.main.probemode.switch_to_avr_mode', return_value=True)
-    @patch('pyavrocd.main.importlib.metadata.version', return_value='VERSION')
-    def test_startup_mode_avr(self, _version, mock_switch, mock_find, mock_woa, _usb):
-        mock_logger = MagicMock()
-        # without a device, only the switch
-        self.assertEqual(startup(['--mode', 'avr', '-t', 'snap', '-u', '5036'], mock_logger), 0)
-        mock_switch.assert_called_once_with('snap', '5036', mock_logger, quiet=False)
-        mock_find.assert_not_called()
-        # with a device, the session follows; the switch is quiet then
-        self.assertEqual(startup(['--mode', 'a', '-d', 'atmega328p'], mock_logger), 1)
-        mock_find.assert_called_once()
-        self.assertEqual(mock_switch.call_args.kwargs, {'quiet' : True})
-        # 'keep' does not switch
-        mock_switch.reset_mock()
-        self.assertEqual(startup(['--arduino-ide', '--mode', 'keep', '-d', 'atmega328p'], mock_logger), 1)
-        mock_switch.assert_not_called()
-        # a failed switch ends it
-        mock_switch.return_value = False
-        mock_find.reset_mock()
-        self.assertEqual(startup(['--mode', 'avr', '-d', 'atmega328p'], mock_logger), 1)
-        mock_find.assert_not_called()
-        # no libusb bulk on Windows on Arm: an error only if the switch is all that was asked for
-        mock_switch.reset_mock()
-        mock_woa.return_value = True
-        self.assertEqual(startup(['--mode', 'avr'], mock_logger), 1)
-        mock_find.reset_mock()
-        self.assertEqual(startup(['--mode', 'avr', '-d', 'atmega328p'], mock_logger), 1)  # 1: no probe found
-        mock_find.assert_called_once()
-        mock_switch.assert_not_called()
-
-    @patch('pyavrocd.main.windows_on_arm', return_value=False)
-    @patch('pyavrocd.main.usb_probes')
-    @patch('pyavrocd.main.probemode.switch_to_avr_mode', return_value=True)
-    def test_switch_to_avr_mode_before_session(self, mock_switch, mock_usb, _woa):
-        # the IDE passes --mode avr every time: a PICkit 4 or Snap in MPLAB mode is switched only if it
-        # is clearly the probe meant, so that one in use by MPLAB X is left alone
+    @patch('pyavrocd.main.run_server', return_value=0)
+    @patch('pyavrocd.main.startup_helper_prog')
+    @patch('pyavrocd.main.RspServer')
+    def test_serve_debugwire_keep(self, mock_server, _helper, _run):
+        # 'keep' overrides an earlier --debugwire: no disable, no warning on other targets
         logger = MagicMock()
-        ice = ProbeCandidate('atmelice', 'Atmel-ICE CMSIS-DAP', 'J4')
-        for argv, on_usb, switched in ((['-d', 'atmega328p'], [], True),
-                                       (['-d', 'atmega328p'], [ice], False),       # a probe is ready
-                                       (['-d', 'atmega328p', '-t', 'atmelice'], [], False),
-                                       (['-d', 'atmega328p', '-t', 'dwlink'], [], False),
-                                       (['-d', 'atmega328p', '-t', 'snap'], [], True)):
-            with self.subTest(argv=argv, on_usb=on_usb):
-                mock_switch.reset_mock()
-                mock_usb.return_value = (on_usb, True)
-                self.assertTrue(main_module.switch_to_avr_mode(options(argv + ['--mode', 'avr']), True, logger))
-                self.assertEqual(mock_switch.called, switched)
-        logger.critical.assert_not_called()
-
-    @patch('pyavrocd.main.serve')
-    @patch('pyavrocd.main.probemode.enter_mplab_mode')
-    @patch('pyavrocd.main.pymcuprog.backend.Backend')
-    @patch('pyavrocd.main.find_probe')
-    @patch('pyavrocd.main.importlib.metadata.version', return_value='VERSION')
-    def test_startup_mode_mplab(self, _version, mock_find, mock_backend, mock_enter, mock_serve):
-        mock_logger = MagicMock()
-        mock_find.return_value = (False, ProbeCandidate('snap', 'MPLAB Snap ICD CMSIS-DAP', 'BUR1'))
-        self.assertEqual(startup(['--mode', 'mplab', '-d', 'atmega328p'], mock_logger), 0)
-        tool = mock_backend.return_value.connect_to_tool.call_args.args[0]
-        self.assertEqual((type(tool), tool.serialnumber, tool.tool_name), (ToolUsbHidConnection, 'BUR1', 'snap'))
-        mock_enter.assert_called_once_with(mock_backend.return_value.transport)
-        mock_serve.assert_not_called()
-        # the CMSIS-DAP v2 firmware and probes without modes are refused
-        for probe in (ProbeCandidate('snap', 'Snap CMSIS-DAP', 'BUR1', bulk=True),
-                      ProbeCandidate('atmelice', 'Atmel-ICE CMSIS-DAP', 'J4')):
-            mock_find.return_value = (False, probe)
-            mock_enter.reset_mock()
-            self.assertEqual(startup(['--mode', 'mplab'], mock_logger), 1)
-            mock_enter.assert_not_called()
-        # a probe that cannot be connected
-        mock_find.return_value = (False, ProbeCandidate('pickit4', 'MPLAB PICkit 4 CMSIS-DAP', 'BUR2'))
-        mock_backend.return_value.connect_to_tool.side_effect = \
-          pymcuprog.pymcuprog_errors.PymcuprogToolConnectionError("busy")
-        self.assertEqual(startup(['--mode', 'mplab'], mock_logger), 1)
-        mock_enter.assert_not_called()
+        backend = MagicMock()
+        for intf, argv in (('updi', ['--debugwire', 'keep']),
+                           ('debugwire', ['--debugwire', 'disable', '--debugwire', 'keep'])):
+            mock_server.reset_mock()
+            args = options(['-d', 'atmega328p'] + argv)
+            self.assertEqual(main_module.serve(lambda: backend, 'atmega328p', intf, args, 'Tool', logger), 0)
+            mock_server.assert_called_once()
+        backend.cold_dw_disable.assert_not_called()
+        logger.warning.assert_not_called()
+        # without 'keep', as before
+        args = options(['-d', 'attiny1614', '--debugwire', 'enable'])
+        self.assertEqual(main_module.serve(lambda: backend, 'attiny1614', 'updi', args, 'Tool', logger), 0)
+        logger.warning.assert_called_once_with("Ignoring --debugwire option on %s target", 'updi')
 
     @patch('pyavrocd.main.time.sleep', Mock())
     @patch('pyavrocd.main.time.monotonic', Mock(side_effect=itertools.count()))

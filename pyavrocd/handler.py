@@ -47,7 +47,7 @@ class GdbHandler():
         self._rs_start : int = 0
         self._rs_stop : int = 0
         self._rs_stage : int = 0 # stage 1: vCont;r, 2: Z1, 3: vCont;c, 4: z1; 5: vCont;r
-        self._dw_start : bool = bool(args.debugwire and args.debugwire[0])
+        self._dw_start : bool = bool(args.debugwire) and args.debugwire[0] == 'e'   # not 'keep'
         self._nomm : bool = args.nomm
         self._once : bool = args.once
         self._power_cycle_command : str | None = args.powercycle
