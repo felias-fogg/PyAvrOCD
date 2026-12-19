@@ -1004,3 +1004,93 @@ class TestExplainMissingProbe(TestCase):
             main_module.explain_missing_probe(SimpleNamespace(tool=None), True, logger)
         scan.assert_called_once()
         logger.warning.assert_has_calls([call('%s', 'The Snap is in MPLAB mode.'), call('%s', 'avrdude ...')])
+
+    def test_no_mkii_advice_after_mode_hint(self):
+        # a probe in MPLAB mode is the reason: the advice on the mkII and the Dragon would be noise
+        for hints, advice in (([['The PICkit 5 is in MPLAB mode. ...', 'see ...']], False), ([], True)):
+            with self.subTest(hints=bool(hints)), \
+                 patch('pyavrocd.main.bulktransport.other_modes_attached', return_value=hints), \
+                 patch('pyavrocd.main.platform.system', return_value='Darwin'):
+                logger = MagicMock()
+                main_module.explain_missing_probe(SimpleNamespace(tool=None), True, logger)
+                lines = " ".join(str(c.args[0]) for c in logger.info.call_args_list + logger.warning.call_args_list)
+                self.assertEqual('JTAGICE mkII' in lines, advice)
+
+
+class TestWindowsOnArm(TestCase):
+    """A probe on libusb bulk is refused on Windows on Arm once it is chosen; HID and serial probes are not"""
+
+    PK5 = ProbeCandidate('pickit5', 'PICkit 5 CMSIS-DAP', '020026703AUR002990', bulk=True)
+    DRAGON = ProbeCandidate('dragon', 'AVRDRAGON', '00A200050860')
+    ICE = ProbeCandidate('atmelice', 'Atmel-ICE CMSIS-DAP', 'J42700018184')
+    PORT = ProbeCandidate('dwlink', 'dw-link', 'COM3')
+
+    @staticmethod
+    def kernel32(native_machine=None):
+        """kernel32 whose IsWow64Process2 reports native_machine, or that lacks it (None)"""
+        def is_wow64_process2(_process, process_machine, native):
+            process_machine._obj.value = 0x8664   # pylint: disable=protected-access
+            native._obj.value = native_machine     # pylint: disable=protected-access
+            return 1
+        if native_machine is None:
+            return SimpleNamespace(GetCurrentProcess=MagicMock(return_value=-1))
+        return SimpleNamespace(IsWow64Process2=is_wow64_process2, GetCurrentProcess=MagicMock(return_value=-1))
+
+    def test_windows_on_arm(self):
+        for platform_, native, expected in (('darwin', None, False), ('linux', None, False),
+                                            ('win32', 0xAA64, True), ('win32', 0x8664, False),
+                                            ('win32', None, False)):
+            with self.subTest(platform=platform_, native=native), \
+                 patch('pyavrocd.main.sys.platform', platform_), \
+                 patch('ctypes.WinDLL', create=True, return_value=self.kernel32(native)):
+                self.assertIs(main_module.windows_on_arm(), expected)
+
+    def test_refused_on_arm(self):
+        for probe in (self.PK5, self.DRAGON):
+            logger = MagicMock()
+            with patch('pyavrocd.main.windows_on_arm', return_value=True):
+                self.assertTrue(main_module.refuse_bulk_on_windows_on_arm(probe, logger))
+            first = logger.critical.call_args_list[0].args
+            self.assertIn('Windows on Arm', first[0])
+            self.assertEqual(first[1], probe.product)
+            self.assertIn('Atmel-ICE', logger.critical.call_args_list[1].args[0])
+
+    def test_allowed(self):
+        for probe, arm in ((self.ICE, True), (self.PORT, True), (self.PK5, False), (self.DRAGON, False)):
+            with self.subTest(probe=probe.tool, arm=arm), \
+                 patch('pyavrocd.main.windows_on_arm', return_value=arm):
+                self.assertFalse(main_module.refuse_bulk_on_windows_on_arm(probe, MagicMock()))
+
+    @patch('pyavrocd.main.windows_on_arm', return_value=True)
+    @patch('pyavrocd.main.dwlinkbackend.discover', return_value=[])
+    @patch('pyavrocd.main.importlib.metadata.version', return_value='VERSION')
+    @patch('pyavrocd.main.usb.core.find', return_value=[])
+    @patch('pyavrocd.main.jtag2.discover', return_value=[])
+    @patch('pyavrocd.main.bulktransport.discover')
+    @patch('pyavrocd.main.pymcuprog.backend.Backend')
+    @patch('pyavrocd.main.EdbgToolBackend')
+    def test_startup_does_not_connect(self, mock_toolbackend, mock_backend, mock_bulk, *_):
+        mock_backend.return_value = no_hid_tools()
+        mock_bulk.return_value = [self.PK5]
+        logger = MagicMock()
+        self.assertEqual(startup(['-d', 'atmega328p'], logger), 1)
+        mock_toolbackend.return_value.connect_to_tool.assert_not_called()
+        self.assertIn('Windows on Arm', logger.critical.call_args_list[0].args[0])
+
+
+class TestUdevRulesCmsisV2(TestCase):
+    """On Linux without the udev rules, a probe in CMSIS-DAP v2 mode shows up without a serial number"""
+
+    def test_linux_without_udev_rules(self):
+        unreadable = ProbeCandidate('pickit5', 'PICkit 5 CMSIS-DAP', '', bulk=True)
+        logger = MagicMock()
+        with patch('pyavrocd.main.platform.system', return_value='Linux'), \
+             patch('pyavrocd.main.usb.core.find', return_value=[]), \
+             patch('pyavrocd.main.jtag2.discover', return_value=[]), \
+             patch('pyavrocd.main.bulktransport.discover', return_value=[unreadable]), \
+             patch('pyavrocd.main.pymcuprog.backend.Backend', return_value=no_hid_tools()):
+            self.assertTrue(main_module.lacking_udev_rules(logger))
+            logger.critical.assert_any_call("Perhaps you need to install the udev rules first:")
+            with patch('pyavrocd.main.bulktransport.discover',
+                       return_value=[ProbeCandidate('pickit5', 'PICkit 5 CMSIS-DAP', '0200267', bulk=True)]):
+                self.assertFalse(main_module.lacking_udev_rules(MagicMock()))

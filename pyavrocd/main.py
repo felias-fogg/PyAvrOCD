@@ -703,14 +703,14 @@ def usb_probes(args : argparse.Namespace, logger : logging.Logger) -> tuple[list
 def lacking_udev_rules(logger : logging.Logger) -> bool:
     """
     Linux: is there a probe on USB that this user may not open? libusb lists it all the same, but
-    hidapi leaves an EDBG tool out, and the serial number of a JTAGICE mkII / AVR Dragon cannot be
-    read. If so, say how to install the udev rules.
+    hidapi leaves an EDBG tool out, and the serial number of a JTAGICE mkII / AVR Dragon or of a
+    probe in CMSIS-DAP v2 mode cannot be read. If so, say how to install the udev rules.
     """
     if platform.system() != 'Linux':
         return False
     try:
         edbg_on_bus = [d for d in usb.core.find(find_all=True, idVendor=0x3EB) if d.idProduct in EDBG_PRODUCTS]
-        lacking = any(not c.address for c in jtag2.discover()) or \
+        lacking = any(not c.address for c in jtag2.discover() + bulktransport.discover()) or \
           len(pymcuprog.backend.Backend().get_available_hid_tools()) < len(edbg_on_bus)
     except (usb.core.NoBackendError, usb.core.USBError):
         return False
@@ -722,13 +722,17 @@ def lacking_udev_rules(logger : logging.Logger) -> bool:
 
 def explain_missing_probe(args : argparse.Namespace, libusb : bool, logger : logging.Logger) -> None:
     """
-    After 'No compatible tool discovered': a Microchip probe whose firmware cannot debug AVRs, or why
-    a JTAGICE mkII or AVR Dragon may not have been seen
+    After 'No compatible tool discovered': a Microchip probe whose firmware cannot debug AVRs, or else
+    why a JTAGICE mkII or AVR Dragon may not have been seen. Such a probe is the reason, so the advice
+    on the mkII and the Dragon would only be noise after it.
     """
     if args.tool is None or args.tool in BULK_TOOLS:     # only then can one of these have been meant
-        for hint in bulktransport.other_modes_attached():
+        hints : list[list[str]] = bulktransport.other_modes_attached()
+        for hint in hints:
             for line in hint:
                 logger.warning("%s", line)
+        if hints:
+            return
     if args.tool is not None and args.tool not in JTAG2_TOOLS:
         return
     if platform.system() == 'Windows':
@@ -740,6 +744,46 @@ def explain_missing_probe(args : argparse.Namespace, libusb : bool, logger : log
                            else "'sudo apt install libusb-1.0-0'")
     logger.info("A JTAGICE mkII or AVR Dragon that has just been used, e.g., by avrdude, may still")
     logger.info("be coming back on USB: try again in a few seconds")
+
+IMAGE_FILE_MACHINE_ARM64 : int = 0xAA64
+
+def windows_on_arm() -> bool:
+    """
+    Windows on an Arm machine. The x64 build runs emulated there and sees itself as x64, so only
+    IsWow64Process2, which reports the native machine as well, tells (Windows 10 1709 and later).
+    """
+    if sys.platform != 'win32':
+        return False
+    import ctypes                               # pylint: disable=import-outside-toplevel
+    from ctypes import wintypes                 # pylint: disable=import-outside-toplevel
+    try:
+        kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
+        is_wow64_process2 = kernel32.IsWow64Process2
+    except (AttributeError, OSError):           # older Windows: not on Arm either
+        return False
+    is_wow64_process2.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.USHORT),
+                                      ctypes.POINTER(wintypes.USHORT)]
+    is_wow64_process2.restype = wintypes.BOOL
+    kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+    process_machine, native_machine = wintypes.USHORT(), wintypes.USHORT()
+    if not is_wow64_process2(kernel32.GetCurrentProcess(), ctypes.byref(process_machine),
+                                 ctypes.byref(native_machine)):
+        return False
+    return native_machine.value == IMAGE_FILE_MACHINE_ARM64
+
+def refuse_bulk_on_windows_on_arm(probe : ProbeCandidate, logger : logging.Logger) -> bool:
+    """
+    A probe that needs USB bulk transfer through libusb (JTAGICE mkII, AVR Dragon, the CMSIS-DAP v2
+    firmware) cannot be used on Windows on Arm. Asked only once the probe is chosen, so that a probe
+    on USB HID or a serial port, which works there, is not turned away.
+    """
+    if not (probe.bulk or probe.tool in JTAG2_TOOLS) or not windows_on_arm():
+        return False
+    logger.critical("%s needs USB bulk transfer through libusb, which does not work on Windows on Arm",
+                        probe.product)
+    logger.critical("Probes that work there: Atmel-ICE, Snap and PICkit 4 in AVR mode, the EDBG/mEDBG/nEDBG")
+    logger.critical("debuggers on evaluation boards (all USB HID), and dw-link (serial port)")
+    return True
 
 def find_dwlink(args : argparse.Namespace, intf : str, logger : logging.Logger,
                     explain : Callable[[], None] = lambda: None) -> tuple[bool, ProbeCandidate | None]:
@@ -857,6 +901,8 @@ def startup(command_line : list[str], logger : logging.Logger) -> int:
 
     abort, probe = find_probe(args, intf, logger)
     if abort or probe is None:
+        return 1
+    if refuse_bulk_on_windows_on_arm(probe, logger):
         return 1
     if probe.tool in JTAG2_TOOLS:
         logger.info("Connected to %s, SN: %s", probe.product, probe.address)
