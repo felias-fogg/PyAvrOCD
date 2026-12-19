@@ -2,7 +2,12 @@
 The test suit for server module
 """
 #pylint: disable=protected-access,missing-function-docstring,invalid-name,line-too-long,missing-class-docstring,too-many-public-methods
+import errno
+import itertools
 import logging
+import socket
+import threading
+import time
 from unittest.mock import  Mock, call, patch, create_autospec
 from unittest import TestCase
 from types import SimpleNamespace
@@ -229,3 +234,84 @@ class TestRspServer(TestCase):
         self.rs.avrdebugger.stop_debugging.assert_called_once()
         self.rs.gdb_socket.close.assert_called_once() #pylint: disable=no-member
         self.rs.connection.close.assert_called_once() #pylint: disable=no-member
+
+    @patch('pyavrocd.server.time.sleep',Mock())
+    @patch('pyavrocd.server.signal.signal',Mock())
+    @patch('pyavrocd.server.socket.socket')
+    @patch('pyavrocd.server.select.select')
+    @patch('pyavrocd.server.GdbHandler')
+    def test_serve_frees_port_before_cleanup(self, mock_handler, mock_select, mock_socket):
+        # the cleanup can take seconds after a failure: the port is freed before it
+        self.set_up()
+        order = []
+        mock_socket.return_value.close.side_effect = lambda: order.append('port')
+        mock_socket.return_value.accept.return_value = (Mock(), '111.222.333.444')
+        mock_socket.return_value.accept.return_value[0].recv.side_effect = TerminationRequest()
+        mock_handler.return_value = Mock(mon=ACTIVE(), spec=GdbHandler)
+        mock_select.side_effect = [(1,0,0)]
+        self.rs.avrdebugger.stop_debugging.side_effect = lambda **_kw: order.append('stop')
+        self.rs.avrdebugger.release.side_effect = lambda: order.append('release')
+        self.assertEqual(self.rs.serve(), 0)
+        self.assertEqual(order, ['port', 'stop', 'release'])
+
+    @patch('pyavrocd.server.time.sleep',Mock())
+    @patch('pyavrocd.server.socket.socket')
+    def test_listen_waits_for_port(self, mock_socket):
+        # a server that is still ending holds the port: wait, warn once, then listen
+        self.set_up()
+        in_use = OSError(errno.EADDRINUSE, "Address already in use")
+        mock_socket.return_value.bind.side_effect = [in_use, in_use, None]
+        self.assertIs(self.rs._listen(), mock_socket.return_value)
+        self.assertEqual(mock_socket.return_value.bind.call_count, 3)
+        self.assertEqual(mock_socket.return_value.close.call_count, 2)  # the two failed attempts
+        mock_socket.return_value.listen.assert_called_once_with(1)
+        self.rs.logger.warning.assert_called_once()
+
+    @patch('pyavrocd.server.time.sleep',Mock())
+    @patch('pyavrocd.server.time.monotonic', Mock(side_effect=itertools.count(step=5)))
+    @patch('pyavrocd.server.socket.socket')
+    def test_listen_gives_up(self, mock_socket):
+        self.set_up()
+        mock_socket.return_value.bind.side_effect = OSError(errno.EADDRINUSE, "Address already in use")
+        self.assertIsNone(self.rs._listen())
+        self.rs.logger.critical.assert_any_call("Port %d is still in use, perhaps by another GDB server", 2000)
+
+    @patch('pyavrocd.server.socket.socket')
+    def test_listen_other_error(self, mock_socket):
+        # only a port in use is waited for
+        self.set_up()
+        mock_socket.return_value.bind.side_effect = OSError(errno.EACCES, "Permission denied")
+        with self.assertRaises(OSError):
+            self.rs._listen()
+        self.rs.logger.warning.assert_not_called()
+
+    @patch('pyavrocd.server.signal.signal',Mock())
+    @patch('pyavrocd.server.socket.socket')
+    def test_serve_port_stays_in_use(self, mock_socket):
+        self.set_up()
+        with patch.object(self.rs, '_listen', return_value=None):
+            self.assertEqual(self.rs.serve(), 1)
+        self.rs.avrdebugger.stop_debugging.assert_not_called()
+        self.rs.avrdebugger.release.assert_called_once_with()
+        mock_socket.assert_not_called()
+
+    def test_listen_real_port(self):
+        # with real sockets: another process's listener blocks the port despite SO_REUSEADDR,
+        # and once it is closed, _listen gets the port
+        self.set_up()
+        other = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        other.bind(("127.0.0.1", 0))
+        other.listen(1)
+        self.rs.port = other.getsockname()[1]
+        timer = threading.Timer(1.0, other.close)
+        timer.start()
+        try:
+            started = time.monotonic()
+            sock = self.rs._listen()
+            self.assertIsNotNone(sock)
+            self.assertGreaterEqual(time.monotonic() - started, 0.9)
+            sock.close()
+        finally:
+            timer.cancel()
+            other.close()
+        self.rs.logger.warning.assert_called_once()

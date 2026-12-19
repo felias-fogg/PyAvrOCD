@@ -11,6 +11,7 @@ from logging import getLogger
 import argparse
 
 # utilities
+import errno
 import time
 
 # communication
@@ -23,6 +24,10 @@ from pyavrocd.handler import GdbHandler, RECEIVE_BUFFER
 from pyavrocd.errors import  EndOfSession, TerminationRequest, ProbeNotResponding
 from pyavrocd.termination import interrupt
 from pyavrocd.backend import DebugBackend
+
+PORT_WAIT : float = 15.0    # s, see RspServer._listen
+# errno of a port in use: EADDRINUSE, on Windows WSAEADDRINUSE
+ADDRESS_IN_USE : frozenset[int] = frozenset({errno.EADDRINUSE, getattr(errno, 'WSAEADDRINUSE', errno.EADDRINUSE)})
 
 class RspServer():
     """
@@ -63,6 +68,41 @@ class RspServer():
             return
         interrupt(KeyboardInterrupt()) # like the default handler, but deferred as above
 
+    def _listen(self) -> socket.socket | None:
+        """
+        The listening socket on the GDB port, or None if the port stays in use. SO_REUSEADDR gets
+        past connections in TIME_WAIT, but not past another socket listening on the port (measured
+        on macOS, 2026-12-19). That is nearly always a PyAvrOCD that is still ending: after a
+        failure, its end can take seconds (a SIGTERM waits for the probe command under way, the
+        cleanup runs into timeouts), and the IDE may start the next server meanwhile. So wait for
+        the port up to PORT_WAIT seconds, longer than the probes' read timeouts. A SIGTERM or
+        Ctrl-C ends the waiting, as the handlers are installed already.
+        """
+        deadline : float = time.monotonic() + PORT_WAIT
+        waiting : bool = False
+        while True:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                sock.bind(("127.0.0.1", self.port))
+            except OSError as e:
+                sock.close()
+                if e.errno not in ADDRESS_IN_USE:
+                    raise
+                if time.monotonic() >= deadline:
+                    self.logger.critical("Port %d is still in use, perhaps by another GDB server", self.port)
+                    self.logger.critical("End it, or choose another port with -p")
+                    return None
+                if not waiting:
+                    self.logger.warning("Port %d is in use, probably by a PyAvrOCD that is still ending; "
+                                            "waiting up to %d seconds", self.port, PORT_WAIT)
+                    waiting = True
+                time.sleep(0.5)
+                continue
+            sock.listen(1)
+            sock.settimeout(0.5) # necessary in order to allow for Ctrl-C under Windows
+            return sock
+
     def _establish_connection(self) -> socket.socket:
         """
         Establish communication with the GDB client.
@@ -101,11 +141,9 @@ class RspServer():
         signal.signal(signal.SIGTERM, self._signal_server)
         signal.signal(signal.SIGINT, self._interrupt_server)
         try:
-            self.gdb_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            self.gdb_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-            self.gdb_socket.bind(("127.0.0.1", self.port))
-            self.gdb_socket.listen(1)
-            self.gdb_socket.settimeout(0.5) # necessary in order to allow for Ctrl-C under Windows
+            self.gdb_socket = self._listen()
+            if self.gdb_socket is None:
+                return 1
             self.handler = GdbHandler(self._establish_connection(), self.avrdebugger, self.devicename,
                                           self.args, self.toolname)
             while not self._terminate:
@@ -146,6 +184,11 @@ class RspServer():
         finally:
             self._cleaning_up = True
             self.logger.info("Leaving GDB server")
+            # Nobody can connect any more: free the port first, not after the cleanup, which can
+            # take seconds after a failure -- a server started meanwhile would find it in use.
+            if self.gdb_socket:
+                self.gdb_socket.close()
+                self.logger.info("Socket closed")
             # Only a session that has started needs stopping. A session starts in the handler, at GDB's
             # qSupported; without a handler, GDB has not even connected, and the interface was never
             # activated. Cleaning up there anyway (OCDEN on JTAG: enter and leave programming mode on an
@@ -165,8 +208,5 @@ class RspServer():
             if self.connection:
                 self.connection.close()
                 self.logger.info("Connection closed")
-            if self.gdb_socket:
-                self.gdb_socket.close()
-                self.logger.info("Socket closed")
             self.logger.info("GDB server terminated")
 
