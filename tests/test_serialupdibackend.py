@@ -45,6 +45,8 @@ class FakeUpdi:
         self.nvm.write_flash.side_effect = lambda a, d: self.flash_writes.append((a, len(d)))
         self.nvm.erase_flash_page.side_effect = self.erased.append
         self.in_prog_mode = MagicMock(return_value=False)
+        self.enter_progmode = MagicMock()
+        self.leave_progmode = MagicMock()
 
     def _st16(self, a : int, v : int) -> None:
         self.mem[a] = v & 0xFF
@@ -272,6 +274,26 @@ class TestSerialUpdiEeprom(TestCase):
         expected = bytearray(range(32))
         expected[2:4] = bytes([0xEE, 0xFF])
         nvm.write_user_row.assert_called_once_with(0x1300, expected)
+
+
+class TestSerialUpdiErase(TestCase):
+    """Chip erase with EESAVE set temporarily"""
+
+    def test_link_is_set_up_again_before_progmode(self) -> None:
+        b = backend(argv=['-m', 'eesave'])  # AVR128DA28: EESAVE is bit 0 of fuse 5
+        fake = b.provider.avr
+        order = MagicMock()
+        order.attach_mock(fake.leave_progmode, 'leave')
+        order.attach_mock(fake.enter_progmode, 'enter')
+        order.attach_mock(fake.readwrite.datalink.init_datalink, 'relink')
+        order.attach_mock(fake.nvm.chip_erase, 'erase')
+        with patch.object(b, 'read_fuse', return_value=bytearray([0x00])), \
+             patch.object(b, 'write_fuse') as wf:
+            b.erase_chip(True)
+        # leave_progmode disables UPDI: without the relink, enter_progmode gets no answer
+        self.assertEqual([c[0] for c in order.mock_calls], ['leave', 'relink', 'enter', 'erase'])
+        self.assertEqual(fake.cs[constants.UPDI_ASI_CTRLA], su.UPDICLKSEL_32MHZ)
+        self.assertEqual([c.args for c in wf.call_args_list], [(5, bytes([0x01])), (5, bytes([0x00]))])
 
 
 class TestSerialUpdiRefetch(TestCase):

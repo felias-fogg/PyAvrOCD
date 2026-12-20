@@ -442,11 +442,15 @@ class SerialUpdiBackend(AvrSession):
         self._reconnect()
         return True
 
-    def _reconnect(self) -> None:
-        """UPDI up again after it was disabled, the OCD unlocked, and the core stopped"""
+    def _relink(self) -> None:
+        """UPDI up again after pymcuprog's leave_progmode disabled it"""
         with transaction():
             self._app().readwrite.datalink.init_datalink()
         self._raise_updi_clock()
+
+    def _reconnect(self) -> None:
+        """UPDI up again after it was disabled, the OCD unlocked, and the core stopped"""
+        self._relink()
         self._running = True
         self._unlock_ocd()
         if self._bp1 is not None:
@@ -626,7 +630,9 @@ class SerialUpdiBackend(AvrSession):
                     self.write_fuse(eesave_base, bytes([fuse | eesave_mask]))
                     original = fuse
                     with transaction():
-                        app.leave_progmode()
+                        app.leave_progmode()        # disables UPDI
+                    self._relink()
+                    with transaction():
                         app.enter_progmode()
             with transaction():
                 app.nvm.chip_erase()

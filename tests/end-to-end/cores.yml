@@ -157,6 +157,7 @@ cores:
     default: 20
 
   DxCore:
+    toolchain: DxCore:avr-gcc    # as for megaTinyCore: Arduino's avr-gcc lacks the modern AVRs
     options:
       chip: true
       clock: true
