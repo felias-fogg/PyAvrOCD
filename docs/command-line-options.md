@@ -12,7 +12,7 @@ PyAvrOCD will then, in most cases, look for a debug probe, establish a connectio
 
 The basic rule for PyAvrOCD is that it will find and sign on to any compatible debug probe, as long as there is only one probe connected to the host.  If the probe is connected via a serial port, it has to be the only serial port on USB. In all other cases, you need to specify the `-u` or `-t` option. With `-t` or `--tool` you can restrict the discovery to a particular type of tool, e.g., `dwlink` or `atmelice`. With `-u` or `--usbsn` you can specify a suffix of either the USB serial number or the name of the serial port. Note that the USB serial number also works with serial ports.
 
-Finally, a few words of caution. Under **Windows**, you may need to install the WinUSB driver using [Zadig](https://zadig.akeo.ie) in order to access the debug probes using USB bulk transfer (e.g., Dragon or JTAGICE mkII). If you run Windows on ARM, such devices cannot be accessed at all (for the time being). On **Linux**, [you need to install a udev rules file](install.md), and your user account must be allowed to access the serial port, typically by being a member of the `dialout` group.
+Finally, a few words of caution. Under **Windows**, you may need to install the WinUSB driver using [Zadig](https://zadig.akeo.ie) in order to access the debug probes using USB bulk transfer (e.g., Dragon or JTAGICE mkII). If you run Windows on ARM, such devices may not be accessible. On **Linux**, [you need to install a udev rules file](install.md), and your user account must be allowed to access the serial port, typically by being a member of the `dialout` group.
 
 ## Command-line options
 
