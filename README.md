@@ -30,12 +30,10 @@ Interested in giving PyAvrOCD a try? You are welcome to [install](https://pyavro
 
 ## What has been done so far, and what to expect in the future
 
-Meanwhile, PyAvrOCD covers all debugWIRE, JTAG (Megas), and UPDI MCUs. I am unsure whether it makes sense to extend its coverage to Xmegas. Recently, the coverage of debug probes has been extended to cover JTAG ICE, JTAGICE mkII, and the Dragon as well. Further, the communication interface to dw-link has been redesigned.  
+Meanwhile, PyAvrOCD covers all debugWIRE, JTAG (Megas), and UPDI MCUs. I am unsure whether it makes sense to extend its coverage to Xmegas. Recently, the coverage of debug probes has been extended to JTAG ICE, JTAGICE mkII, and the Dragon as well. In addition, there is experimental support for the most recent Microchip debug probes, PICkit5 and PICkit Basic.
 
 I made some leeway to integrate PyAvrOCD more tightly with *PlatformIO* and with the *Arduino Maker Workshop* VSCode extension.
 
-The next step is to work on the integration of the most recent Microchip debug probes, PICkit5 and PICkit Basic.
-
 There was the idea of basing everything on more recent versions of the GCC toolchain because it will probably solve a number of problems on the debugging front. My attempt at using the GCC 15.1 toolchain was abruptly stopped when I discovered that the compiler produces buggy debug information concerning local variables, whereas the old compiler works without a flaw at that point. I guess more research and/or debugging is necessary before GCC 15.1 is a viable solution.
 
- Finally, I am committed to fixing some of the more obvious bugs in the AVR part of the GDB debugger.
+Finally, I am committed to fixing some of the more obvious bugs in the AVR part of the GDB debugger.
