@@ -84,7 +84,7 @@ def wait_for_avr_mode(tool : str, logger : logging.Logger) -> bool:
     return False
 
 def switch_to_avr_mode(tool : str | None, serialnumber : str | None, logger : logging.Logger,
-                           quiet : bool = False) -> bool:
+                           quiet : bool = False, on_arm : bool = False) -> bool:
     """
     --mode avr: switch the PICkit 4 or Snap in MPLAB mode that -t and -u allow to AVR mode and wait
     for it to come back. Without such a probe, nothing happens (it may be in AVR mode already).
@@ -92,6 +92,7 @@ def switch_to_avr_mode(tool : str | None, serialnumber : str | None, logger : lo
     'quiet': a debug session follows (--arduino-ide implies --mode avr), whose own probe search
     reports a missing probe. Then only a switch that was tried and failed is an error; not being
     able to look (no libusb) or finding no probe or more than one in MPLAB mode is not.
+    'on_arm': running on Windows on Arm, where libusb may not be able to send the switch.
     """
     report = logger.debug if quiet else logger.critical
     try:
@@ -123,6 +124,9 @@ def switch_to_avr_mode(tool : str | None, serialnumber : str | None, logger : lo
             logger.critical("Perhaps you need to install the udev rules first:")
             logger.critical("Download https://pyavrocd.io/99-edbg-debuggers.rules,")
             logger.critical("review, edit, and install under /etc/udev/rules.d/.")
+        elif on_arm:
+            logger.critical("On Windows on Arm, USB bulk transfer through libusb may not work:")
+            logger.critical("switch it on another computer with 'pyavrocd --mode avr'")
         return False
     if not wait_for_avr_mode(tool, logger):
         return False

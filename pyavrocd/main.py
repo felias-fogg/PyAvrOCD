@@ -209,8 +209,7 @@ def options(cmd: list[str]) -> argparse.Namespace:
 
     parser.add_argument("--mode",
                             choices=['avr', 'mplab', 'keep', 'a', 'm', 'k'],
-                            help="Switch a PICkit 4 or Snap to AVR mode (before the session) or "
-                                 "to MPLAB mode (and exit); 'keep': do not switch")
+                            help=argparse.SUPPRESS)
 
     parser.add_argument("--once",
                             dest='once',
@@ -668,6 +667,16 @@ def find_probe(args : argparse.Namespace, intf : str,
         for c in found:
             logger.critical(" Tool: %s, SN: %s", c.product, c.address)
         return True, None
+    if not serial_meant and windows_on_arm():
+        # the search above did not find a PICkit 5 in CMSIS-DAP v2 mode there, and its CDC serial port
+        # was taken for dw-link (user, 2026-12-20); presumably libusb lists the probe, but cannot read
+        # its serial number, without which the search passes over it
+        bulk : list[str] = bulk_probes_on_bus()
+        if bulk:
+            for product in bulk:
+                logger.critical("%s is connected, but cannot be opened", product)
+            explain_bulk_failure_on_arm(logger)
+            return True, None
     lacking_rules : bool = not serial_meant and lacking_udev_rules(logger)   # always ask: it explains
     if lacking_rules or (args.tool is not None and args.tool not in SERIAL_TOOLS):
         logger.critical("No compatible tool discovered")
@@ -744,7 +753,7 @@ def explain_missing_probe(args : argparse.Namespace, libusb : bool, logger : log
         return
     if platform.system() == 'Windows':
         logger.warning("A JTAGICE mkII or AVR Dragon needs a libusb driver, e.g., ")
-        logger.warning("WinUSB, installed with Zadig; on Windows on Arm, they cannot be used")
+        logger.warning("WinUSB, installed with Zadig; on Windows on Arm, they may not work")
     elif not libusb:
         logger.warning("A JTAGICE mkII or AVR Dragon needs libusb: %s",
                            "'brew install libusb'" if platform.system() == 'Darwin'
@@ -778,19 +787,47 @@ def windows_on_arm() -> bool:
         return False
     return native_machine.value == IMAGE_FILE_MACHINE_ARM64
 
-def refuse_bulk_on_windows_on_arm(probe : ProbeCandidate, logger : logging.Logger) -> bool:
+JTAG2_NAMES : dict[str, str] = { 'jtagice2' : "JTAGICE mkII", 'dragon' : "AVR Dragon" }
+
+def bulk_probes_on_bus() -> list[str]:
     """
-    A probe that needs USB bulk transfer through libusb (JTAGICE mkII, AVR Dragon, the CMSIS-DAP v2
-    firmware) cannot be used on Windows on Arm. Asked only once the probe is chosen, so that a probe
-    on USB HID or a serial port, which works there, is not turned away.
+    The attached probes that need USB bulk transfer, by product ID alone, which needs no access to
+    the device: on Windows on Arm, libusb presumably lists them without being able to open them
+    (see find_probe)
     """
-    if not (probe.bulk or probe.tool in JTAG2_TOOLS) or not windows_on_arm():
-        return False
-    logger.critical("%s needs USB bulk transfer through libusb, which does not work on Windows on Arm",
-                        probe.product)
+    try:
+        names : list[str] = [JTAG2_NAMES[jtag2.PRODUCTS[d.idProduct]] for d in
+                             usb.core.find(find_all=True, idVendor=jtag2.VENDOR_ATMEL, backend=jtag2.usb_backend())
+                             if d.idProduct in jtag2.PRODUCTS]
+        names += ["{} with the CMSIS-DAP v2 firmware".format(
+                      bulktransport.PROBES[bulktransport.PRODUCTS[d.idProduct]].name)
+                  for d in bulktransport.find_devices(bulktransport.PRODUCTS)]
+    except (usb.core.NoBackendError, usb.core.USBError):
+        return []
+    return names
+
+def explain_bulk_failure_on_arm(logger : logging.Logger) -> None:
+    """
+    After a probe that needs USB bulk transfer through libusb (JTAGICE mkII, AVR Dragon, the CMSIS-DAP
+    v2 firmware) could not be opened or used: on Windows on Arm, that may be the reason. Whether
+    libusb works there at all is still open, so the probe is tried first and this said only then.
+    """
+    if not windows_on_arm():
+        return
+    logger.critical("On Windows on Arm, USB bulk transfer through libusb may not work")
     logger.critical("Probes that work there: Atmel-ICE, Snap and PICkit 4 in AVR mode, the EDBG/mEDBG/nEDBG")
     logger.critical("debuggers on evaluation boards (all USB HID), and dw-link (serial port)")
-    return True
+
+def explained_on_arm(make_backend : Callable[[], DebugBackend],
+                         logger : logging.Logger) -> Callable[[], DebugBackend]:
+    """make_backend for a probe on USB bulk, which adds explain_bulk_failure_on_arm to a failure"""
+    def make() -> DebugBackend:
+        try:
+            return make_backend()
+        except Exception:
+            explain_bulk_failure_on_arm(logger)
+            raise
+    return make
 
 def find_dwlink(args : argparse.Namespace, intf : str, logger : logging.Logger,
                     explain : Callable[[], None] = lambda: None) -> tuple[bool, ProbeCandidate | None]:
@@ -917,11 +954,10 @@ def startup(command_line : list[str], logger : logging.Logger) -> int:
         return 1
     if args.mode and args.mode[0] == 'm':
         return switch_to_mplab_mode(probe, logger)
-    if refuse_bulk_on_windows_on_arm(probe, logger):
-        return 1
     if probe.tool in JTAG2_TOOLS:
         logger.info("Connected to %s, SN: %s", probe.product, probe.address)
-        return reboot_or_serve(Jtag2Backend, probe, lambda: Jtag2Backend(probe, device, intf, args),
+        return reboot_or_serve(Jtag2Backend, probe,
+                                   explained_on_arm(lambda: Jtag2Backend(probe, device, intf, args), logger),
                                    device, intf, args, probe.product, logger)
     if probe.tool == jtag1backend.TOOL:
         logger.info("Using %s on %s", jtag1backend.PRODUCT, probe.address)
@@ -952,6 +988,8 @@ def startup(command_line : list[str], logger : logging.Logger) -> int:
             logger.critical("Debug probe busy, cannot connect")
         else:
             logger.critical("Could not connect to debug probe: %s", str(e))
+        if probe.bulk:
+            explain_bulk_failure_on_arm(logger)
         return 1
 
     # tool is connected, now we can start
@@ -971,16 +1009,11 @@ def switch_to_avr_mode(args : argparse.Namespace, session : bool, logger : loggi
     if session:
         if args.tool is not None and args.tool not in probemode.AVR_MODE.values():
             return True
-        if windows_on_arm():
-            logger.debug("--mode avr: no libusb bulk transfer on Windows on Arm, nothing switched")
-            return True
         if usb_probes(args, logger)[0]:
             logger.debug("--mode avr: a debug probe is ready, nothing switched")
             return True
-    elif windows_on_arm():
-        logger.critical("--mode avr needs USB bulk transfer through libusb, which does not work on Windows on Arm")
-        return False
-    return probemode.switch_to_avr_mode(args.tool, args.serialnumber, logger, quiet=session)
+    return probemode.switch_to_avr_mode(args.tool, args.serialnumber, logger, quiet=session,
+                                            on_arm=windows_on_arm())
 
 def switch_to_mplab_mode(probe : ProbeCandidate, logger : logging.Logger) -> int:
     """

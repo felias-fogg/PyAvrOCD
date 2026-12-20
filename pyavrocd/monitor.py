@@ -64,6 +64,7 @@ class MonitorCommand():
         self._arch : str = dbg.get_architecture()
         self._dbg = dbg
         self._debugger_activated_once : bool = False
+        self._probe_gone : bool = False # switched to MPLAB mode, it has left the bus
         self.logger : logging.Logger = logging.getLogger('pyavrocd.monitor')
         # state variables (will be set by set_default_values)
         self._leaveonexit : bool = False # leave debugging mode on exit
@@ -208,6 +209,10 @@ class MonitorCommand():
         Returns True if debugger is active
         """
         return self._debugger_active
+
+    def set_probe_gone(self) -> None:
+        """The probe has been switched to MPLAB mode and has left the bus"""
+        self._probe_gone = True
 
     def set_debug_mode_active(self, enable : bool = True) -> None:
         """
@@ -445,7 +450,8 @@ load [readbeforewrite|writeonly|noinitialload]
                                       debugWIRE), write blindly, or read
                                       w/o flashing initially
 mode [avr|mplab|keep]               - mode of a PICkit 4 or Snap; 'mplab'
-                                      switches it to MPLAB mode and exits
+                                      switches it to MPLAB mode, which ends
+                                      debugging
 onlywhenloaded [enable|disable]     - execute only with loaded executable (def.)
 rangestepping [enable|disable]      - allow range stepping
 singlestep [safe|interruptible]     - single stepping mode; safe is default
@@ -515,9 +521,11 @@ Timers:                   """ + ("frozen when stopped"
         return self._mon_unknown_arg(0)
 
     def _mon_mode(self, optix : int | list[str]) -> tuple[ str, str ]:
-        mode : str | None = self._dbg.probe_mode()
         if optix not in [0, 1, 2, 3]:       # 3: 'keep', which only reports, like no argument
             return self._mon_unknown_arg(0)
+        if self._probe_gone:
+            return("", "The debug probe is in MPLAB mode now\nEnd the debug session")
+        mode : str | None = self._dbg.probe_mode()
         if mode is None:
             return("", "This debug probe has no modes")
         if mode == 'cmsis-dap':
@@ -526,7 +534,7 @@ Timers:                   """ + ("frozen when stopped"
                            "Back to the native firmware only with MPLAB X or pycmsisdapswitcher")
             return("", "The debug probe runs its CMSIS-DAP v2 firmware")
         if optix == 2:
-            return("mplab", "The debug probe is switched to MPLAB mode, the GDB server ends")
+            return("mplab", "The debug probe is switched to MPLAB mode\nEnd the debug session")
         return("", "The debug probe is in AVR mode")
 
     def _mon_noload(self, optix : int | list[str]) -> tuple[ str, str ]:

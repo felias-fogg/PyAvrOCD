@@ -159,6 +159,15 @@ class TestSwitchToAvrMode(UsbTestCase):
         self.devices[0].write.side_effect = usb.core.USBError("access denied")
         self.assertFalse(probemode.switch_to_avr_mode(None, None, self.logger, quiet=True))
         self.logger.critical.assert_called()
+        self.assertNotIn("Windows on Arm", str(self.logger.critical.call_args_list))
+
+    def test_failed_switch_on_arm(self, _dispose, _sleep):
+        # tried there as well; only a failure says that libusb may be the reason
+        self.devices = [switchable(PK4_MPLAB)]
+        self.devices[0].write.side_effect = usb.core.USBError("Entity not found")
+        with patch('pyavrocd.probemode.platform.system', return_value='Windows'):
+            self.assertFalse(probemode.switch_to_avr_mode(None, None, self.logger, on_arm=True))
+        self.logger.critical.assert_any_call("On Windows on Arm, USB bulk transfer through libusb may not work:")
 
 
 class TestStartupMode(TestCase):
@@ -173,12 +182,12 @@ class TestStartupMode(TestCase):
         mock_logger = MagicMock()
         # without a device, only the switch
         self.assertEqual(startup(['--mode', 'avr', '-t', 'snap', '-u', '5036'], mock_logger), 0)
-        mock_switch.assert_called_once_with('snap', '5036', mock_logger, quiet=False)
+        mock_switch.assert_called_once_with('snap', '5036', mock_logger, quiet=False, on_arm=False)
         mock_find.assert_not_called()
         # with a device, the session follows; the switch is quiet then
         self.assertEqual(startup(['--mode', 'a', '-d', 'atmega328p'], mock_logger), 1)
         mock_find.assert_called_once()
-        self.assertEqual(mock_switch.call_args.kwargs, {'quiet' : True})
+        self.assertEqual(mock_switch.call_args.kwargs, {'quiet' : True, 'on_arm' : False})
         # 'keep' does not switch
         mock_switch.reset_mock()
         self.assertEqual(startup(['--arduino-ide', '--mode', 'keep', '-d', 'atmega328p'], mock_logger), 1)
@@ -188,14 +197,12 @@ class TestStartupMode(TestCase):
         mock_find.reset_mock()
         self.assertEqual(startup(['--mode', 'avr', '-d', 'atmega328p'], mock_logger), 1)
         mock_find.assert_not_called()
-        # no libusb bulk on Windows on Arm: an error only if the switch is all that was asked for
+        # on Windows on Arm, the switch is tried as well, and told where it runs
         mock_switch.reset_mock()
+        mock_switch.return_value = True
         mock_woa.return_value = True
-        self.assertEqual(startup(['--mode', 'avr'], mock_logger), 1)
-        mock_find.reset_mock()
-        self.assertEqual(startup(['--mode', 'avr', '-d', 'atmega328p'], mock_logger), 1)  # 1: no probe found
-        mock_find.assert_called_once()
-        mock_switch.assert_not_called()
+        self.assertEqual(startup(['--mode', 'avr'], mock_logger), 0)
+        self.assertEqual(mock_switch.call_args.kwargs, {'quiet' : False, 'on_arm' : True})
 
     @patch('pyavrocd.main.serve')
     @patch('pyavrocd.main.probemode.enter_mplab_mode')

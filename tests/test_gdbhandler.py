@@ -1053,18 +1053,20 @@ class TestGdbHandler(TestCase):
 
     @patch('pyavrocd.handler.time.sleep')
     def test_monitorCommand_mplab(self, mock_sleep):
-        # the session is stopped before the probe leaves the bus, then the server ends
+        # the session is stopped before the probe leaves the bus; then, like after 'dwoff', the
+        # session stays until the IDE or GDB ends it (ending it here left the Arduino IDE stuck)
         self.set_up()
         self.gh.mon.dispatch.return_value = ('mplab', 'Bye')
         self.gh.mon.is_debugger_active.return_value = True
         self.gh.mon.is_leaveonexit.return_value = True
-        with self.assertRaises(EndOfSession):
-            self.gh.dispatch('qRcmd', b',6d6f6465206d706c6162') # mode mplab
+        self.gh.dispatch('qRcmd', b',6d6f6465206d706c6162') # mode mplab, must not raise EndOfSession
         self.assertEqual([c[0] for c in self.gh.dbg.mock_calls if c[0] in ('stop_debugging', 'enter_mplab_mode')],
                          ['stop_debugging', 'enter_mplab_mode'])
         self.gh.dbg.stop_debugging.assert_called_once_with(leave=True, graceful=True)
+        self.gh.mon.set_debug_mode_active.assert_called_once_with(False)
+        self.gh.mon.set_probe_gone.assert_called_once_with()
         self.gh.comsocket.sendall.assert_called_with(rsp("4279650A"))
-        mock_sleep.assert_called_once_with(1)
+        mock_sleep.assert_not_called()
 
     @patch('pyavrocd.handler.time.sleep')
     def test_monitorCommand_exit_debugger_inactive(self, mock_sleep):

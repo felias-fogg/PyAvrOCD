@@ -464,6 +464,15 @@ class TestMonitorCommand(TestCase):
         self.assertEqual(self.mo.dispatch(['mo', 'mp'])[0], "mplab")
         self.assertEqual(self.mo.dispatch(['mode', 'pic']), ("", "Unknown argument in 'monitor' command"))
 
+    def test_mode_after_switch_to_mplab(self):
+        # the probe has left the bus: its transport would still say 'avr'
+        self.set_up()
+        self.mockdbg.probe_mode.return_value = 'avr'
+        self.assertEqual(self.mo.dispatch(['mode', 'mplab'])[0], "mplab")
+        self.mo.set_probe_gone()
+        for tokens in (['mode'], ['mode', 'avr'], ['mode', 'mplab'], ['mode', 'keep']):
+            self.assertEqual(self.mo.dispatch(tokens), ("", "The debug probe is in MPLAB mode now\nEnd the debug session"))
+
     def test_mode_cmsis_dap(self):
         # the CMSIS-DAP v2 firmware is left only by flashing, which PyAvrOCD does not do
         self.set_up()

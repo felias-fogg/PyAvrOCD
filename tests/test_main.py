@@ -1048,11 +1048,9 @@ class TestExplainMissingProbe(TestCase):
 
 
 class TestWindowsOnArm(TestCase):
-    """A probe on libusb bulk is refused on Windows on Arm once it is chosen; HID and serial probes are not"""
+    """A probe on libusb bulk is tried on Windows on Arm as well; only a failure says why it may fail there"""
 
     PK5 = ProbeCandidate('pickit5', 'PICkit 5 CMSIS-DAP', '020026703AUR002990', bulk=True)
-    DRAGON = ProbeCandidate('dragon', 'AVRDRAGON', '00A200050860')
-    ICE = ProbeCandidate('atmelice', 'Atmel-ICE CMSIS-DAP', 'J42700018184')
     PORT = ProbeCandidate('dwlink', 'dw-link', 'COM3')
 
     @staticmethod
@@ -1075,21 +1073,19 @@ class TestWindowsOnArm(TestCase):
                  patch('ctypes.WinDLL', create=True, return_value=self.kernel32(native)):
                 self.assertIs(main_module.windows_on_arm(), expected)
 
-    def test_refused_on_arm(self):
-        for probe in (self.PK5, self.DRAGON):
-            logger = MagicMock()
-            with patch('pyavrocd.main.windows_on_arm', return_value=True):
-                self.assertTrue(main_module.refuse_bulk_on_windows_on_arm(probe, logger))
-            first = logger.critical.call_args_list[0].args
-            self.assertIn('Windows on Arm', first[0])
-            self.assertEqual(first[1], probe.product)
-            self.assertIn('Atmel-ICE', logger.critical.call_args_list[1].args[0])
-
-    def test_allowed(self):
-        for probe, arm in ((self.ICE, True), (self.PORT, True), (self.PK5, False), (self.DRAGON, False)):
-            with self.subTest(probe=probe.tool, arm=arm), \
-                 patch('pyavrocd.main.windows_on_arm', return_value=arm):
-                self.assertFalse(main_module.refuse_bulk_on_windows_on_arm(probe, MagicMock()))
+    def test_explain_bulk_failure_on_arm(self):
+        for arm in (True, False):
+            with self.subTest(arm=arm), patch('pyavrocd.main.windows_on_arm', return_value=arm):
+                logger = MagicMock()
+                main_module.explain_bulk_failure_on_arm(logger)
+                self.assertEqual(logger.critical.called, arm)
+        # the backend of a probe on USB bulk: a failure adds it, and goes on
+        logger = MagicMock()
+        make = main_module.explained_on_arm(Mock(side_effect=OSError("cannot open")), logger)
+        with patch('pyavrocd.main.windows_on_arm', return_value=True), self.assertRaises(OSError):
+            make()
+        logger.critical.assert_any_call("On Windows on Arm, USB bulk transfer through libusb may not work")
+        self.assertEqual(main_module.explained_on_arm(Mock(return_value='backend'), logger)(), 'backend')
 
     @patch('pyavrocd.main.windows_on_arm', return_value=True)
     @patch('pyavrocd.main.dwlinkbackend.discover', return_value=[])
@@ -1099,13 +1095,44 @@ class TestWindowsOnArm(TestCase):
     @patch('pyavrocd.main.bulktransport.discover')
     @patch('pyavrocd.main.pymcuprog.backend.Backend')
     @patch('pyavrocd.main.EdbgToolBackend')
-    def test_startup_does_not_connect(self, mock_toolbackend, mock_backend, mock_bulk, *_):
+    def test_startup_tries_bulk_on_arm(self, mock_toolbackend, mock_backend, mock_bulk, *_):
+        # whether libusb works on Windows on Arm is open: the probe is tried, a failure explained
         mock_backend.return_value = no_hid_tools()
         mock_bulk.return_value = [self.PK5]
+        mock_toolbackend.return_value.connect_to_tool.side_effect = \
+          pymcuprog.pymcuprog_errors.PymcuprogToolConnectionError("no access")
         logger = MagicMock()
         self.assertEqual(startup(['-d', 'atmega328p'], logger), 1)
-        mock_toolbackend.return_value.connect_to_tool.assert_not_called()
-        self.assertIn('Windows on Arm', logger.critical.call_args_list[0].args[0])
+        mock_toolbackend.return_value.connect_to_tool.assert_called_once()
+        logger.critical.assert_any_call("On Windows on Arm, USB bulk transfer through libusb may not work")
+
+    @patch('pyavrocd.main.windows_on_arm', return_value=True)
+    @patch('pyavrocd.main.importlib.metadata.version', return_value='VERSION')
+    @patch('pyavrocd.main.jtag2.usb_backend', return_value=None)
+    @patch('pyavrocd.main.usb.core.find', return_value=[])
+    @patch('pyavrocd.main.jtag2.discover', return_value=[])
+    @patch('pyavrocd.main.bulktransport.discover', return_value=[])   # no serial number readable
+    @patch('pyavrocd.main.bulktransport.find_devices')
+    @patch('pyavrocd.main.pymcuprog.backend.Backend')
+    @patch('pyavrocd.main.dwlinkbackend.discover')
+    def test_unopenable_bulk_probe_on_arm(self, mock_dwlink, mock_backend, mock_find_devices, *_):
+        # a PICkit 5 in CMSIS-DAP v2 mode that the search passes over: refused by its product ID,
+        # instead of taking its CDC serial port for dw-link (user, Windows on Arm, 2026-12-20)
+        mock_backend.return_value = no_hid_tools()
+        mock_find_devices.return_value = [SimpleNamespace(idProduct=0x90B0)]
+        mock_dwlink.return_value = [self.PORT]
+        logger = MagicMock()
+        self.assertEqual(startup(['-d', 'atmega328p'], logger), 1)
+        mock_dwlink.assert_not_called()
+        logger.critical.assert_any_call("%s is connected, but cannot be opened",
+                                        "PICkit 5 with the CMSIS-DAP v2 firmware")
+        logger.critical.assert_any_call("On Windows on Arm, USB bulk transfer through libusb may not work")
+        # dw-link named explicitly: the serial port is searched
+        logger.reset_mock()
+        with patch('pyavrocd.main.reboot_or_serve', return_value=0) as mock_serve:   # no real connection
+            self.assertEqual(startup(['-d', 'atmega328p', '-t', 'dwlink'], logger), 0)
+        mock_dwlink.assert_called()
+        self.assertEqual(mock_serve.call_args.args[1], self.PORT)
 
 
 class TestUdevRulesCmsisV2(TestCase):
