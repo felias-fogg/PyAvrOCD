@@ -2,8 +2,8 @@
 The test suit for termination module
 """
 #pylint: disable=protected-access,missing-function-docstring,missing-class-docstring
-import os
 import signal
+import threading
 from unittest import TestCase, skipUnless
 from unittest.mock import Mock
 
@@ -78,7 +78,9 @@ class TestTermination(TestCase):
         try:
             with self.assertRaises(TerminationRequest):
                 with transaction():
-                    os.kill(os.getpid(), signal.SIGTERM)
+                    # to this thread, which blocks it: os.kill could hit another thread of the
+                    # test process, and the handler would run before the end (ubuntu CI, 2026-12-20)
+                    signal.pthread_kill(threading.get_ident(), signal.SIGTERM) # pylint: disable=no-member
                     log.append('transaction completed')
         finally:
             signal.signal(signal.SIGTERM, old)

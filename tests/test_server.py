@@ -304,25 +304,57 @@ class TestRspServer(TestCase):
         self.rs.avrdebugger.release.assert_called_once_with()
         mock_socket.assert_not_called()
 
+    @staticmethod
+    def free_port() -> int:
+        """A port nobody listens on"""
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.bind(("127.0.0.1", 0))
+            return probe.getsockname()[1]
+
     def test_listen_real_port(self):
-        # with real sockets: another process's listener blocks the port despite SO_REUSEADDR,
-        # and once it is closed, _listen gets the port. The other one sets SO_REUSEADDR as well,
-        # as a PyAvrOCD that is still ending does: on Windows, two such sockets might share the port
+        # with real sockets: another server's listener blocks the port, and once it is closed,
+        # _listen gets the port. The other server is an older PyAvrOCD, which set SO_REUSEADDR
+        # on Windows as well, or this one. On Windows, two sockets with SO_REUSEADDR share the port.
+        for older in (True, False):
+            with self.subTest(older=older):
+                self.set_up()
+                self.rs.port = self.free_port()
+                if older:
+                    other = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                    other.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                    other.bind(("127.0.0.1", self.rs.port))
+                    other.listen(1)
+                else:
+                    other = self.rs._listen()
+                timer = threading.Timer(1.0, other.close)
+                timer.start()
+                try:
+                    started = time.monotonic()
+                    sock = self.rs._listen()
+                    self.assertIsNotNone(sock)
+                    self.assertGreaterEqual(time.monotonic() - started, 0.9)
+                    sock.close()
+                finally:
+                    timer.cancel()
+                    timer.join()
+                    other.close()
+                self.rs.logger.warning.assert_called_once()
+
+    def test_listen_after_time_wait(self):
+        # a connection that the server closed first stays in TIME_WAIT on the GDB port: the next
+        # server must get the port at once all the same
         self.set_up()
-        other = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        other.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        other.bind(("127.0.0.1", 0))
-        other.listen(1)
-        self.rs.port = other.getsockname()[1]
-        timer = threading.Timer(1.0, other.close)
-        timer.start()
-        try:
-            started = time.monotonic()
-            sock = self.rs._listen()
-            self.assertIsNotNone(sock)
-            self.assertGreaterEqual(time.monotonic() - started, 0.9)
-            sock.close()
-        finally:
-            timer.cancel()
-            other.close()
-        self.rs.logger.warning.assert_called_once()
+        self.rs.port = self.free_port()
+        listener = self.rs._listen()
+        client = socket.create_connection(("127.0.0.1", self.rs.port))
+        conn, _ = listener.accept()
+        conn.close()                    # the server side closes first: its end goes to TIME_WAIT
+        client.recv(1)                  # the FIN arrives
+        client.close()
+        listener.close()
+        started = time.monotonic()
+        sock = self.rs._listen()
+        self.assertIsNotNone(sock)
+        sock.close()
+        self.assertLess(time.monotonic() - started, 0.4)
+        self.rs.logger.warning.assert_not_called()

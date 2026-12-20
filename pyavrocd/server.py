@@ -12,6 +12,7 @@ import argparse
 
 # utilities
 import errno
+import sys
 import time
 
 # communication
@@ -28,9 +29,9 @@ from pyavrocd.backend import DebugBackend
 PORT_WAIT : float = 15.0    # s, see RspServer._listen
 # errno of a port in use: EADDRINUSE, on Windows WSAEADDRINUSE
 ADDRESS_IN_USE : frozenset[int] = frozenset({errno.EADDRINUSE, getattr(errno, 'WSAEADDRINUSE', errno.EADDRINUSE)})
-# Windows reports a port that another socket listens on as WSAEACCES when the new socket has
-# SO_REUSEADDR (unit-tests-matrix on windows-latest, 2026-12-20); only as winerror, because on
-# other systems EACCES means a privileged port, which never becomes free
+# Windows may report a port in use as WSAEACCES, as it did for SO_REUSEADDR against another
+# listener (unit-tests-matrix on windows-latest, 2026-12-20); only as winerror, because on other
+# systems EACCES means a privileged port, which never becomes free
 WINDOWS_IN_USE : frozenset[int] = frozenset({10013, 10048})     # WSAEACCES, WSAEADDRINUSE
 
 def port_in_use(e : OSError) -> bool:
@@ -85,12 +86,18 @@ class RspServer():
         cleanup runs into timeouts), and the IDE may start the next server meanwhile. So wait for
         the port up to PORT_WAIT seconds, longer than the probes' read timeouts. A SIGTERM or
         Ctrl-C ends the waiting, as the handlers are installed already.
+        On Windows, SO_REUSEADDR means something else: it lets a second socket bind a port that
+        another one listens on, if that one has SO_REUSEADDR as well (measured in the CI,
+        2026-12-20), so two servers would share the port. There SO_EXCLUSIVEADDRUSE takes its place.
         """
         deadline : float = time.monotonic() + PORT_WAIT
         waiting : bool = False
         while True:
             sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            if sys.platform == "win32":
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1) # pylint: disable=no-member
+            else:
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             try:
                 sock.bind(("127.0.0.1", self.port))
             except OSError as e:
