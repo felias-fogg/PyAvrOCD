@@ -37,6 +37,11 @@ Finally, there are debug probes that use the serial line:
 
 * **[dw-link](https://felias-fogg.github.io/dw-link)** (firmware version 7 or newer) - DIY debugger running on an Arduino UNO R3 , which uses a variant of the JTAGICE mkII protocol (only debugWIRE is supported),
 * **AVR JTAG ICE** (JTAGICE mkI) and its clones - JTAG only, for the MCUs it was made for: ATmega16(A), ATmega32(A), ATmega64(A), ATmega128(A), ATmega162, ATmega169(A), and AT90CAN128. Only hardware breakpoints (at most four) can be used, and single-stepping is slow. Tested with a clone reporting firmware version 0x80.
+* **SerialUPDI** - a USB-UART adapter whose TX line is connected to UPDI through a Schottky diode and whose RX line is connected to UPDI directly, UPDI targets only (`-t serialupdi`). The debugging part is based on what [avr-absurd](https://github.com/feline-felicity/avr-absurd) found out about the on-chip debugger. Tested with an AVR128DA28 and an ATtiny1616.
+
+  Note for tinyAVR 0/1/2 and megaAVR 0: for debugging, the UPDI clock is set to 16 MHz, because with the default 4 MHz, a single step executes two instructions as soon as the MCU runs faster than about 5 MHz. The datasheets recommend a UPDI clock above 4 MHz only if the brown-out detector is set to its highest level (4.2 V), which a 3.3 V system cannot use. Debugging a 3.3 V tinyAVR therefore runs the UPDI outside the datasheet's recommendation. It worked without problems on an ATtiny1616 at 3.3 V.
+
+  **Warning about high-voltage adapters** such as Adafruit's *UPDI Friend with High Voltage*: these put a 12 V pulse on the UPDI line every time the serial port is opened, and PyAvrOCD opens it at least once per session. Only tinyAVR 0/1/2, where UPDI shares its pin with RESET, are made to take this pulse. On all other UPDI MCUs, it ends up on a pin not designed for it, so use an adapter without the high-voltage function for them.
 
 ## Switching to AVR mode
 

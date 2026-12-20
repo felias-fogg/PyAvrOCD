@@ -58,7 +58,7 @@ class TestMain(TestCase):
         self.assertEqual(args.port, 2000)
         self.assertEqual(args.clkprg, 1000)
         self.assertEqual(args.clkdeb, None)
-        self.assertEqual(args.kbps, 750)
+        self.assertEqual(args.kbps, None)
         self.assertEqual(args.tool, None)
         self.assertEqual(args.serialnumber, None)
         self.assertEqual(args.verbose, 'info')

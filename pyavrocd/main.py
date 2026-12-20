@@ -45,8 +45,10 @@ from pyavrocd.elfdevice import check_elf_device
 from pyavrocd import bulktransport
 from pyavrocd.bulktransport import EdbgToolBackend, ToolUsbBulkConnection
 from pyavrocd import jtag1backend
+from pyavrocd import serialupdibackend
 from pyavrocd import probemode
 from pyavrocd.jtag1backend import Jtag1Backend
+from pyavrocd.serialupdibackend import SerialUpdiBackend
 from pyavrocd.backend import DebugBackend, ProbeCandidate
 from pyavrocd.deviceinfo.devices.alldevices import dev_id, dev_iface
 from pyavrocd.monitor import monopts
@@ -112,8 +114,8 @@ def options(cmd: list[str]) -> argparse.Namespace:
     parser.add_argument("-C", "--comm-speed",
                             metavar="CS",
                             dest='kbps',
-                            default=750,
-                            help="Communication speed for (U)PDI (kbps) (def.: 750)",
+                            default=None,
+                            help="Communication speed for (U)PDI (kbps) (def.: 750; SerialUPDI: 115.2)",
                             #help=argparse.SUPPRESS,
                             type=int)
 
@@ -626,7 +628,7 @@ EDBG_PRODUCTS : dict[int, str] = { 0x2140 : 'jtagice3', 0x2141 : 'atmelice', 0x2
 EDBG_TOOLS : frozenset[str] = frozenset(EDBG_PRODUCTS.values())
 JTAG2_TOOLS : frozenset[str] = frozenset(jtag2.PRODUCTS.values())
 BULK_TOOLS : frozenset[str] = frozenset(bulktransport.PRODUCTS.values())   # EDBG over CMSIS-DAP v2 bulk
-SERIAL_TOOLS : frozenset[str] = frozenset({'dwlink', jtag1backend.TOOL})   # probes on a serial port
+SERIAL_TOOLS : frozenset[str] = frozenset({'dwlink', jtag1backend.TOOL, serialupdibackend.TOOL})  # on a serial port
 REENUMERATION_WAIT : float = 5.0   # s, see find_probe
 
 def find_probe(args : argparse.Namespace, intf : str,
@@ -683,6 +685,8 @@ def find_probe(args : argparse.Namespace, intf : str,
         explain_missing_probe(args, libusb, logger)
         return True, None
     explain = lambda: explain_missing_probe(args, libusb, logger)  # pylint: disable=unnecessary-lambda-assignment
+    if args.tool == serialupdibackend.TOOL:
+        return find_serialupdi(args, intf, logger)
     if args.tool == jtag1backend.TOOL or (args.tool is None and intf == 'jtag'):
         return find_jtagice1(args, intf, logger, explain)
     return find_dwlink(args, intf, logger, explain)
@@ -893,6 +897,29 @@ def find_jtagice1(args : argparse.Namespace, intf : str, logger : logging.Logger
         return True, None
     return False, found[0]
 
+def find_serialupdi(args : argparse.Namespace, intf : str,
+                        logger : logging.Logger) -> tuple[bool, ProbeCandidate | None]:
+    """
+    A SerialUPDI adapter, for UPDI targets; only with -t serialupdi so far. Returns (abort, probe) like
+    find_probe. The adapter cannot be asked anything, so only an unambiguous serial port is taken, or
+    the one -u names.
+    """
+    if intf and intf != 'updi':   # no interface: only --reboot-debugger
+        logger.critical("%s can only debug UPDI targets", serialupdibackend.PRODUCT)
+        return True, None
+    found = [c for c in serialupdibackend.discover()
+             if not args.serialnumber or c.matches(args.serialnumber)]
+    if not found:
+        logger.critical("No serial port for %s found", serialupdibackend.PRODUCT)
+        return True, None
+    if len(found) > 1:
+        logger.critical("More than one serial port; name the one of the %s adapter with -u, e.g., -u %s",
+                            serialupdibackend.PRODUCT, found[0].address.split('/')[-1])
+        for c in found:
+            logger.critical(" Port: %s%s", c.address, ", SN: " + c.serial if c.serial else "")
+        return True, None
+    return False, found[0]
+
 def serial_port_with_suffix(suffix : str) -> bool:
     """Is there a USB serial port (where dw-link may be) whose name or serial number ends in suffix?"""
     return any(c.matches(suffix) for c in dwlinkbackend.discover())
@@ -962,6 +989,10 @@ def startup(command_line : list[str], logger : logging.Logger) -> int:
     if probe.tool == jtag1backend.TOOL:
         logger.info("Using %s on %s", jtag1backend.PRODUCT, probe.address)
         return reboot_or_serve(Jtag1Backend, probe, lambda: Jtag1Backend(probe, device, intf, args),
+                                   device, intf, args, probe.product, logger)
+    if probe.tool == serialupdibackend.TOOL:
+        logger.info("Using %s on %s", serialupdibackend.PRODUCT, probe.address)
+        return reboot_or_serve(SerialUpdiBackend, probe, lambda: SerialUpdiBackend(probe, device, intf, args),
                                    device, intf, args, probe.product, logger)
     if probe.tool == 'dwlink':
         logger.info("Using dw-link on %s", probe.address)

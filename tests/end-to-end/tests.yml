@@ -1223,6 +1223,8 @@ tests:
       - stimulus: "delete\ny"
       - stimulus: detach
         response: Detaching from
+      - stimulus: "!sleep 3"                  # an episode takes 1.2 s on a tinyAVR left at its
+        timeout: 10                           # default prescaler: let one end before reconnecting
       - stimulus: quit
       - restart_gdb: true
       - stimulus: set style enabled off
