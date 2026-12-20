@@ -13,7 +13,7 @@ from unittest import TestCase
 from types import SimpleNamespace
 
 from pyavrocd.xavrdebugger import EdbgBackend
-from pyavrocd.server import RspServer
+from pyavrocd.server import RspServer, port_in_use
 from pyavrocd.handler import GdbHandler
 from pyavrocd.errors import  EndOfSession, TerminationRequest
 
@@ -285,6 +285,15 @@ class TestRspServer(TestCase):
             self.rs._listen()
         self.rs.logger.warning.assert_not_called()
 
+    def test_port_in_use_windows(self):
+        # Windows reports a port held by another listener as WSAEACCES under SO_REUSEADDR; elsewhere,
+        # EACCES is a privileged port, which is not waited for
+        windows = PermissionError(errno.EACCES, "An attempt was made to access a socket in a way forbidden")
+        windows.winerror = 10013
+        self.assertTrue(port_in_use(windows))
+        self.assertTrue(port_in_use(OSError(errno.EADDRINUSE, "Address already in use")))
+        self.assertFalse(port_in_use(PermissionError(errno.EACCES, "Permission denied")))
+
     @patch('pyavrocd.server.signal.signal',Mock())
     @patch('pyavrocd.server.socket.socket')
     def test_serve_port_stays_in_use(self, mock_socket):
@@ -297,9 +306,11 @@ class TestRspServer(TestCase):
 
     def test_listen_real_port(self):
         # with real sockets: another process's listener blocks the port despite SO_REUSEADDR,
-        # and once it is closed, _listen gets the port
+        # and once it is closed, _listen gets the port. The other one sets SO_REUSEADDR as well,
+        # as a PyAvrOCD that is still ending does: on Windows, two such sockets might share the port
         self.set_up()
         other = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        other.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         other.bind(("127.0.0.1", 0))
         other.listen(1)
         self.rs.port = other.getsockname()[1]

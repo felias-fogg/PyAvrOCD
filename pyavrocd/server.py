@@ -28,6 +28,14 @@ from pyavrocd.backend import DebugBackend
 PORT_WAIT : float = 15.0    # s, see RspServer._listen
 # errno of a port in use: EADDRINUSE, on Windows WSAEADDRINUSE
 ADDRESS_IN_USE : frozenset[int] = frozenset({errno.EADDRINUSE, getattr(errno, 'WSAEADDRINUSE', errno.EADDRINUSE)})
+# Windows reports a port that another socket listens on as WSAEACCES when the new socket has
+# SO_REUSEADDR (unit-tests-matrix on windows-latest, 2026-12-20); only as winerror, because on
+# other systems EACCES means a privileged port, which never becomes free
+WINDOWS_IN_USE : frozenset[int] = frozenset({10013, 10048})     # WSAEACCES, WSAEADDRINUSE
+
+def port_in_use(e : OSError) -> bool:
+    """Whether e, raised by bind, says that the port is in use"""
+    return e.errno in ADDRESS_IN_USE or getattr(e, 'winerror', None) in WINDOWS_IN_USE
 
 class RspServer():
     """
@@ -87,7 +95,7 @@ class RspServer():
                 sock.bind(("127.0.0.1", self.port))
             except OSError as e:
                 sock.close()
-                if e.errno not in ADDRESS_IN_USE:
+                if not port_in_use(e):
                     raise
                 if time.monotonic() >= deadline:
                     self.logger.critical("Port %d is still in use, perhaps by another GDB server", self.port)
