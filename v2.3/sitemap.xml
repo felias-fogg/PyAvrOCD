@@ -2,250 +2,250 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://pyavrocd.io/v2.3/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/board-preparation/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/code_of_conduct-link/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/command-line-options/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/compilation-options/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/connect-to-target/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/contact/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/contributing/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/credits-link/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/debugging-software/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/debugging/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/details-boards-manager-url/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/details-install-package/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/disclaimer/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/fuse-preparation/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/install/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/license-link/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/limitations/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/monitor-commands/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/persistent/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/pio_quick_install/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/privacy/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/quick_arduino/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/quick_arduino_attiny/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/quick_arduino_uno/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/quick_arduino_xmini/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/quick_avr_gdb/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/quick_curiosity_nano/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/quick_pio/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/quick_pio_atmega1284/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/quick_pio_attiny/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/quick_pio_xmini/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/release-notes/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/restore-original-state/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/signals_and_errors/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/supported-boards/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/supported-debuggers/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/supported-ides/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/supported-mcus/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/supported-platforms/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/supported-simulator/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/supporting-packages/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/troubleshooting/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/xtra-UPDI-notes/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/xtra-adaptation-of-core/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/xtra-avr-devices/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/xtra-comparison/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/xtra-debug-speed/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/xtra-gdb-fixes/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/xtra-how-to-produce-a-new-release/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/xtra-jtagice1-software-breakpoints/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/xtra-list-of-oss-avr-gdb-server/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/xtra-list-of-probes/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/xtra-list-of-usb-packages/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/xtra-load-speed/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/xtra-modern-attiny/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/xtra-non-tri-state/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/xtra-rangestepping-speedup/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/xtra-reproduce-no-static/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/xtra-snap-connector/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/xtra-test-problems/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
     <url>
          <loc>https://pyavrocd.io/v2.3/xtra-usb-caveats/</loc>
-         <lastmod>2026-12-20</lastmod>
+         <lastmod>2026-12-21</lastmod>
     </url>
 </urlset>
