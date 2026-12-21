@@ -91,6 +91,7 @@ cores:
       variant: false
 
   MegaCoreX:
+    toolchain: arduino:avr-gcc   # for the make sketches; avr-gcc is not on the PATH everywhere
     options:
       clock: true
       pinout: true
