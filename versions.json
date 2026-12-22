@@ -1,15 +1,15 @@
 [
   {
     "version": "v2.4",
-    "title": "v2.4",
+    "title": "v2.4(devel)",
     "aliases": []
   },
   {
     "version": "v2.3",
     "title": "v2.3(latest)",
     "aliases": [
-      "devel",
-      "latest"
+      "latest",
+      "devel"
     ]
   },
   {
