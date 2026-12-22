@@ -126,7 +126,7 @@ def setup_options(parser : argparse.ArgumentParser) -> None:
     parser.add_argument('-b', '--baud',
                             type=int,
                             dest='baud',
-                            help='Communication speed of attached dw-link debugger',
+                            help='Communication speed of attached dw-link debugger or SerialUPDI adapter',
                             default=115200)
     parser.add_argument('-c', '--clock',
                             type=float,
@@ -586,6 +586,19 @@ def check_mki_ports(usbsn : str | None = None) -> str | None:
             transport.close()
     return None
 
+def check_serialupdi_ports(usbsn : str | None = None) -> str | None:
+    """
+    The serial port of a SerialUPDI adapter: the only USB serial port, or the one whose name ends
+    in 'usbsn'. Nothing on it can be asked, as for the server (-t serialupdi); a SIB read here would
+    leave UPDI enabled for the server, and such starts failed now and then (2026-12-20).
+    """
+    ports = [s.device for s in serial.tools.list_ports.comports()
+             if s.vid is not None and (not usbsn or s.device.endswith(usbsn))]
+    if len(ports) > 1:
+        logger.critical("More than one serial port for SerialUPDI, select one with -u: %s", ", ".join(ports))
+        sys.exit(1)
+    return ports[0] if ports else None
+
 # USB vendor IDs of the debug probes: Atmel, and Microchip for the PICkit 5 in CMSIS-DAP mode
 PROBE_VENDORS : tuple[int, ...] = (0x3EB, 0x4D8)
 
@@ -660,6 +673,10 @@ def identify_programmer(intf : str, usbsn : str | None = None) -> tuple [ str, s
         portname = check_mki_ports(usbsn)
         if portname:
             return 'jtag1', portname
+    if intf == 'updi': # SerialUPDI
+        portname = check_serialupdi_ports(usbsn)
+        if portname:
+            return 'serialupdi', portname
     if usbsn:
         logger.critical("No debugger with serial number '%s' found", usbsn)
         sys.exit(1)
@@ -1202,6 +1219,11 @@ def main() -> int:
     spec['devices'][args.dev]['provides'].update(PROBE_PROVIDES.get(programmer, {}))
 
     serveropts : list [ str ] = server_options(args, spec)
+    if programmer == 'serialupdi':   # the server takes a serial port for it only when told so
+        serveropts += [ '-t', 'serialupdi' ] + ([] if args.usbsn else [ '-u', port ])
+        if args.baud != 115200:          # for SerialUPDI, the baud rate is the server's -C
+            ix = serveropts.index('--dw-link-baud')
+            serveropts[ix:ix+2] = [ '-C', str(args.baud/1000) ]
 
     # create list of feasible tests
     all_scripts, script_list = select_tests(spec, args.dev, args.script)

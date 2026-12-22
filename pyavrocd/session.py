@@ -14,6 +14,7 @@ from typing import Any
 from collections.abc import Callable
 import argparse
 import logging
+import re
 import time
 
 from pymcuprog.deviceinfo import deviceinfo  # pure device description, no tool dependency
@@ -299,7 +300,15 @@ class AvrSession(DebugBackend):
         if not self.args.attach:
             self.reset()
         self.logger.info("... debug session startup done")
+        self._warn_untested_family()
         return True
+
+    def _warn_untested_family(self) -> None:
+        """The AVR SD and LA families have not been tested with PyAvrOCD at all"""
+        family = re.fullmatch(r'avr\d+(sd|la)\d+', self.device_info['name'])
+        if family:
+            self.logger.warning("The AVR %s family has not been tested with PyAvrOCD yet",
+                                family.group(1).upper())
 
     def _manage_fuses(self) -> None:
         """

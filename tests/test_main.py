@@ -58,7 +58,7 @@ class TestMain(TestCase):
         self.assertEqual(args.port, 2000)
         self.assertEqual(args.clkprg, 1000)
         self.assertEqual(args.clkdeb, None)
-        self.assertEqual(args.kbps, 750)
+        self.assertEqual(args.kbps, None)
         self.assertEqual(args.tool, None)
         self.assertEqual(args.serialnumber, None)
         self.assertEqual(args.verbose, 'info')
@@ -784,6 +784,7 @@ class TestFindProbe(TestCase):
              patch('pyavrocd.main.pymcuprog.backend.Backend',
                        return_value=MagicMock(get_available_hid_tools=MagicMock(side_effect=hid_tools))), \
              patch('pyavrocd.main.dwlinkbackend.discover', return_value=list(ports)), \
+             patch('pyavrocd.main.serialupdibackend.discover', return_value=[]), \
              patch('pyavrocd.main.usb.core.find', return_value=list(usb_bus)), \
              patch('pyavrocd.main.platform.system', return_value=system), \
              patch('pyavrocd.main.jtag2backend.signed_off_recently', return_value=recent), \

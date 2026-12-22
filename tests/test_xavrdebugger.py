@@ -333,6 +333,20 @@ class TestXAvrDebugger(TestCase):
         self.assertEqual(self.xa._check_attiny2313(), None)
         self.xa.device.read.assert_not_called()
 
+    def test__warn_untested_family(self):
+        args = SimpleNamespace(manage=[], clkprg=500, clkdeb=4000, kbps=100, timers='r', load='n',
+                               attach=False, skipsig=False)
+        for device, family in (("avr32sd32", "SD"), ("avr16la28", "LA"), ("avr128da28", None)):
+            with self.subTest(device=device):
+                xa = EdbgBackend(MagicMock(), device, "updi", args)
+                xa.logger = Mock()
+                xa._warn_untested_family()
+                if family:
+                    xa.logger.warning.assert_called_once_with(
+                        "The AVR %s family has not been tested with PyAvrOCD yet", family)
+                else:
+                    xa.logger.warning.assert_not_called()
+
 
     def test__activate_interface_fail_invalid_state(self):
         self.set_up()

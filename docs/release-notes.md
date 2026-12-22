@@ -1,5 +1,10 @@
 # Release Notes
 
+## Release v2.4.0
+- **SerialUPDI adapters can be used as debug probes** for all UPDI MCUs. A SerialUPDI adapter is a cheap USB-UART adapter with a Schottky diode between TX and RX. The debugging part is based on what [avr-absurd](https://github.com/feline-felicity/avr-absurd) found out about the on-chip debugger. Tested with members of all UPDI families except AVR SD and AVR LA. If no other debug probe is connected and there is only one serial port, PyAvrOCD uses it for UPDI targets by itself, also in the Arduino IDE. Otherwise, name the port with `-u` (in the Arduino IDE, in a `pyavrocd.options` file in the sketch folder). Do not use adapters with a high-voltage function on MCUs other than tinyAVR 0/1/2 (see [supported debug probes](supported-debuggers.md)).
+- **`--comm-speed` (`-C`) accepts decimal values**, e.g., `-C 115.2`. For SerialUPDI, it sets the baud rate in kbaud, between 0.6 and 230.4 (default 115.2).
+- **AVR SD and AVR LA MCUs get a warning** at the start of a debugging session, because they have not been tested with PyAvrOCD yet.
+
 ## Release v2.3.0
 - **PICkit 5 is now supported** (when using the alternative CMSIS-DAP v2 software).
 - **PICkit Basic is now supported** (when using the alternative CMSIS-DAP v2 software).

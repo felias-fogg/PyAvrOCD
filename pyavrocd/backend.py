@@ -11,7 +11,8 @@ AvrSession (session.py). Concrete backends:
                        protocol over USB bulk through pyavrocd.jtag2)
   - DwlinkBackend     (dwlinkbackend.py: dw-link 7 and later, a subset of AVR067
                        over a serial line; derived from Jtag2Backend)
-  - SerialUpdiBackend (planned, based on the avr-absurd approach)
+  - SerialUpdiBackend (serialupdibackend.py: a USB-UART adapter on UPDI, through
+                       pymcuprog's serialupdi stack; the OCD as avr-absurd found it)
   - Pk5Backend        (planned, script-based MPLAB tools)
 
 Design rules:

@@ -108,7 +108,7 @@ class EdbgBackend(AvrSession, AvrDebugger):
         limit_hid_reads(transport)
         self.clkprg : int = args.clkprg # JTAG programming clock frequency
         self.clkdeb : int = args.clkdeb # JTAG debug clock frequency
-        self.kbps : int = args.kbps # UPDI/PDI communication speed limit
+        self.kbps : int = int(args.kbps or 750) # UPDI/PDI communication speed limit
         self.timers_run : bool = args.timers[0]=='r'
         self.flashmemtype : int = 0
         self.spidevice : NvmAccessProviderCmsisDapSpi | None = None

@@ -91,6 +91,7 @@ cores:
       variant: false
 
   MegaCoreX:
+    toolchain: arduino:avr-gcc   # for the make sketches; avr-gcc is not on the PATH everywhere
     options:
       clock: true
       pinout: true
@@ -157,6 +158,7 @@ cores:
     default: 20
 
   DxCore:
+    toolchain: DxCore:avr-gcc    # as for megaTinyCore: Arduino's avr-gcc lacks the modern AVRs
     options:
       chip: true
       clock: true

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.0
+
+- **Changed:**
+  - `--comm-speed` (`-C`) takes decimal values. For the Microchip debug probes, it is still an upper limit in kbps (default 750); for SerialUPDI, it is the baud rate in kbaud (default 115.2, allowed 0.6 to 230.4).
+- **Added:**
+  - SerialUPDI adapters as debug probes for UPDI MCUs. Without `-t`, the only serial port is taken for a UPDI target when no probe is on USB, as it is taken for dw-link (debugWIRE) and the JTAGICE mkI (JTAG); with more than one, `-u` names it. Based on the on-chip debugger knowledge of avr-absurd (MIT license). Tested with ATtiny1616, ATtiny3226, ATmega4808, AVR128DA28, AVR128DB28, AVR64DD28, AVR64DU28, AVR64EA28, and AVR16EB28.
+  - A warning at the start of a debugging session on AVR SD and AVR LA MCUs, which have not been tested yet.
+
 ## 2.3.0
 
 - **Changed:**
