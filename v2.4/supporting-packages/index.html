@@ -63,11 +63,7 @@
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#megaavrdebugger">megaAvrDebugger</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#tinycore">TinyCore</a>
-    </li>
     <li class="toctree-l3"><a class="reference internal" href="#microcore">MicroCore</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#minicore">MiniCore</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#mightycore">MightyCore</a>
     </li>
@@ -81,6 +77,10 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#debug-configured-packages">Debug-configured packages</a>
         <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#minicore">MiniCore</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#tinycore">TinyCore</a>
+    </li>
     <li class="toctree-l3"><a class="reference internal" href="#xminicore">XMiniCore</a>
     </li>
         </ul>
@@ -243,17 +243,9 @@ Finish the dialog by clicking on two <code>OK</code>  buttons in succession.
 <p><a id=megaavrdebugger></a></p>
 <h3 id="megaavrdebugger"><a href="https://github.com/felias-fogg/AvrDebugger">megaAvrDebugger</a></h3>
 <p>This is the second platform of the <a href="#avrdebugger">AvrDebugger</a> package and is installed from the same URL. It inherits core and variants from Arduino's <em>megaAVR Boards</em> package and adds the debug configuration and the UPDI programmers for the Nano Every and the Uno WiFi Rev2. It uses the same debugging tools as AvrDebugger; if you install both, the tools are installed only once. The Uno WiFi Rev2 has an onboard debugger (mEDBG); the Nano Every needs an external UPDI probe connected to the UPDI pad on the back of the board.</p>
-<h3 id="tinycore"><a href="https://github.com/MCUdude/TinyCore">TinyCore</a></h3>
-<p>This is a fork of ATTinyCore version 2.0.0. It is the preferred way of supporting classic ATtinys.  <s>It does not yet support the micronucleus bootloaders, however.</s> Debugging support has been integrated starting with the release of v0.0.1. You can install it after including the following URL:</p>
-<pre><code>https://mcudude.github.io/TinyCore/package_MCUdude_TinyCore_index.json
-</code></pre>
 <h3 id="microcore"><a href="https://github.com/MCUdude/MicroCore">MicroCore</a></h3>
 <p>This is a package for the ATtiny13(A). Debugging support is integrated since version 2.5.0. You can make it installable by adding the following URL to the Boards Manager URLs:</p>
 <pre><code>https://mcudude.github.io/MicroCore/package_MCUdude_MicroCore_index.json
-</code></pre>
-<h3 id="minicore"><a href="https://github.com/MCUdude/MiniCore">MiniCore</a></h3>
-<p>This is the package for the small ATmegas with a debugWIRE interface, aka, ATmegaX8. PyAvrOCD has been integrated into the package since version 3.1.0. You can make the package installable by adding the following <em>boards manager URL</em>:</p>
-<pre><code>https://mcudude.github.io/MiniCore/package_MCUdude_MiniCore_index.json
 </code></pre>
 <h3 id="mightycore"><a href="https://github.com/MCUdude/MightyCore">MightyCore</a></h3>
 <p>An Arduino package for ATmega8535, ATmega16, ATmega32, ATmega164, ATmega324, ATmega644, and ATmega1284, whereby ATmega8535 does not have a debugging interface. Debugging is supported since version 3.1.0. You can make it installable by adding the following <em>boards manager URL</em>:</p>
@@ -272,7 +264,15 @@ Finish the dialog by clicking on two <code>OK</code>  buttons in succession.
 <pre><code>https://mcudude.github.io/MegaCoreX/package_MCUdude_MegaCoreX_index.json
 </code></pre>
 <h2 id="debug-configured-packages">Debug-configured packages</h2>
-<p>All the packages in this section need the <a href="#avrdebugger">AvrDebugger</a> package as well.</p>
+<p>All the packages in this section need the <a href="#avrdebugger">AvrDebugger</a> package as well if you want to debug sketches.</p>
+<h3 id="minicore"><a href="https://github.com/MCUdude/MiniCore">MiniCore</a></h3>
+<p>This is the package for the small ATmegas with a debugWIRE interface, aka, ATmegaX8. PyAvrOCD has been integrated into the package since version 3.1.0. You can make the package installable by adding the following <em>boards manager URL</em>:</p>
+<pre><code>https://mcudude.github.io/MiniCore/package_MCUdude_MiniCore_index.json
+</code></pre>
+<h3 id="tinycore"><a href="https://github.com/MCUdude/TinyCore">TinyCore</a></h3>
+<p>This is a fork of ATTinyCore version 2.0.0. It is the preferred way of supporting classic ATtinys. Debugging support has been integrated starting with the release of v0.0.1. You can install it after including the following URL:</p>
+<pre><code>https://mcudude.github.io/TinyCore/package_MCUdude_TinyCore_index.json
+</code></pre>
 <h3 id="xminicore"><a href="https://github.com/felias-fogg/XMiniCore">XMiniCore</a></h3>
 <p>This is a debug-configured Arduino package for the Microchip development boards <a href="https://www.microchip.com/en-us/development-tool/atmega328p-xmini">ATmega328P Xplained Mini</a>, <a href="https://www.microchip.com/en-us/development-tool/atmega168pb-xmini">ATmega168BP Xplained Mini</a>, and <a href="https://www.microchip.com/en-us/development-tool/atmega328pb-xmini">ATmega328PB Xplained Mini</a>. It is meant to be a replacement for the <em>Atmel AVR Xplained-minis</em> board package of the official Arduino distribution. The new package is a stripped-down and adapted version of MiniCore. The boards, together with PyAvrOCD, work very smoothly (see <a href="../quick_arduino/#quickstart-atmega328p-xplained-mini">quickstart guide for ATmega328P Xplained Mini</a>). It is just plug-and-play. You can make the board package available by including the following boards manager URL:</p>
 <pre><code>https://felias-fogg.github.io/XMiniCore/package_felias-fogg_XMiniCore_index.json

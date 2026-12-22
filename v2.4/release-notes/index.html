@@ -233,7 +233,7 @@
                 <h1 id="release-notes">Release Notes</h1>
 <h2 id="release-v240">Release v2.4.0</h2>
 <ul>
-<li><strong>SerialUPDI adapters can be used as debug probes</strong> for all UPDI MCUs. A SerialUPDI adapter is a cheap USB-UART adapter with a Schottky diode between TX and RX. The debugging part is based on what <a href="https://github.com/feline-felicity/avr-absurd">avr-absurd</a> found out about the on-chip debugger. Tested with members of all UPDI families except AVR SD and AVR LA. If no other debug probe is connected and there is only one serial port, PyAvrOCD uses it for UPDI targets by itself, also in the Arduino IDE. Otherwise, name the port with <code>-u</code> (in the Arduino IDE, in a <code>pyavrocd.options</code> file in the sketch folder). Do not use adapters with a high-voltage function on MCUs other than tinyAVR 0/1/2 (see <a href="../supported-debuggers/">supported debug probes</a>).</li>
+<li><strong><a href="https://github.com/SpenceKonde/AVR-Guidance/blob/master/UPDI/jtag2updi.md">SerialUPDI</a> adapters can be used as debug probes</strong> for all UPDI MCUs. The debugging part is based on what has been found out by the author of <a href="https://github.com/feline-felicity/avr-absurd">avr-absurd</a> about the on-chip debugger. Do not use adapters with a high-voltage function on MCUs other than tinyAVR 0/1/2 (see <a href="../supported-debuggers/">supported debug probes</a>).</li>
 <li><strong><code>--comm-speed</code> (<code>-C</code>) accepts decimal values</strong>, e.g., <code>-C 115.2</code>. For SerialUPDI, it sets the baud rate in kbaud, between 0.6 and 230.4 (default 115.2).</li>
 <li><strong>AVR SD and AVR LA MCUs get a warning</strong> at the start of a debugging session, because they have not been tested with PyAvrOCD yet.</li>
 </ul>
@@ -249,8 +249,8 @@
 <h2 id="release-v220">Release v2.2.0</h2>
 <ul>
 <li><strong>SVD data has been reorganized</strong> so that it is shipped only once per bundle, inside the Python package as a ZIP file. The size of the executable is reduced from roughly 12 to 4 MB.</li>
-<li>With the above change comes a <strong>new command-line option</strong> <code>--svdexport &lt;folder&gt;</code> and a <strong>new monitor command</strong> <code>monitor svdexport &lt;folder&gt;</code>. Both will write all SVD files into the specified folder, which can then be used by an IDE.</li>
-<li><strong>Split bitfields in SVDs are now handled correctly</strong>. This means that in an SVD window and the output of <code>monitor ioreg</code>, such bit  fields are not any longer overlapping with other bitfields.</li>
+<li>With the above change come a <strong>new command-line option</strong> <code>--svdexport &lt;folder&gt;</code> and a <strong>new monitor command</strong> <code>monitor svdexport &lt;folder&gt;</code>. Both will write all SVD files into the specified folder, which can then be used by an IDE.</li>
+<li><strong>Split bitfields in SVDs are now handled correctly</strong>. This means that in an SVD window and the output of <code>monitor ioreg</code>, such bit fields are no longer overlapping with other bitfields.</li>
 <li><strong>Hangs caused by serial I/O while connecting to a debug probe</strong> are now prohibited.</li>
 <li><strong>Connection to non-responding debug probes will be terminated</strong> instead of waiting indefinitely in an unkillable state.</li>
 </ul>

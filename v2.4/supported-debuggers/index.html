@@ -189,27 +189,27 @@
 </ul>
 <p>Note that under Windows, you may have to install the WinUSB driver using <a href="https://zadig.akeo.ie">Zadig</a>.</p>
 <h2 id="debug-probes-using-a-serial-line">Debug probes using a serial line</h2>
-<p>Finally, there are debug probes that use the serial line:</p>
+<p>Finally, there are debug probes that use the serial line. Such a probe is selected only if no other USB debug probe is connected and if it is the only USB serial device connected to the host. In all other cases, you need to use the <code>--tool</code> and <code>--usbsn</code> command-line options. When working in an IDE, you can use the <a href="../command-line-options/#providing-command-line-options-in-configuration-files"><code>pyavrocd.options</code> configuration file</a> in the project folder to supply those.</p>
 <ul>
-<li><strong><a href="https://felias-fogg.github.io/dw-link">dw-link</a></strong> (firmware version 7 or newer) - DIY debugger running on an Arduino UNO R3 , which uses a variant of the JTAGICE mkII protocol (only debugWIRE is supported),</li>
-<li><strong>AVR JTAG ICE</strong> (JTAGICE mkI) and its clones - JTAG only, for the MCUs it was made for: ATmega16(A), ATmega32(A), ATmega64(A), ATmega128(A), ATmega162, ATmega169(A), and AT90CAN128. Only hardware breakpoints (at most four) can be used, and single-stepping is slow. Tested with a clone reporting firmware version 0x80.</li>
-<li><strong>SerialUPDI</strong> - a USB-UART adapter whose TX line is connected to UPDI through a Schottky diode and whose RX line is connected to UPDI directly, UPDI targets only. It is used without further ado if no other debug probe is connected and it is the only serial port; otherwise, select it with <code>-t serialupdi</code> and <code>-u</code>. The debugging part is based on what <a href="https://github.com/feline-felicity/avr-absurd">avr-absurd</a> found out about the on-chip debugger. Tested with an ATtiny1616, ATtiny3226, ATmega4808, AVR128DA28, AVR128DB28, AVR64DD28, AVR64DU28, AVR64EA28, and AVR16EB28.</li>
-</ul>
-<p>Note for tinyAVR 0/1/2 and megaAVR 0: for debugging, the UPDI clock is set to 16 MHz, because with the default 4 MHz, a single step executes two instructions as soon as the MCU runs faster than about 5 MHz. The datasheets recommend a UPDI clock above 4 MHz only if the brown-out detector is set to its highest level (4.2 V), which a 3.3 V system cannot use. Debugging a 3.3 V tinyAVR therefore runs the UPDI outside the datasheet's recommendation. It worked without problems on an ATtiny1616 at 3.3 V.</p>
+<li><strong><a href="https://felias-fogg.github.io/dw-link">dw-link</a></strong> (firmware version 7 or newer) - DIY debugger running on an Arduino UNO R3, which uses a variant of the JTAGICE mkII protocol (only debugWIRE is supported).</li>
+<li><strong>AVR JTAG ICE</strong> (JTAGICE mkI) and clones - JTAG only, for the MCUs it was made for: ATmega16(A), ATmega32(A), ATmega64(A), ATmega128(A), ATmega162, ATmega169(A), and AT90CAN128. Only hardware breakpoints (at most four) can be used, and single-stepping is slow. Tested with an Olimex and a non-name clone.</li>
+<li>
+<p><strong>SerialUPDI</strong> - a USB-UART adapter whose TX line is connected to UPDI through a Schottky diode and whose RX line is connected to UPDI directly; UPDI targets only. Check out <a href="https://github.com/SpenceKonde/AVR-Guidance/blob/master/UPDI/jtag2updi.md">Spence's SerialUPDI guidance</a>. The debugging part is based on what the author of <a href="https://github.com/feline-felicity/avr-absurd">avr-absurd</a> found out about the on-chip debugger. Tested with ATtiny1616, ATtiny3226, ATmega4808, AVR128DA28, AVR128DB28, AVR64DD28, AVR64DU28, AVR64EA28, and AVR16EB28.</p>
 <p><strong>Warning about high-voltage adapters</strong> such as Adafruit's <em>UPDI Friend with High Voltage</em>: these put a 12 V pulse on the UPDI line every time the serial port is opened, and PyAvrOCD opens it at least once per session. Only tinyAVR 0/1/2, where UPDI shares its pin with RESET, are made to take this pulse. On all other UPDI MCUs, it ends up on a pin not designed for it, so use an adapter without the high-voltage function for them.</p>
+</li>
+</ul>
 <h2 id="switching-to-avr-mode">Switching to AVR mode</h2>
 <p>Note that Snap and PICkit4 need to be switched to 'AVR mode' before they can be used with PyAvrOCD. PyAvrOCD does this itself when started with <code>--mode avr</code>:</p>
 <pre><code>pyavrocd --mode avr
 </code></pre>
-<p>With <code>-d</code> and the other options of a debug session, the session starts right after the switch. In the Arduino IDE 2, such a switch will be initiated by default. <code>--mode mplab</code> switches the probe back to MPLAB mode. You can also initiate such a switch back to 'MPLAB' mode by using the monitor command <code>monitor mode mplab</code>.</p>
+<p>With <code>-d</code> and the other options of a debug session, the session starts right after the switch. In Arduino IDE 2, such a switch will be initiated by default. <code>--mode mplab</code> switches the probe back to MPLAB mode. You can also initiate such a switch back to 'MPLAB' mode by using the monitor command <code>monitor mode mplab</code>.</p>
 <p>Alternatively, you can use avrdude (&gt;= Version 7.3):</p>
 <pre><code>avrdude -c snap_isp -Pusb -xmode=avr
 </code></pre>
 <p>With PICkit4, it is similar:</p>
 <pre><code>avrdude -c pickit4_isp -Pusb -xmode=avr
 </code></pre>
-<p>In both cases, you can check whether you were successful by typing the same command again. If you get the message that the debugger is still in 'MPLAB' mode, the firmware of the debug probe is ancient, and you need to <a href="https://arduino-craft-corner.de/index.php/2025/04/16/snap-debugging-for-the-masses/#appendix-installing-a-recent-firmware-version">flash new firmware first using MPLAB X</a>.</p>
-<p>If you want to switch back to 'MPLAB' mode, you can use the same command with the option <code>-xmode=mplab</code>.</p>
+<p>In both cases, you can check whether you were successful by typing the same command again. If you get the message that the debugger is still in 'MPLAB' mode, the firmware of the debug probe is ancient, and you need to <a href="https://arduino-craft-corner.de/index.php/2025/04/16/snap-debugging-for-the-masses/#appendix-installing-a-recent-firmware-version">flash new firmware first using MPLAB X</a>. If you want to switch back to 'MPLAB' mode, you can use the same avrdude command with the option <code>-xmode=mplab</code>.</p>
 <h2 id="cmsis-dap-firmware">CMSIS-DAP firmware</h2>
 <p><em>Experimental.</em> Microchip's newer probes can run a CMSIS-DAP v2 firmware instead of their native one, which MPLAB X uses. With it, they speak the same protocol as the Atmel-ICE, over USB bulk transfer, and PyAvrOCD supports them on debugWIRE, JTAG, and UPDI, provided the firmware is at least the following version:</p>
 <table>
