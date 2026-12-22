@@ -19,7 +19,7 @@ This project owes its success to the following people and organizations:
 
 ## Financial support
 
-This project did not receive any financial support. And, currently, there is no need for it. If you want to support it, please consider donating MCUs or boards that have not been tested yet (see [supported MCUs](https://felias-fogg.github.io/PyAvrOCD/supported-mcus/) and [boards](https://felias-fogg.github.io/PyAvrOCD/supported-boards/)).
+This project did not receive any financial support. And, currently, there is no need for it. If you want to support it, please consider donating MCUs or boards that have not been tested yet (see [supported MCUs](https://felias-fogg.github.io/PyAvrOCD/latest/supported-mcus/) and [boards](https://felias-fogg.github.io/PyAvrOCD/latest/supported-boards/)).
 
 ## Special thanks
 
@@ -36,6 +36,10 @@ I built PyAvrOCD on top of two earlier implementations of Python AVR GDB servers
 - [pyavrdebug](https://github.com/mraardvark/pyavrdebug) by [@mraadvark](https://github.com/mraardvark)
 
 Both of them worked as an inspiration and as a first scaffold for setting up my server.
+
+Finally, the implementation of the serialUPDI interface is based on the impressive reverse enginieering of the UPDI OCD protocol:
+
+- [avr-absurd](https://github.com/feline-felicity/avr-absurd) by [@feline-felicity](https://github.com/feline-felicity).
 
 ## License
 
