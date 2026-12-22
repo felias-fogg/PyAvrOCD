@@ -37,7 +37,7 @@ I built PyAvrOCD on top of two earlier implementations of Python AVR GDB servers
 
 Both of them worked as an inspiration and as a first scaffold for setting up my server.
 
-Finally, the implementation of the serialUPDI interface is based on the impressive reverse enginieering of the UPDI OCD protocol:
+Finally, the implementation of the serialUPDI interface is based on the impressive reverse engineering of the UPDI OCD protocol:
 
 - [avr-absurd](https://github.com/feline-felicity/avr-absurd) by [@feline-felicity](https://github.com/feline-felicity).
 

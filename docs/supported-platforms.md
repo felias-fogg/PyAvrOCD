@@ -16,5 +16,5 @@ The minimal requirements for binary packages as downloaded, e.g., by the Arduino
 | Windows, ARM 64-bit (emulated)[^*] | Windows 11                           |
 | Windows, Intel 32-bit              | Windows 10                           |
 
-[^*]: The *libusb* library does not work for programs executed on ARM CPUs when in emulation mode. For this reason, debugging probes using USB bulk transfer are not supported on ARM CPUs. It is planned to build native ARM binaries in the future as well, which will solve this problem.
+[^*]: The *libusb* library apparently does not work for programs executed on ARM CPUs when in emulation mode. For this reason, debugging probes using USB bulk transfer are not supported on ARM CPUs.
 

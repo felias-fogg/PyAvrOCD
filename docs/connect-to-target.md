@@ -82,7 +82,7 @@ For **PICkit4** and **SNAP**, such a table looks as follows, with pin 1 marked b
 
 When you want to connect a **dw-link** debugger without a dw-link probe shield to a target, you can use jumper cables using the following pin mapping.
 
-| dw-link Arduino Uno pins    | Target pin        | SPI pin |
+| dw-link Arduino Uno pin     | Target pin        | SPI pin |
 | --------------------------- | ----------------- | ------- |
 | D8                          | RESET (debugWIRE) | 5       |
 | D11                         | MOSI              | 4       |
@@ -157,7 +157,7 @@ For the Atmel debuggers, the setup appears as follows, where the JTAG pin corres
 
 Connecting to a UPDI target is very easy because you need only three lines: `UPDI`, `VTG`, and `GND`. For the MPLAB debuggers SNAP and PICkit4, this looks as follows.
 
-| MBLAP Debugger | Pin # | Target pin |
+| MPLAB Debugger | Pin # | Target pin |
 | -------------- | ----- | ---------- |
 | Pin 1 (TVPP)   | 1     | NC&nbsp;   |
 | Pin 2 (TVDD)   | 2     | VTG        |

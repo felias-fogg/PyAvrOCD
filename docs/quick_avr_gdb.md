@@ -10,7 +10,7 @@ If that all works, you are only a few steps away from debugging the program on t
 
 ### Step 1: Set up the install folder
 
-Let us assume that you plan to install all the needed software into the folder `~/.local/bin`, which you might need to create. Then add `~/.local/bin` to your `PATH` variable. If you had installed PyAvrOCD before, you want to clean up before reinstalling.
+Let us assume that you plan to install all the needed software into the folder `~/.local/bin`, which you might need to create. Then add `~/.local/bin` to your `PATH` variable. If you have installed PyAvrOCD before, you want to clean up before reinstalling.
 
  For **Windows** in PowerShell:
 
@@ -32,7 +32,7 @@ Navigate to the following GitHub release page in your browser:
 https://github.com/felias-fogg/PyAvrOCD/releases/latest/
 ```
 
-Then download `pyavrocd-*.tar.gz` for the appropriate platform into your `~/Downloads` folder, change into the destination folder `~/.local/bin` and extract the tar archive:
+Then download `pyavrocd-*.tar.gz` for the appropriate platform into your `~/Downloads` folder, change into the destination folder `~/.local/bin`, and extract the tar archive:
 
 ```bash
 cd ~/.local/bin
@@ -55,7 +55,7 @@ rmdir tool
 
 ### Step 3: Install other auxiliary software
 
-Additionally to the server, the GDB client for AVR is needed: **avr-gdb**. You may want to use the client installed on your platform, or you can download a patched, quite recent version and install it similarly to the way pyavrocd is installed. You find it at:
+In addition to the server, the GDB client for AVR is needed: **avr-gdb**. You may want to use the client installed on your platform, or you can download a patched, quite recent version and install it similarly to the way pyavrocd is installed. You can find it at:
 
 ```url
 https://github.com/felias-fogg/avr-gdb/releases/latest/
@@ -71,20 +71,20 @@ https://github.com/felias-fogg/guidude/releases/latest/
 
 If the debug interface you will use is **debugWIRE** or **UPDI**, make sure that there are no capacitive or resistive loads on the RESET line or UPDI line, respectively. Also, no other devices should be connected to these lines.
 
-If you are going to use **JTAG**, then all four JTAG lines should be free, i.e., not connected to anything. In addition, it is necessary to enable the `JTAGEN` fuse, which enables the use of the JTAG pins (and disables its ordinary uses). The factory default is that the JTAG pins are enabled, but this may vary with boards. Programming this fuse can only be done using the SPI interface.
+If you are going to use **JTAG**, then all four JTAG lines should be free, i.e., not connected to anything. In addition, it is necessary to enable the `JTAGEN` fuse, which enables the use of the JTAG pins (and disables their ordinary uses). The factory default is that the JTAG pins are enabled, but this may vary with boards. Programming this fuse can only be done using the SPI interface.
 
 ### Step 5: Set the right fuses
 
 For **debugWIRE**, the *debugWIRE-enable* fuse `DWEN` must be activated, and it is necessary to power-cycle the MCU afterward. For **JTAG**, the mentioned `JTAGEN` and the *on-chip-debugger* fuse `OCDEN` need to be activated. For **UPDI**, no such fuse settings are required.
 
-Additionally, for **all debug interfaces**, the *bootloader-reset*, the *EEPROM save*,  the *timer* fuses, and *lockbits* may need adjustments. The [section on fuse settings](fuse-preparation.md) provides an overview. The suggestion is to leave fuse management to PyAvrOCD by using the option `--manage all`, but only after you have understood what you are signing up to when using this option!
+Additionally, for **all debug interfaces**, the *bootloader reset vector*, the *EEPROM save*,  the *timer* fuses, and *lockbits* may need adjustments. The [section on fuse settings](fuse-preparation.md) provides an overview. The suggestion is to leave fuse management to PyAvrOCD by using the option `--manage all`, but only after you have understood what you are signing up to when using this option!
 
 ### Step 6: Compile the source for debugging
 
 When compiling, make sure to set a few important compiler switches when creating a *debug build*:
 
 - `-ggdb3` inserts debugging information into the ELF file that is necessary for source-level debugging.
-- `-Og`: This is the optimization level to support debugging. When you use other optimization levels, the program structure san change in ways that make source-level debugging confusing.
+- `-Og`: This is the optimization level to support debugging. When you use other optimization levels, the program structure can change in ways that make source-level debugging confusing.
 - `-DDEBUG` defines the symbol `DEBUG`, which could be used to compile the source differently when debugging is activated.
 
 There are a few options one should avoid:
@@ -102,7 +102,7 @@ Make sure that only one debug probe is connected to the host when you start the 
 pyavrocd --device atmega328p --manage all
 ```
 
-More command line options can be found in the section on [invoking the server](command-line-options.md).
+More command-line options can be found in the section on [invoking the server](command-line-options.md).
 
 The above command will start the GDB server:
 
@@ -148,7 +148,7 @@ Transfer rate: 1 KB/sec, 246 bytes/write.
 31	  setBit(LED1_DDR, LED1);                      /* set LED pin for output */
 32	  setBit(LED2_DDR, LED2);                      /* set LED pin for output */
 33
-34	  // Mainloop
+34	  // Main loop
 35	  while (1) {
 (gdb)
 36	    episode();
