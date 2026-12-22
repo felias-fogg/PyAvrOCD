@@ -62,23 +62,25 @@
               <ul class="current">
                   <li class="toctree-l1 current"><a class="reference internal current" href="#">AVR-GDB</a>
     <ul class="current">
-    <li class="toctree-l2"><a class="reference internal" href="#step-1-set-up-the-install-folder">Step 1: Set up the install folder</a>
+    <li class="toctree-l2"><a class="reference internal" href="#os-dependent-quirks">OS dependent quirks</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#step-2-install-the-gdb-server">Step 2: Install the GDB server</a>
+    <li class="toctree-l2"><a class="reference internal" href="#step-1-install-gdb-server-from-pypi">Step 1: Install GDB server from PyPI</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#step-3-install-other-auxiliary-software">Step 3: Install other auxiliary software</a>
+    <li class="toctree-l2"><a class="reference internal" href="#setp-1-alternative-install-gdb-server-as-a-binary-package">Setp 1 (alternative): Install GDB server as a binary package</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#step-4-prepare-the-board">Step 4: Prepare the board</a>
+    <li class="toctree-l2"><a class="reference internal" href="#step-2-install-other-auxiliary-software">Step 2: Install other auxiliary software</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#step-5-set-the-right-fuses">Step 5: Set the right fuses</a>
+    <li class="toctree-l2"><a class="reference internal" href="#step-3-prepare-the-board">Step 3: Prepare the board</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#step-6-compile-the-source-for-debugging">Step 6: Compile the source for debugging</a>
+    <li class="toctree-l2"><a class="reference internal" href="#step-4-set-the-right-fuses">Step 4: Set the right fuses</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#step-7-start-a-debugging-session">Step 7: Start a debugging session</a>
+    <li class="toctree-l2"><a class="reference internal" href="#step-5-compile-the-source-for-debugging">Step 5: Compile the source for debugging</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#step-8-start-over-or-terminate-the-debugging-session">Step 8: Start over or terminate the debugging session</a>
+    <li class="toctree-l2"><a class="reference internal" href="#step-6-start-a-debugging-session">Step 6: Start a debugging session</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#step-9-restore-the-original-state-of-the-target">Step 9: Restore the original state of the target</a>
+    <li class="toctree-l2"><a class="reference internal" href="#step-7-start-over-or-terminate-the-debugging-session">Step 7: Start over or terminate the debugging session</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#step-8-restore-the-original-state-of-the-target">Step 8: Restore the original state of the target</a>
     </li>
     </ul>
                   </li>
@@ -176,7 +178,25 @@
 <li>A <a href="../supported-debuggers/">supported programmer/debugger</a> that is able to flash the binary onto the target.</li>
 </ol>
 <p>If that all works, you are only a few steps away from debugging the program on the chip.</p>
-<h3 id="step-1-set-up-the-install-folder">Step 1: Set up the install folder</h3>
+<h3 id="os-dependent-quirks">OS dependent quirks</h3>
+<div class="admonition info">
+<p class="admonition-title">Linux</p>
+<p>Under Linux, users may need to add a few <code>udev</code> rules before they can use PyAvrOCD. Download <a href="https://pyavrocd.io/99-edbg-debuggers.rules">https://pyavrocd.io/99-edbg-debuggers.rules</a>, edit if you want, and copy to <code>/etc/udev/rules.d/</code>.</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title">Windows</p>
+<p>Under Windows, it may be necessary to install the WinUSB driver using <a href="https://zadig.akeo.ie">Zadig</a> when you want to employ a debug probe that uses the USB bulk transport mechanism (see section on <a href="../supported-debuggers/">supported debug probes</a>).</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">macOS</p>
+<p>On a Mac, files downloaded through a browser or from an email are marked as potentially dangerous, and the system may not allow them to be executed. In this case, use the command <code>xattr -r -d com.apple.quarantine FOLDER</code> in a terminal window to remove the extended attribute <code>com.apple.quarantine</code> from all the binary executables in FOLDER. After that, you can start the executables without a hitch.</p>
+</div>
+<h3 id="step-1-install-gdb-server-from-pypi">Step 1: Install GDB server from PyPI</h3>
+<p>If you are a Pythonist, then installing the GDB server is as easy as</p>
+<pre><code>pip install pyavrocd
+</code></pre>
+<p>My favorite way to install such packages is to use <code>pipx</code> instead. If you have not tried it yet, have a look at the <a href="https://pipx.pypa.io/latest/how-to/install-pipx.html">pipx installation page</a>.</p>
+<h3 id="setp-1-alternative-install-gdb-server-as-a-binary-package">Setp 1 (alternative): Install GDB server as a binary package</h3>
 <p>Let us assume that you plan to install all the needed software into the folder <code>~/.local/bin</code>, which you might need to create. Then add <code>~/.local/bin</code> to your <code>PATH</code> variable. If you have installed PyAvrOCD before, you want to clean up before reinstalling.</p>
 <p>For <strong>Windows</strong> in PowerShell:</p>
 <pre><code class="language-bash">rm ~/.local/bin/pyavrocd*
@@ -184,7 +204,6 @@
 <p>For <strong>macOS</strong> and <strong>Linux</strong>:</p>
 <pre><code>rm -rf ~/.local/bin/pyavrocd*
 </code></pre>
-<h3 id="step-2-install-the-gdb-server">Step 2: Install the GDB server</h3>
 <p>Navigate to the following GitHub release page in your browser:</p>
 <pre><code class="language-url">https://github.com/felias-fogg/PyAvrOCD/releases/latest/
 </code></pre>
@@ -192,28 +211,26 @@
 <pre><code class="language-bash">cd ~/.local/bin
 tar -xvzf ~/Downloads/pyavrocd-&lt;platform&gt;.tar.gz
 </code></pre>
-<p>On <strong>macOS</strong>, you need to remove the quarantine extended attribute afterward:</p>
-<pre><code class="language-bash">xattr -rd com.apple.quarantine tool/
-</code></pre>
 <p>Move the server and its utility files to their destination and clean up:</p>
 <pre><code class="language-bash">mv tool/pyavrocd* .
 rm tool/*
 rmdir tool
 </code></pre>
-<h3 id="step-3-install-other-auxiliary-software">Step 3: Install other auxiliary software</h3>
+<h3 id="step-2-install-other-auxiliary-software">Step 2: Install other auxiliary software</h3>
 <p>In addition to the server, the GDB client for AVR is needed: <strong>avr-gdb</strong>. You may want to use the client installed on your platform, or you can download a patched, quite recent version and install it similarly to the way pyavrocd is installed. You can find it at:</p>
 <pre><code class="language-url">https://github.com/felias-fogg/avr-gdb/releases/latest/
 </code></pre>
 <p>If you are looking for a GUI tool that helps to manage fuses, then <strong>GUIDude</strong>, which builds on libavrdude, may be the tool you are looking for:</p>
 <pre><code class="language-url">https://github.com/felias-fogg/guidude/releases/latest/
 </code></pre>
-<h3 id="step-4-prepare-the-board">Step 4: Prepare the board</h3>
+<p>Note that on macOS, you may have to remove the quarantine attribute as well.</p>
+<h3 id="step-3-prepare-the-board">Step 3: Prepare the board</h3>
 <p>If the debug interface you will use is <strong>debugWIRE</strong> or <strong>UPDI</strong>, make sure that there are no capacitive or resistive loads on the RESET line or UPDI line, respectively. Also, no other devices should be connected to these lines.</p>
 <p>If you are going to use <strong>JTAG</strong>, then all four JTAG lines should be free, i.e., not connected to anything. In addition, it is necessary to enable the <code>JTAGEN</code> fuse, which enables the use of the JTAG pins (and disables their ordinary uses). The factory default is that the JTAG pins are enabled, but this may vary with boards. Programming this fuse can only be done using the SPI interface.</p>
-<h3 id="step-5-set-the-right-fuses">Step 5: Set the right fuses</h3>
+<h3 id="step-4-set-the-right-fuses">Step 4: Set the right fuses</h3>
 <p>For <strong>debugWIRE</strong>, the <em>debugWIRE-enable</em> fuse <code>DWEN</code> must be activated, and it is necessary to power-cycle the MCU afterward. For <strong>JTAG</strong>, the mentioned <code>JTAGEN</code> and the <em>on-chip-debugger</em> fuse <code>OCDEN</code> need to be activated. For <strong>UPDI</strong>, no such fuse settings are required.</p>
 <p>Additionally, for <strong>all debug interfaces</strong>, the <em>bootloader reset vector</em>, the <em>EEPROM save</em>,  the <em>timer</em> fuses, and <em>lockbits</em> may need adjustments. The <a href="../fuse-preparation/">section on fuse settings</a> provides an overview. The suggestion is to leave fuse management to PyAvrOCD by using the option <code>--manage all</code>, but only after you have understood what you are signing up to when using this option!</p>
-<h3 id="step-6-compile-the-source-for-debugging">Step 6: Compile the source for debugging</h3>
+<h3 id="step-5-compile-the-source-for-debugging">Step 5: Compile the source for debugging</h3>
 <p>When compiling, make sure to set a few important compiler switches when creating a <em>debug build</em>:</p>
 <ul>
 <li><code>-ggdb3</code> inserts debugging information into the ELF file that is necessary for source-level debugging.</li>
@@ -225,7 +242,7 @@ rmdir tool
 <li><code>-mrelax</code> is a linker switch that leads to serious distortion of the line number information.</li>
 <li><code>-flto</code> activates link-time optimization, which should be avoided if possible. It strips away debugging information from objects and removes all global variables from the global scope of the debugger.</li>
 </ul>
-<h3 id="step-7-start-a-debugging-session">Step 7: Start a debugging session</h3>
+<h3 id="step-6-start-a-debugging-session">Step 6: Start a debugging session</h3>
 <p>Before you start, make a note of the fuse setting, which you may want to restore after debugging. Similarly, make sure that you have a copy of the bootloader since it will probably be deleted.</p>
 <p>Make sure that only one debug probe is connected to the host when you start the debugging session. Then, if you want to debug on an ATmega328P, start the session as follows:</p>
 <pre><code class="language-bash">pyavrocd --device atmega328p --manage all
@@ -305,9 +322,9 @@ Ending remote debugging.
 </code></pre>
 <p>Note that after ending the debug session, debugWIRE mode is still activated. You need to deactivate it explicitly using <code>monitor debugwire disable</code> before leaving the GDB session.</p>
 <p>A list of the most important GDB commands can be found in this <a href="https://darkdust.net/files/GDB%20Cheat%20Sheet.pdf">cheat sheet</a>. PyAvrOCD's monitor commands are listed in the <a href="../monitor-commands/">respective section</a>.</p>
-<h3 id="step-8-start-over-or-terminate-the-debugging-session">Step 8: Start over or terminate the debugging session</h3>
+<h3 id="step-7-start-over-or-terminate-the-debugging-session">Step 7: Start over or terminate the debugging session</h3>
 <p>You can now edit the source file and then start debugging again. This time, it is not necessary to activate debugWIRE. Note, however, that while debugWIRE mode is active, you cannot change any fuses or upload code using the ordinary SPI interface. For the other debug interfaces, things are simpler. You are always back to normal mode once you terminate the debug session.</p>
-<h3 id="step-9-restore-the-original-state-of-the-target">Step 9: Restore the original state of the target</h3>
+<h3 id="step-8-restore-the-original-state-of-the-target">Step 8: Restore the original state of the target</h3>
 <p>Once debugging has been finished, you may need to restore the original state of the target board. Physically, this may involve resoldering a solder bridge or adding back a capacitor. In addition, you may want to restore the fuses to their state before you started debugging. And finally, you may want to reflash the bootloader.</p>
               
             </div>

@@ -246,6 +246,15 @@
 <li><a href="#quickstart-dw-link-arduino-uno">dw-link debugger and an Arduino Uno R3</a>, and</li>
 <li><a href="#quickstart-snap-attiny85">SNAP debugger and an ATtiny85 on a breadboard</a>.</li>
 </ul>
+<p>Note a few OS dependent quirks.</p>
+<div class="admonition info">
+<p class="admonition-title">Linux</p>
+<p>Under Linux, users may need to add a few <code>udev</code> rules before they can use PyAvrOCD. Download <a href="https://pyavrocd.io/99-edbg-debuggers.rules">https://pyavrocd.io/99-edbg-debuggers.rules</a>, edit if you want, and copy to <code>/etc/udev/rules.d/</code>.</p>
+</div>
+<div class="admonition info">
+<p class="admonition-title">Windows</p>
+<p>Under Windows, it may be necessary to install the WinUSB driver using <a href="https://zadig.akeo.ie">Zadig</a> when you want to employ a debug probe that uses the USB bulk transport mechanism (see section on <a href="../supported-debuggers/">supported debug probes</a>).</p>
+</div>
 <hr />
 <h2 id="quickstart-curiosity-nano">Quickstart: Curiosity Nano</h2>
 <p>The <a href="https://www.microchip.com/en-us/development-tools-tools-and-software/development-tools-category-explorer?category=curiosityboards&amp;subcategory=8-bit-curiosity-nano-boards">Curiosity Nano</a> development boards provide an ideal and affordable entry into embedded programming and debugging because they have a debugger already on board. This makes it a plug-and-play experience.</p>
@@ -298,10 +307,6 @@ Finish the dialog by clicking on two <code>OK</code>  buttons in succession.
 </details>
 <p></p>
 
-<div class="admonition info">
-<p class="admonition-title">Linux systems</p>
-<p>After the installation, users of Linux systems will need to add <code>udev</code> rules. Download <a href="https://pyavrocd.io/99-edbg-debuggers.rules">https://pyavrocd.io/99-edbg-debuggers.rules</a>, edit if you want, and copy to <code>/etc/udev/rules.d/</code>.</p>
-</div>
 <h3 id="step-2-load-sketch-and-select-board">Step 2: Load sketch and select board</h3>
 <p>Load a sketch, e.g., the <code>Blink</code> sketch, and select the right board: <code>Tools -&gt; Board -&gt; &lt;package&gt; -&gt; &lt;board&gt;</code>. If you want to use serial I/O, you need to select the right <code>Port</code> in the <code>Tools</code> menu. The boards do not always use the standard serial interface. Check out the <a href="../supported-boards/">section on supported Microchip boards</a>. Finally, you may want to set a few additional options in the <code>Tools</code> menu, such as the chip, the pinout, etc.</p>
 <h3 id="step-3-compile-the-sketch">Step 3: Compile the sketch</h3>
@@ -361,10 +366,6 @@ Finish the dialog by clicking on two <code>OK</code>  buttons in succession.
 </details>
 <p></p>
 
-<div class="admonition info">
-<p class="admonition-title">Linux systems</p>
-<p>After the installation, users of Linux systems will need to add <code>udev</code> rules. Download <a href="https://pyavrocd.io/99-edbg-debuggers.rules">https://pyavrocd.io/99-edbg-debuggers.rules</a>, edit if you want, and copy to <code>/etc/udev/rules.d/</code>.</p>
-</div>
 <h3 id="step-2-load-sketch-and-select-board_1">Step 2: Load sketch and select board</h3>
 <p>Load a sketch, e.g., the <code>Blink</code> sketch, and select the right board: <code>Tools -&gt; Board -&gt; XMiniCore -&gt; Atmel atmega328p Xplained mini</code>. If you want to use serial I/O, you may also want to select the right <code>Port</code> in the <code>Tools</code> menu.</p>
 <h3 id="step-3-compile-and-upload-the-sketch">Step 3: Compile and upload the sketch</h3>
@@ -541,10 +542,6 @@ Finish the dialog by clicking on two <code>OK</code>  buttons in succession.
 </details>
 <p></p>
 
-<div class="admonition info">
-<p class="admonition-title">Linux systems</p>
-<p>After the installation, users of Linux systems will need to add <code>udev</code> rules. Download <a href="https://pyavrocd.io/99-edbg-debuggers.rules">https://pyavrocd.io/99-edbg-debuggers.rules</a>, edit if you want, and copy to <code>/etc/udev/rules.d/</code>.</p>
-</div>
 <h3 id="step-2-connect-the-target-with-the-debug-probe">Step 2: Connect the target with the debug probe</h3>
 <p>You need to set up the hardware on a breadboard and use a few jumper wires to connect the ATtiny to the debug probe. Further, as is obvious from the Fritzing sketch, you need an external power supply. Note that the notch or dot on the ATtiny is oriented towards the left.</p>
 <p align="center">
