@@ -2,6 +2,7 @@
 The test suite for the SerialUpdiBackend class (SerialUPDI), against a fake UPDI stack
 """
 #pylint: disable=protected-access,missing-function-docstring
+import itertools
 from unittest import TestCase
 from unittest.mock import MagicMock, patch
 
@@ -12,8 +13,9 @@ from pyavrocd import serialupdibackend as su
 from pyavrocd.backend import ProbeCandidate, BackendError, BackendNotSupportedError
 from pyavrocd.session import OcdLockedError
 from pyavrocd.serialupdibackend import SerialUpdiBackend, TOOL
-from pyavrocd.main import options
+from pyavrocd.main import options, find_probe
 from pyavrocd.errors import FatalError
+from tests.test_main import without_real_usb
 
 CANDIDATE = ProbeCandidate(tool=TOOL, product='SerialUPDI', address='/dev/cu.usbmodem1')
 OCD = 0x0F80
@@ -89,6 +91,14 @@ class TestSerialUpdiBackend(TestCase):
     def test_baud(self) -> None:
         self.assertEqual(backend().baud, 115200)
         self.assertEqual(backend(argv=['-C', '230']).baud, 230000)
+        self.assertEqual(backend(argv=['-C', '115.2']).baud, 115200)
+        self.assertEqual(backend(argv=['-C', '0.6']).baud, 600)
+        self.assertEqual(backend(argv=['-C', '230.4']).baud, 230400)
+
+    def test_baud_out_of_range(self) -> None:
+        for kbps in ['0.5', '230.5', '460.8']:
+            with self.subTest(kbps=kbps), self.assertRaises(BackendError):
+                backend(argv=['-C', kbps])
 
     def test_attach_stops_and_arms(self) -> None:
         b = backend()
@@ -310,3 +320,65 @@ class TestSerialUpdiRefetch(TestCase):
             pcw.reset_mock()
             b.program_flash_page(0x800, bytes(0x200))
             pcw.assert_not_called()
+
+
+class TestFindSerialUpdi(TestCase):
+    """For UPDI targets, a SerialUPDI adapter is looked for on the serial ports, with or without -t"""
+
+    ADAPTER = ProbeCandidate('serialupdi', 'SerialUPDI', '/dev/cu.usbmodem51850102641')
+    OTHER = ProbeCandidate('serialupdi', 'SerialUPDI', '/dev/cu.usbserial-23210', 'SN42')
+
+    def setUp(self):
+        without_real_usb(self)
+
+    def find(self, intf='updi', device='attiny1616', ports=(), cmd=(), usb_found=()):
+        """find_probe with the given serial ports; returns ((abort, probe), logger)"""
+        logger = MagicMock()
+        args = options(['-d', device] + list(cmd))
+        dwlink = [ProbeCandidate('dwlink', 'dw-link', c.address, c.serial) for c in ports]
+        mki = [ProbeCandidate('jtagice1', 'JTAGICE mkI', c.address, c.serial) for c in ports]
+        with patch('pyavrocd.main.usb_probes', return_value=(list(usb_found), True)), \
+             patch('pyavrocd.main.serialupdibackend.discover', return_value=list(ports)), \
+             patch('pyavrocd.main.dwlinkbackend.discover', return_value=dwlink), \
+             patch('pyavrocd.main.jtag1backend.discover', return_value=mki), \
+             patch('pyavrocd.main.platform.system', return_value='Darwin'), \
+             patch('pyavrocd.main.time.monotonic', side_effect=itertools.count()), \
+             patch('pyavrocd.main.time.sleep'):
+            return find_probe(args, intf, logger), logger
+
+    def test_the_only_serial_port_without_tool(self):
+        result, logger = self.find(ports=[self.ADAPTER])
+        self.assertEqual(result, (False, self.ADAPTER))
+        logger.critical.assert_not_called()
+        self.assertEqual(self.find(ports=[self.ADAPTER], cmd=['-t', 'serialupdi'])[0], (False, self.ADAPTER))
+
+    def test_usb_first(self):
+        ice = ProbeCandidate('atmelice', 'Atmel-ICE CMSIS-DAP', 'J42700018184')
+        self.assertEqual(self.find(ports=[self.ADAPTER], usb_found=[ice])[0], (False, ice))
+
+    def test_ambiguous_and_selected_by_serial(self):
+        result, logger = self.find(ports=[self.ADAPTER, self.OTHER])
+        self.assertEqual(result, (True, None))
+        logger.critical.assert_any_call(" Port: %s%s", '/dev/cu.usbserial-23210', ", SN: SN42")
+        self.assertEqual(self.find(ports=[self.ADAPTER, self.OTHER], cmd=['-u', '23210'])[0], (False, self.OTHER))
+        self.assertEqual(self.find(ports=[self.ADAPTER, self.OTHER], cmd=['-u', 'SN42'])[0], (False, self.OTHER))
+
+    def test_no_serial_port(self):
+        result, logger = self.find()
+        self.assertEqual(result, (True, None))
+        logger.critical.assert_called_with("No compatible tool discovered")
+        result, logger = self.find(cmd=['-t', 'serialupdi'])
+        self.assertEqual(result, (True, None))
+        logger.critical.assert_called_with("No serial port for %s found", 'SerialUPDI')
+
+    def test_other_interfaces_get_their_own_serial_probe(self):
+        self.assertEqual(self.find('debugwire', 'attiny85', ports=[self.ADAPTER])[0][1].tool, 'dwlink')
+        self.assertEqual(self.find('jtag', 'atmega16', ports=[self.ADAPTER])[0][1].tool, 'jtagice1')
+
+    def test_tool_for_another_interface(self):
+        result, logger = self.find('debugwire', 'attiny85', ports=[self.ADAPTER], cmd=['-t', 'serialupdi'])
+        self.assertEqual(result, (True, None))
+        logger.critical.assert_called_with("%s can only debug UPDI targets", 'SerialUPDI')
+        result, logger = self.find(ports=[self.ADAPTER], cmd=['-t', 'dwlink'])
+        self.assertEqual(result, (True, None))
+        logger.critical.assert_called_with("dw-link can only debug debugWIRE targets")

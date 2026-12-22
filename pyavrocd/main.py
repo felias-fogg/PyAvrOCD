@@ -117,7 +117,7 @@ def options(cmd: list[str]) -> argparse.Namespace:
                             default=None,
                             help="Communication speed for (U)PDI (kbps) (def.: 750; SerialUPDI: 115.2)",
                             #help=argparse.SUPPRESS,
-                            type=int)
+                            type=float)
 
 
     parser.add_argument("-d", "--device",
@@ -637,8 +637,9 @@ def find_probe(args : argparse.Namespace, intf : str,
     The probe to debug with. Returns (abort, probe); abort is True if there is none or the choice is
     ambiguous, after the reason has been logged. First the probes on USB, EDBG tools (HID) and
     JTAGICE mkII / AVR Dragon (bulk) alike: one of them is taken if it is the only one, -t and -u
-    narrowing the choice. Only if there is none on USB, or -t or -u mean a serial port, dw-link (for
-    debugWIRE targets) or the JTAGICE mkI (for the JTAG parts it knows) is looked for there.
+    narrowing the choice. Only if there is none on USB, or -t or -u mean a serial port, a probe is
+    looked for there, by the target's interface: dw-link for debugWIRE, the JTAGICE mkI for the JTAG
+    parts it knows, a SerialUPDI adapter for UPDI.
     A JTAGICE mkII or AVR Dragon leaves the bus for 1.5 to 3 s after every sign-off, avrdude's at the
     end of an upload too, and a server started right after it would not find the probe. So, with
     nothing on USB, wait for it up to REENUMERATION_WAIT seconds -- but only when such a probe can be
@@ -685,8 +686,8 @@ def find_probe(args : argparse.Namespace, intf : str,
         explain_missing_probe(args, libusb, logger)
         return True, None
     explain = lambda: explain_missing_probe(args, libusb, logger)  # pylint: disable=unnecessary-lambda-assignment
-    if args.tool == serialupdibackend.TOOL:
-        return find_serialupdi(args, intf, logger)
+    if args.tool == serialupdibackend.TOOL or (args.tool is None and intf == 'updi'):
+        return find_serialupdi(args, intf, logger, explain)
     if args.tool == jtag1backend.TOOL or (args.tool is None and intf == 'jtag'):
         return find_jtagice1(args, intf, logger, explain)
     return find_dwlink(args, intf, logger, explain)
@@ -897,12 +898,12 @@ def find_jtagice1(args : argparse.Namespace, intf : str, logger : logging.Logger
         return True, None
     return False, found[0]
 
-def find_serialupdi(args : argparse.Namespace, intf : str,
-                        logger : logging.Logger) -> tuple[bool, ProbeCandidate | None]:
+def find_serialupdi(args : argparse.Namespace, intf : str, logger : logging.Logger,
+                        explain : Callable[[], None] = lambda: None) -> tuple[bool, ProbeCandidate | None]:
     """
-    A SerialUPDI adapter, for UPDI targets; only with -t serialupdi so far. Returns (abort, probe) like
-    find_probe. The adapter cannot be asked anything, so only an unambiguous serial port is taken, or
-    the one -u names.
+    A SerialUPDI adapter, for UPDI targets: with -t serialupdi, or without -t when nothing is on USB.
+    Returns (abort, probe) like find_probe. The adapter cannot be asked anything, so only an
+    unambiguous serial port is taken, or the one -u names.
     """
     if intf and intf != 'updi':   # no interface: only --reboot-debugger
         logger.critical("%s can only debug UPDI targets", serialupdibackend.PRODUCT)
@@ -910,7 +911,11 @@ def find_serialupdi(args : argparse.Namespace, intf : str,
     found = [c for c in serialupdibackend.discover()
              if not args.serialnumber or c.matches(args.serialnumber)]
     if not found:
-        logger.critical("No serial port for %s found", serialupdibackend.PRODUCT)
+        if args.tool == serialupdibackend.TOOL:
+            logger.critical("No serial port for %s found", serialupdibackend.PRODUCT)
+        else:
+            logger.critical("No compatible tool discovered")
+            explain()
         return True, None
     if len(found) > 1:
         logger.critical("More than one serial port; name the one of the %s adapter with -u, e.g., -u %s",

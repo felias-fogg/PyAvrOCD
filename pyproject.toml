@@ -1,6 +1,6 @@
 [project]
 name = "pyavrocd"
-version = "2.3.0"
+version = "2.4.0"
 description = "A cross-platform GDB server for AVR MCUs"
 authors = [
     {name = "Bernhard Nebel",email = "nebel@arduino-craft-corner.de"}

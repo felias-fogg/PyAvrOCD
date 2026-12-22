@@ -126,7 +126,7 @@ def setup_options(parser : argparse.ArgumentParser) -> None:
     parser.add_argument('-b', '--baud',
                             type=int,
                             dest='baud',
-                            help='Communication speed of attached dw-link debugger',
+                            help='Communication speed of attached dw-link debugger or SerialUPDI adapter',
                             default=115200)
     parser.add_argument('-c', '--clock',
                             type=float,
@@ -1221,6 +1221,9 @@ def main() -> int:
     serveropts : list [ str ] = server_options(args, spec)
     if programmer == 'serialupdi':   # the server takes a serial port for it only when told so
         serveropts += [ '-t', 'serialupdi' ] + ([] if args.usbsn else [ '-u', port ])
+        if args.baud != 115200:          # for SerialUPDI, the baud rate is the server's -C
+            ix = serveropts.index('--dw-link-baud')
+            serveropts[ix:ix+2] = [ '-C', str(args.baud/1000) ]
 
     # create list of feasible tests
     all_scripts, script_list = select_tests(spec, args.dev, args.script)

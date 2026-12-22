@@ -76,6 +76,11 @@ from pyavrocd.errors import FatalError
 TOOL : str = 'serialupdi'
 PRODUCT : str = 'SerialUPDI'
 DEFAULT_BAUD : int = 115200       # pymcuprog's and avr-absurd's default; -C sets another one
+# Recommended UPDI baud range (datasheets, e.g. AVR128DA Table 35-1): the link comes up, and
+# every BREAK falls back, at the 4 MHz default UPDI clock (max. 225 kbps, 230400 measured to
+# work); the raised clock (32 MHz, or 16 MHz on NVM P:0 parts) needs at least 0.6/0.3 kbps.
+MIN_BAUD : int = 600
+MAX_BAUD : int = 230400
 
 # OCD registers, offsets from ocd_base (avr-absurd)
 OCD_BP0A, OCD_BP0AT, OCD_BP1A, OCD_BP1AT = 0x00, 0x02, 0x04, 0x06
@@ -131,7 +136,10 @@ class SerialUpdiBackend(AvrSession):
         if iface != 'updi':
             raise BackendNotSupportedError("{} can only debug UPDI targets".format(PRODUCT))
         self.candidate : ProbeCandidate = candidate
-        self.baud : int = args.kbps * 1000 if args.kbps else DEFAULT_BAUD
+        self.baud : int = round(args.kbps * 1000) if args.kbps else DEFAULT_BAUD
+        if not MIN_BAUD <= self.baud <= MAX_BAUD:
+            raise BackendError("{} communication speed must be between {} and {} kbaud".
+                                   format(PRODUCT, MIN_BAUD/1000, MAX_BAUD/1000))
         self.provider : NvmAccessProviderSerial | None = None
         self._ocd : int = self.device_info.get('ocd_base', 0x0F80)
         self._v0 : bool = False            # OCD version 0 (tinyAVR 0/1): PC in bytes
