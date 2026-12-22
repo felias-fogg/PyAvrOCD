@@ -32,9 +32,6 @@ Next, you have to install the appropriate Arduino packages. Activate the `Boards
 
 {!details-install-package.md!}
 
-!!! info "Linux systems"
-    After the installation, users of Linux systems will need to add `udev` rules. Download [https://pyavrocd.io/99-edbg-debuggers.rules](https://pyavrocd.io/99-edbg-debuggers.rules), edit if you want, and copy to `/etc/udev/rules.d/`.
-
 ### Step 2: Load sketch and select board
 
 Load a sketch, e.g., the `Blink` sketch, and select the right board: `Tools -> Board -> <package> -> <board>`. If you want to use serial I/O, you need to select the right `Port` in the `Tools` menu. The boards do not always use the standard serial interface. Check out the [section on supported Microchip boards](supported-boards.md). Finally, you may want to set a few additional options in the `Tools` menu, such as the chip, the pinout, etc.

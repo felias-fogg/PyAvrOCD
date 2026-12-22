@@ -28,9 +28,6 @@ Next you have to install the new packages. Activate the `Boards Manager`, select
 
 {!details-install-package.md!}
 
-!!! info "Linux systems"
-    After the installation, users of Linux systems will need to add `udev` rules. Download [https://pyavrocd.io/99-edbg-debuggers.rules](https://pyavrocd.io/99-edbg-debuggers.rules), edit if you want, and copy to `/etc/udev/rules.d/`.
-
 ### Step 2: Load sketch and select board
 
 Load a sketch, e.g., the `Blink` sketch, and select the right board: `Tools -> Board -> XMiniCore -> Atmel atmega328p Xplained mini`. If you want to use serial I/O, you may also want to select the right `Port` in the `Tools` menu.

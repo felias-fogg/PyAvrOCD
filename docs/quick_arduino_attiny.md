@@ -27,9 +27,6 @@ Next, you have to install the new packages. Activate the `Boards Manager`, selec
 
 {!details-install-package.md!}
 
-!!! info "Linux systems"
-    After the installation, users of Linux systems will need to add `udev` rules. Download [https://pyavrocd.io/99-edbg-debuggers.rules](https://pyavrocd.io/99-edbg-debuggers.rules), edit if you want, and copy to `/etc/udev/rules.d/`.
-
 ### Step 2: Connect the target with the debug probe
 
 You need to set up the hardware on a breadboard and use a few jumper wires to connect the ATtiny to the debug probe. Further, as is obvious from the Fritzing sketch, you need an external power supply. Note that the notch or dot on the ATtiny is oriented towards the left.
