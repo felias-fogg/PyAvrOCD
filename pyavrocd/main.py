@@ -373,6 +373,9 @@ def setup_logging(args : argparse.Namespace, log_rsp : bool) -> None:
         getLogger('pymcuprog.deviceinfo.deviceinfo').setLevel(logging.ERROR)
         # suppress errors of not connecting: It is intended!
         getLogger('pymcuprog.nvm').setLevel(logging.CRITICAL)
+        # pymcuprog's SerialUPDI stack reports every link-up, SIB field and reset step;
+        # the backend says once what matters (port, baud, SIB)
+        getLogger('pymcuprog.serialupdi').setLevel(logging.WARNING)
 
 #pylint: disable=too-many-branches
 def process_arguments(args : argparse.Namespace, logger : logging.Logger) -> tuple [None|int, str, str]:
