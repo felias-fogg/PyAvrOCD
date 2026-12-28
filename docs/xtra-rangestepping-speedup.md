@@ -37,18 +37,18 @@ $z1,<func>,2             ;; remove temp BP
 $m 00 ...
 ```
 
-This means that if the first kind of sequence is observed, then one could remember that if the next time, range-stepping is requested for the same range, we could ignore all `call`, `rcall`, and `icall` instructions.
-
-Basically, it means that if we simply ignore `m` (and perhaps `x`) records, then the following sequence should trigger the `call-ignore` mode:
+This means that if the first kind of sequence is observed, GDB has stepped over the call that returns to `<addr>`. Ignoring `m` (and perhaps `x`) records, the sequence is:
 
 1. `$vCont;r<range>`
 2. `$Z1,<addr>` with `<addr>` inside `<range>`
 3. `$vCont;c`
-4. `$z1,<addr>`
-5. `$vCont;r<range>` with same range
+4. `$z1,<addr>` with the same `<addr>`
+5. `$vCont;r<range>` with the same range
 
-If the range stepping method is called now, it can ignore all `call` instructions as potential branch points and as instructions to jump outside the range.  If any other record is received, the `call-ignore` mode will be disabled.
+From then on, range stepping in this range can ignore the direct call (`call` or `rcall`) that returns to `<addr>`, as a branch point and as an exit. The return addresses collected this way are kept as long as GDB keeps range stepping in the same range, so that a second call in the same line is added when GDB steps over it as well. Any other record, or a different range, clears them.
 
-Will that be enough to distinguish it from simply leaving the range, setting a breakpoint in the range, and then stopping again in the range, removing the breakpoint and then continue in the range? Yes. When execution is stopped, GDB will also use `$qfThreadInfo` and `$qsThreadInfo` records. So, the above sequence is distinctive.
+Why only that call, and not all calls in the range? The sequence does not tell `next` from `step`: `step` steps over a function without line info in the same way, for instance a libgcc helper such as `__mulsi3`. In a line like `r = nodebug(a) + bar(a);`, GDB sends exactly the same records for `step` and for `next` until the call of `bar`. If all calls were ignored from then on, `step` would run through `bar` instead of stopping in it. Whether GDB steps into a function depends only on that function, though, and the target of a direct call is fixed. So GDB would step over a call it has stepped over once again, whether it executes `next` or `step`. Indirect calls (`icall`, `eicall`) are never ignored, because their target may differ from one call to the next.
 
-This method has been implemented in version 1.2.1.
+The collected return addresses must not survive into the next command, since a call that `next` stepped over may be one that `step` enters. When execution stops and the stop is reported to the user, GDB queries the thread list (`$qfThreadInfo`, or `$qL` with a stub that does not support it), which clears them.
+
+The first version of this method, from version 1.2.1 on, ignored all calls in the range once the sequence had been observed. The restriction to the call sites GDB has stepped over came after version 2.4.0.

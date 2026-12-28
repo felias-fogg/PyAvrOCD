@@ -397,6 +397,10 @@ tests:
         response: _delay_ms
       - stimulus: next
         response: LedOff
+      - stimulus: next
+        response: NoLineInfo
+      - stimulus: step                    # GDB steps over NoLineInfo, but must stop in LedToggle
+        response: "LedToggle () at"
       - stimulus: delete 1
       - stimulus: "break range.ino:loop"
         response: Breakpoint 2
@@ -473,6 +477,10 @@ tests:
         response: _delay_ms
       - stimulus: next
         response: LedOff
+      - stimulus: next
+        response: NoLineInfo
+      - stimulus: step                    # GDB steps over NoLineInfo, but must stop in LedToggle
+        response: "LedToggle () at"
       - stimulus: delete 1
       - stimulus: break range.ino:loop
         response: Breakpoint 2
@@ -636,6 +644,10 @@ tests:
         response: _delay_ms
       - stimulus: next
         response: LedOff
+      - stimulus: next
+        response: NoLineInfo
+      - stimulus: step                    # GDB steps over NoLineInfo, but must stop in LedToggle
+        response: "LedToggle () at"
       - stimulus: cont
         response: cnt = 0
       - stimulus: next

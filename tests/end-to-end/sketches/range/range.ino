@@ -5,12 +5,18 @@
 //    having it executed once) -- does not apply to dw-link!
 // 3) a loop with two different exit points (regular + return) uses single instruction stepping
 // 4) a deadloop without any exit points runs fast (without single instruction stepping)
+// 5) 'step' over a line calling a function without line info and then one with line info
+//    stops in the second one: GDB steps over the first one, and only that call may be ignored
 // For UPDI and JTAG targets, HWBP-only mode is used and 1 or 3 HWBPS are allocated
 
 #include <util/delay.h>
 #include "ledsignal.h"
 
 volatile unsigned long cnt;
+
+// A function without line info: assembler without .loc directives
+extern "C" void NoLineInfo(void);
+asm(".section .text\n.global NoLineInfo\nNoLineInfo:\n  nop\n  ret\n");
 
 void LedToggle(void)
 {
@@ -26,6 +32,7 @@ void setup(void)
   LedOn();
   _delay_ms(300);
   LedOff();
+  NoLineInfo(); LedToggle();
 }
 
 void loop(void)

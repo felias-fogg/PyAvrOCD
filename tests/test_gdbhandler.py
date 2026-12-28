@@ -15,7 +15,7 @@ from pyavrocd.memory import Memory
 from pyavrocd.monitor import MonitorCommand
 from pyavrocd.livetests import LiveTests
 from pyavrocd.main import options
-from pyavrocd.breakexec import BreakAndExec, SIGHUP, SIGINT, SIGILL, SIGBUS, SIGSYS
+from pyavrocd.breakexec import BreakAndExec, SIGHUP, SIGINT, SIGILL, SIGBUS, SIGSYS, SIGTRAP
 
 # generate an RSP packet from a string
 def rsp(packet):
@@ -659,8 +659,65 @@ class TestGdbHandler(TestCase):
         self.set_up()
         self.gh.bp.range_step.return_value = SIGILL
         self.gh.dispatch('vCont', b';r0020,0040:1')
-        self.gh.bp.range_step.assert_called_with(32,64,False)
+        self.gh.bp.range_step.assert_called_with(32,64,frozenset())
         self.gh.comsocket.sendall.assert_called_with(rsp("S04"))
+
+    # What GDB sends for 'step' or 'next' on  r = nodebug(a) + bar(a);  (range 0xac-0xd2),
+    # where nodebug has no line info: GDB steps over it in both cases, by a breakpoint at
+    # its return address 0xb8. Measured with avr-gdb 17.2.3; plain 's' there replaced by 'vCont;r'.
+    STEP_OVER_NODEBUG = [ ('vCont', b';rac,d2:1'), ('m', b'8008fc,2'), ('m', b'ac,c'),
+                          ('m', b'b8,2'), ('Z', b'1,b8,2'), ('vCont', b';c'), ('m', b'ac,c'),
+                          ('z', b'1,b8,2'), ('vCont', b';rac,d2:1') ]
+    STEP_OVER_BAR = [ ('m', b'8008fc,2'), ('m', b'ac,1a'), ('m', b'c6,2'), ('Z', b'1,c6,2'),
+                      ('vCont', b';c'), ('m', b'ac,1a'), ('z', b'1,c6,2'), ('vCont', b';rac,d2:1') ]
+
+    def replay(self, packets):
+        """Dispatch the packets and return the stepped_over argument of each range_step call"""
+        self.gh.bp.range_step.return_value = SIGTRAP
+        for cmd, pkt in packets:
+            self.gh.dispatch(cmd, pkt)
+        return [ c.args[2] for c in self.gh.bp.range_step.call_args_list ]
+
+    def test_rangestep_only_stepped_over_call_ignored(self):
+        # 'step' would now enter bar, so only the call of nodebug may be ignored
+        self.set_up()
+        self.assertEqual(self.replay(self.STEP_OVER_NODEBUG), [frozenset(), frozenset({0xb8})])
+        self.gh.bp.range_step.assert_called_with(0xac, 0xd2, frozenset({0xb8}))
+
+    def test_rangestep_stepped_over_calls_accumulate(self):
+        # 'next' steps over bar as well: then both calls are ignored
+        self.set_up()
+        self.assertEqual(self.replay(self.STEP_OVER_NODEBUG + self.STEP_OVER_BAR)[-1],
+                         frozenset({0xb8, 0xc6}))
+
+    def test_rangestep_stepped_over_reset_by_other_packet(self):
+        # a stop reported to the user brings a thread list query: nothing is carried over
+        self.set_up()
+        packets = self.STEP_OVER_NODEBUG[:-1] + [('qfThreadInfo', b'')] + self.STEP_OVER_NODEBUG[-1:]
+        self.assertEqual(self.replay(packets), [frozenset(), frozenset()])
+
+    def test_rangestep_manual_interaction_not_stepped_over(self):
+        # The same records produced by hand: 'tbreak *0xb8' and 'continue' after a stop in
+        # nodebug, then 'step'. GDB queries the thread list at the stop reported to the user,
+        # between 'c' and 'z1' (measured with avr-gdb 17.2.3), so nothing is carried over.
+        self.set_up()
+        packets = [ ('vCont', b';rac,d2:1'), ('m', b'8008fc,2'), ('m', b'ac,c'), ('m', b'b8,2'),
+                    ('Z', b'1,b8,2'), ('vCont', b';c'), ('qfThreadInfo', b''),
+                    ('qsThreadInfo', b''), ('z', b'1,b8,2'), ('m', b'ac,c'),
+                    ('vCont', b';rac,d2:1') ]
+        self.assertEqual(self.replay(packets), [frozenset(), frozenset()])
+
+    def test_rangestep_stepped_over_reset_by_new_range(self):
+        self.set_up()
+        self.assertEqual(self.replay(self.STEP_OVER_NODEBUG + [('vCont', b';rd2,dc:1'),
+                                                               ('vCont', b';rac,d2:1')])[2:],
+                         [frozenset(), frozenset()])
+
+    def test_rangestep_other_bp_removed_not_stepped_over(self):
+        # the breakpoint removed is not the one set in the range
+        self.set_up()
+        packets = [ p if p[0] != 'z' else ('z', b'1,ba,2') for p in self.STEP_OVER_NODEBUG ]
+        self.assertEqual(self.replay(packets), [frozenset(), frozenset()])
 
     def test_vcont_handler_illformed1(self):
         self.set_up()

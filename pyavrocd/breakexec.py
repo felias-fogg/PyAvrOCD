@@ -75,6 +75,7 @@ class BreakAndExec():
         self._iooffset : int = self.dbg.get_iooffset()
         self._range_start : int | None = None
         self._range_end : int = 0
+        self._range_stepped_over : frozenset[int] = frozenset()
         self._range_word : list[int] = []
         self._range_branch : list[int] = []
         self._sim_watch : tuple[str, int] | None = None # watchpoint hit by a simulated LDS/STS
@@ -587,7 +588,7 @@ class BreakAndExec():
         self.dbg.program_counter_write((addr + 2) >> 1)
         return True
 
-    def range_step(self, start : int, end : int, call_ignore : bool) -> int | None:
+    def range_step(self, start : int, end : int, stepped_over : frozenset[int]) -> int | None:
         """
         Range stepping: Break only if we leave the interval start-end. If we can cover all
         exit points, we watch them. If it is an inside point (e.g., RET), we single-step on it.
@@ -598,9 +599,13 @@ class BreakAndExec():
         this was to be done to deal with breakpoints at the starting point. However, GDB will make
         a single step by itself, so we do not need to stop after the first step.
 
-        The call_ignore mode is set by the handler when a previous GDB command sequence led to
-        the conviction that the range stepping is part of a 'step over' command. It will lead to
-        ignoring call instructions as branching and exiting instructions.
+        stepped_over holds the return addresses of the calls in this range that GDB has already
+        stepped over (by a breakpoint at the return address), as the handler has observed it.
+        A direct call (CALL, RCALL) returning to such an address is ignored as a branching and
+        exiting instruction: its target is fixed, and GDB's decision whether to step into a
+        function depends only on the function, so GDB would step over it again. This holds
+        for 'next' as well as for 'step', which steps over functions without line info.
+        Indirect calls are never ignored, since their target may change.
 
         There is one corner case: If only hardware breakpoints are allowed, and all of them
         are in use, we simply single-step.
@@ -619,7 +624,7 @@ class BreakAndExec():
         if addr < start or addr >= end: # starting outside of range, should not happen!
             self.logger.error("PC 0x%X is not in range 0x%X-0x%X for range stepping", addr, start, end)
             return SIGABRT
-        new_range : bool = self._build_range(start, end, call_ignore)
+        new_range : bool = self._build_range(start, end, stepped_over)
         if not self.update_breakpoints(addr, release_temp=new_range):
             return SIGSYS
         if (addr in self._range_exit or # starting at possible exit point inside range
@@ -668,7 +673,7 @@ class BreakAndExec():
         self.logger.debug("Only single step possible")
         return self.single_step(None, fresh=False)
 
-    def _build_range(self, start : int, end : int, call_ignore : bool) -> bool:
+    def _build_range(self, start : int, end : int, stepped_over : frozenset[int]) -> bool:
         """
         Collect all instructions in the range and analyze them. Find all points, where
         an instruction possibly leaves the range. This includes the first instruction
@@ -677,10 +682,13 @@ class BreakAndExec():
         hardware BPs, then one can check for all them. In case of dW this number is one.
         However, this is enough for handling _delay_ms(_). In all other cases, we stop at all
         branching instructions, memorized in self._range_branch, and single-step them.
+        Direct calls returning to an address in stepped_over are not considered at all.
         Return False, if the range is already established.
         """
-        if start == self._range_start and end == self._range_end:
+        if (start == self._range_start and end == self._range_end and
+                stepped_over == self._range_stepped_over):
             return False # previously analyzed
+        self._range_stepped_over = stepped_over
         self._range_word = []
         self._range_exit = set()
         self._range_branch = []
@@ -694,7 +702,8 @@ class BreakAndExec():
             dest : list[int] = []
             opcode : int = self._range_word[i]
             secondword : int = self._range_word[i+1]
-            if call_ignore and self._callx_instr(opcode):
+            if (self._direct_call_instr(opcode) and
+                    start + (i + 1 + self._two_word_instr(opcode)) * 2 in stepped_over):
                 self.logger.debug("Call instruction ignored at: 0x%X", start + i*2)
                 i += 1 + self._two_word_instr(opcode)
                 continue
@@ -950,6 +959,13 @@ class BreakAndExec():
         return (((opcode & 0xFFEF) == 0x9509) or # (E)ICALL
                 ((opcode & 0xFE0E) == 0x940E) or # CALL
                 ((opcode & 0xF000) == 0xD000)) # RCALL
+
+    @staticmethod
+    def _direct_call_instr(opcode : int) -> bool:
+        """
+        Returns True when the opcode is a CALL or RCALL instruction, i.e., one with a fixed target
+        """
+        return BreakAndExec._callx_instr(opcode) and (opcode & 0xFFEF) != 0x9509
 
     @staticmethod
     def _jmpx_instr(opcode : int) -> bool:

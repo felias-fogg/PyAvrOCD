@@ -46,7 +46,9 @@ class GdbHandler():
         self.bp : BreakAndExec = BreakAndExec(self.mon, avrdebugger, self.mem.flash_read_word)
         self._rs_start : int = 0
         self._rs_stop : int = 0
-        self._rs_stage : int = 0 # stage 1: vCont;r, 2: Z1, 3: vCont;c, 4: z1; 5: vCont;r
+        self._rs_stage : int = 0 # stage 1: vCont;r, 2: Z1, 3: vCont;c, 4: z1
+        self._rs_bp : int = 0    # address of the Z1 in stage 2, the return address of a call
+        self._rs_returns : set[int] = set() # return addresses of calls GDB has stepped over
         self._dw_start : bool = bool(args.debugwire) and args.debugwire[0] == 'e'   # not 'keep'
         self._nomm : bool = args.nomm
         self._once : bool = args.once
@@ -110,7 +112,7 @@ class GdbHandler():
         if self._interrupt and cmd in ['vCont', '']: # synchronize Ctrl-C with the flow of commands
             self._interrupt = False
             cmd = '.'
-        if cmd not in [ 'vCont', 'm', 'Z', 'z', '']: # Only these commands can enable call_ignore mode
+        if cmd not in [ 'vCont', 'm', 'Z', 'z', '']: # Only these keep the call sites stepped over
             self.logger.debug("Reset self._rs_stage = 0")
             self._rs_stage = 0
         try:
@@ -679,27 +681,23 @@ class GdbHandler():
                 step_range = packet[2:].split(b':')[0].split(b',')
                 start : int = int(step_range[0],16)
                 stop : int = int(step_range[1],16)
-                if self._rs_stage == 0:
+                # A breakpoint GDB sets in the range after leaving it (stage 2), a continue
+                # (stage 3), the removal of that breakpoint (stage 4) and range stepping in the
+                # same range again mean that GDB has stepped over the call returning there.
+                # Those return addresses are collected until the range changes or another
+                # kind of packet arrives (dispatch), as GDB sends at each stop it reports.
+                if self._rs_stage in (1, 4) and self._rs_start == start and self._rs_stop == stop:
+                    if self._rs_stage == 4: # GDB has stepped over the call returning to _rs_bp
+                        self._rs_returns.add(self._rs_bp)
+                else:
                     self._rs_start = start
                     self._rs_stop = stop
-                    self._rs_stage = 1
-                    self.logger.debug("rs_stage=%d", self._rs_stage)
-                elif self._rs_stage == 1:
-                    if self._rs_start != start or self._rs_stop != stop:
-                        self._rs_stage = 0
-                        self.logger.debug("rs_stage=%d", self._rs_stage)
-                elif self._rs_stage >= 4:
-                    if self._rs_start != start or self._rs_stop != stop:
-                        self._rs_stage = 0
-                        self.logger.debug("rs_stage=%d", self._rs_stage)
-                    else:
-                        self._rs_stage = 5
-                        self.logger.debug("rs_stage=%d", self._rs_stage)
-                else:
-                    self._rs_stage = 0
-                    self.logger.debug("rs_stage=%d", self._rs_stage)
-                self.logger.debug("self._rs_stage=%d", self._rs_stage)
-                self._send_execution_result_signal(self.bp.range_step(start, stop, self._rs_stage == 5))
+                    self._rs_returns = set()
+                self._rs_stage = 1
+                self.logger.debug("rs_stage=%d, stepped over: %s", self._rs_stage,
+                                      [hex(x) for x in sorted(self._rs_returns)])
+                self._send_execution_result_signal(self.bp.range_step(start, stop,
+                                                                       frozenset(self._rs_returns)))
             else:
                 self.send_packet("") # unknown
         else:
@@ -895,7 +893,7 @@ class GdbHandler():
         self.logger.debug("RSP packet: remove BP of type %s at %s", breakpoint_type, addr)
         if breakpoint_type in {b"0", b"1"}:
             if self._rs_stage == 3:
-                if self._rs_start <= int(addr, 16) < self._rs_stop:
+                if int(addr, 16) == self._rs_bp:
                     self._rs_stage = 4
                     self.logger.debug("rs_stage=%d", self._rs_stage)
                 else:
@@ -926,6 +924,7 @@ class GdbHandler():
         if breakpoint_type in {b"0", b"1"}:
             if self._rs_stage == 1:
                 if self._rs_start <= int(addr, 16) < self._rs_stop:
+                    self._rs_bp = int(addr, 16)
                     self._rs_stage = 2
                     self.logger.debug("rs_stage=%d", self._rs_stage)
                 else:

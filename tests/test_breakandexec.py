@@ -581,7 +581,7 @@ class TestBreakAndExec(TestCase):
         self.bp.mon.is_old_exec.return_value = True
         self.bp.mon.is_range.return_value = False
         self.bp.mon.is_onlyswbps.return_value = False
-        self.assertEqual(self.bp.range_step(10,20,False), SIGTRAP)
+        self.assertEqual(self.bp.range_step(10,20, frozenset()), SIGTRAP)
         self.bp.dbg.program_counter_read.assert_called_once()
         self.bp.dbg.step.assert_called_once()
         self.bp.dbg.run.assert_not_called()
@@ -595,7 +595,7 @@ class TestBreakAndExec(TestCase):
         self.bp.mon.is_onlyswbps.return_value = False
         self.bp.dbg.program_counter_read.return_value = 10
         self.bp._read_flash_word.return_value = 0x0000
-        self.assertEqual(self.bp.range_step(9,50,False), SIGTRAP)
+        self.assertEqual(self.bp.range_step(9,50, frozenset()), SIGTRAP)
         self.bp.dbg.program_counter_read.assert_called_once()
         self.bp._read_flash_word.assert_called_with(20)
         self.bp.dbg.step.assert_called_with(0x0000)
@@ -604,7 +604,7 @@ class TestBreakAndExec(TestCase):
     @patch('pyavrocd.breakexec.logging.getLogger', MagicMock())
     def test_range_step_equal_bounds(self):
         self.set_up()
-        self.bp.range_step(100, 100, False)
+        self.bp.range_step(100, 100, frozenset())
         self.bp.logger.debug.assert_called_with("Empty range: Simply single step")
 
     def test_range_step_possible_onlyhwbp0(self):
@@ -616,7 +616,7 @@ class TestBreakAndExec(TestCase):
         self.bp.insert_breakpoint(100)
         self.bp._read_flash_word.return_value =  0x0000
         self.bp.dbg.program_counter_read.return_value = 5
-        self.assertEqual(self.bp.range_step(10,14,False), SIGTRAP)
+        self.assertEqual(self.bp.range_step(10,14, frozenset()), SIGTRAP)
         self.bp.dbg.step.assert_called()
         self.bp.dbg.run.assert_not_called()
         self.bp.dbg.run_to.assert_not_called()
@@ -631,7 +631,7 @@ class TestBreakAndExec(TestCase):
         self.bp.insert_breakpoint(200)
         self.bp._read_flash_word.return_value =  0x0000
         self.bp.dbg.program_counter_read.return_value = 5
-        self.assertEqual(self.bp.range_step(10,14,False), SIGSYS)
+        self.assertEqual(self.bp.range_step(10,14, frozenset()), SIGSYS)
         self.bp.dbg.step.assert_not_called()
         self.bp.dbg.run.assert_not_called()
         self.bp.dbg.run_to.assert_not_called()
@@ -646,7 +646,7 @@ class TestBreakAndExec(TestCase):
         self.bp.dbg.program_counter_read.return_value = 5
         code = [ BREAKCODE, 0xef2f, 0xee81, 0xe094, BREAKCODE, BREAKCODE ]
         self.bp._read_flash_word.side_effect = code
-        self.assertEqual(self.bp.range_step(10,16,False), SIGILL)
+        self.assertEqual(self.bp.range_step(10,16, frozenset()), SIGILL)
         self.bp.dbg.step.assert_not_called()
         self.bp.dbg.run.assert_not_called()
         self.bp.dbg.run_to.assert_not_called()
@@ -661,7 +661,7 @@ class TestBreakAndExec(TestCase):
         self.bp.dbg.program_counter_read.return_value = 5
         code = [ SLEEPCODE, 0xef2f, 0xee81, 0xe094, SLEEPCODE, SLEEPCODE ]
         self.bp._read_flash_word.side_effect = code
-        self.assertEqual(self.bp.range_step(10,16,False), None)
+        self.assertEqual(self.bp.range_step(10,16, frozenset()), None)
         self.bp.dbg.program_counter_write.assert_not_called()
         self.bp.dbg.step.assert_not_called()
         self.bp.dbg.run.assert_not_called()
@@ -675,9 +675,9 @@ class TestBreakAndExec(TestCase):
         self.bp._read_flash_word.side_effect = code
         start = 0x033a
         end = 0x0344
-        self.bp._build_range(start, end, False)
+        self.bp._build_range(start, end, frozenset())
         self.bp.dbg.program_counter_read.return_value = start >> 1
-        self.assertEqual(self.bp.range_step(start, end, False), None)
+        self.assertEqual(self.bp.range_step(start, end, frozenset()), None)
         self.bp.dbg.run_to.assert_called_with(0x033e)
 
     def test_build_range_one_exit(self):
@@ -687,7 +687,7 @@ class TestBreakAndExec(TestCase):
         self.bp._read_flash_word.side_effect = code
         start = 0x0364
         end = 0x0376
-        self.bp._build_range(start, end, False)
+        self.bp._build_range(start, end, frozenset())
         self.assertEqual(start, self.bp._range_start)
         self.assertEqual(end, self.bp._range_end)
         self.assertEqual(code, self.bp._range_word)
@@ -701,12 +701,57 @@ class TestBreakAndExec(TestCase):
         self.bp._read_flash_word.side_effect = code
         start = 0x033a
         end = 0x0344
-        self.bp._build_range(start, end, False)
+        self.bp._build_range(start, end, frozenset())
         self.assertEqual(start, self.bp._range_start)
         self.assertEqual(end, self.bp._range_end)
         self.assertEqual(code, self.bp._range_word)
         self.assertEqual(set([0x342, 0x344]), self.bp._range_exit)
         self.assertEqual([ 0x33e, 0x340, 0x342, 0x344], self.bp._range_branch)
+
+    # r = nodebug(a) + bar(a); with avr-gcc 7.3.0 -Og for the ATmega328P, at 0xac-0xd2:
+    # lds r24/r25, call 0xde (nodebug), movw, lds r24/r25, call 0xa6 (bar), add, adc, sts, sts
+    CALLS_CODE = [ 0x9180, 0x0100, 0x9190, 0x0101, 0x940e, 0x006f, 0x01ec, 0x9180, 0x0100,
+                   0x9190, 0x0101, 0x940e, 0x0053, 0x0f8c, 0x1f9d, 0x9390, 0x0103, 0x9380,
+                   0x0102, 0x9180 ]
+
+    def test_build_range_calls(self):
+        self.set_up()
+        self.bp._read_flash_word.side_effect = self.CALLS_CODE
+        self.assertTrue(self.bp._build_range(0xac, 0xd2, frozenset()))
+        self.assertEqual({0xde, 0xa6, 0xd2}, self.bp._range_exit)
+        self.assertEqual([0xb4, 0xc2, 0xd2], self.bp._range_branch)
+
+    def test_build_range_one_call_stepped_over(self):
+        # GDB has stepped over nodebug (return address 0xb8), but not yet over bar:
+        # a 'step' must still stop at the call of bar
+        self.set_up()
+        self.bp._read_flash_word.side_effect = self.CALLS_CODE
+        self.assertTrue(self.bp._build_range(0xac, 0xd2, frozenset({0xb8})))
+        self.assertEqual({0xa6, 0xd2}, self.bp._range_exit)
+        self.assertEqual([0xc2, 0xd2], self.bp._range_branch)
+
+    def test_build_range_both_calls_stepped_over(self):
+        self.set_up()
+        self.bp._read_flash_word.side_effect = self.CALLS_CODE
+        self.assertTrue(self.bp._build_range(0xac, 0xd2, frozenset({0xb8, 0xc6})))
+        self.assertEqual({0xd2}, self.bp._range_exit)
+        self.assertEqual([0xd2], self.bp._range_branch)
+
+    def test_build_range_rebuilt_when_stepped_over_grows(self):
+        self.set_up()
+        self.bp._read_flash_word.side_effect = self.CALLS_CODE * 2
+        self.assertTrue(self.bp._build_range(0xac, 0xd2, frozenset()))
+        self.assertFalse(self.bp._build_range(0xac, 0xd2, frozenset()))
+        self.assertTrue(self.bp._build_range(0xac, 0xd2, frozenset({0xb8})))
+        self.assertEqual({0xa6, 0xd2}, self.bp._range_exit)
+
+    def test_build_range_indirect_call_never_ignored(self):
+        # icall at 0x100, rcall .+32 at 0x102; both return addresses marked as stepped over
+        self.set_up()
+        self.bp._read_flash_word.side_effect = [ 0x9509, 0xd010, 0x0000 ]
+        self.bp._build_range(0x100, 0x104, frozenset({0x102, 0x104}))
+        self.assertEqual({0x100}, self.bp._range_exit)
+        self.assertEqual([0x100, 0x104], self.bp._range_branch)
 
     def test_compute_possible_destination_of_branch(self):
         self.set_up()
