@@ -47,8 +47,8 @@ Basically, it means that if we simply ignore `m` (and perhaps `x`) records, then
 4. `$z1,<addr>`
 5. `$vCont;r<range>` with same range
 
-If the range stepping method is called now, it can ignore all `call` instructions as potential branch points and as instructions to jump outside the range.  If any other record is received, the `call-ignore` mode needs to be disabled.
+If the range stepping method is called now, it can ignore all `call` instructions as potential branch points and as instructions to jump outside the range.  If any other record is received, the `call-ignore` mode will be disabled.
 
-Will that be enough to distinguish it from simply leaving the range, setting a breakpoint in the range, and then stopping again in the range? Yes. When execution is stopped, GDB will also use `$qfThreadInfo` and `$qsThreadInfo` records. So, the above sequence seems to be distinctive.
+Will that be enough to distinguish it from simply leaving the range, setting a breakpoint in the range, and then stopping again in the range, removing the breakpoint and then continue in the range? Yes. When execution is stopped, GDB will also use `$qfThreadInfo` and `$qsThreadInfo` records. So, the above sequence is distinctive.
 
 This method has been implemented in version 1.2.1.
