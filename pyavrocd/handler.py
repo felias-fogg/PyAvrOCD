@@ -49,6 +49,12 @@ class GdbHandler():
         self._rs_stage : int = 0 # stage 1: vCont;r, 2: Z1, 3: vCont;c, 4: z1
         self._rs_bp : int = 0    # address of the Z1 in stage 2, the return address of a call
         self._rs_returns : set[int] = set() # return addresses of calls GDB has stepped over
+        # Ignoring the calls in _rs_returns is safe only if GDB queries the thread list at each
+        # stop it reports to the user, which it does from 7.9 on (normal_stop), but 7.7 and 7.8,
+        # which already range-step, do not. So it is enabled once such a query has followed an
+        # execution request, and not by the queries of the initialization sequence.
+        self._resumed : bool = False             # GDB has requested execution
+        self._thread_query_at_stop : bool = False # GDB has queried the thread list after a stop
         self._dw_start : bool = bool(args.debugwire) and args.debugwire[0] == 'e'   # not 'keep'
         self._nomm : bool = args.nomm
         self._once : bool = args.once
@@ -212,6 +218,7 @@ class GdbHandler():
         'c': Continue execution, either at current address or at given address
         """
         self.logger.debug("RSP packet: Continue")
+        self._resumed = True
         if not self.__debugger_is_active():
             return
         newpc : int | None = None
@@ -560,6 +567,8 @@ class GdbHandler():
         if we do not have it already
         """
         self.logger.debug("RSP packet: qSupported query.")
+        self._resumed = False # a new GDB connection: it has to show again that it queries at stops
+        self._thread_query_at_stop = False
         answer : str = 'PacketSize=%X' % self.packet_size
         if not self._nomm:
             answer += ';qXfer:memory-map:read+'
@@ -589,6 +598,9 @@ class GdbHandler():
         'qfThreadInfo': get info about active threads
         """
         self.logger.debug("RSP packet: first thread info query, will answer 'm01'")
+        if self._resumed and not self._thread_query_at_stop:
+            self._thread_query_at_stop = True
+            self.logger.debug("GDB queries the thread list after a stop: stepped-over calls can be ignored")
         self.send_packet("m01")
 
     def _subsequent_thread_info_handler(self, _ : bytes) -> None:
@@ -616,6 +628,7 @@ class GdbHandler():
         """
         's': single step, perhaps starting at a different address
         """
+        self._resumed = True
         if not self.__debugger_is_active():
             return
         newpc : int | None = None
@@ -685,7 +698,8 @@ class GdbHandler():
                 # (stage 3), the removal of that breakpoint (stage 4) and range stepping in the
                 # same range again mean that GDB has stepped over the call returning there.
                 # Those return addresses are collected until the range changes or another
-                # kind of packet arrives (dispatch), as GDB sends at each stop it reports.
+                # kind of packet arrives (dispatch), as GDB sends at each stop it reports
+                # from 7.9 on; they are passed on only when GDB has shown that it does so.
                 if self._rs_stage in (1, 4) and self._rs_start == start and self._rs_stop == stop:
                     if self._rs_stage == 4: # GDB has stepped over the call returning to _rs_bp
                         self._rs_returns.add(self._rs_bp)
@@ -694,10 +708,13 @@ class GdbHandler():
                     self._rs_stop = stop
                     self._rs_returns = set()
                 self._rs_stage = 1
-                self.logger.debug("rs_stage=%d, stepped over: %s", self._rs_stage,
-                                      [hex(x) for x in sorted(self._rs_returns)])
-                self._send_execution_result_signal(self.bp.range_step(start, stop,
-                                                                       frozenset(self._rs_returns)))
+                ignore : frozenset[int] = frozenset(self._rs_returns) \
+                    if self._thread_query_at_stop else frozenset()
+                self.logger.debug("rs_stage=%d, stepped over: %s%s", self._rs_stage,
+                                      [hex(x) for x in sorted(ignore)],
+                                      "" if self._thread_query_at_stop else " (no thread query at stops yet)")
+                self._resumed = True
+                self._send_execution_result_signal(self.bp.range_step(start, stop, ignore))
             else:
                 self.send_packet("") # unknown
         else:

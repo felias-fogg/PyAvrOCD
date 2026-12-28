@@ -671,9 +671,20 @@ class TestGdbHandler(TestCase):
     STEP_OVER_BAR = [ ('m', b'8008fc,2'), ('m', b'ac,1a'), ('m', b'c6,2'), ('Z', b'1,c6,2'),
                       ('vCont', b';c'), ('m', b'ac,1a'), ('z', b'1,c6,2'), ('vCont', b';rac,d2:1') ]
 
-    def replay(self, packets):
-        """Dispatch the packets and return the stepped_over argument of each range_step call"""
+    # GDB from 7.9 on: the thread list query after the stop of a continue
+    QUERY_AFTER_STOP = [ ('vCont', b';c'), ('m', b'ac,c'), ('qfThreadInfo', b''),
+                         ('qsThreadInfo', b'') ]
+    # the queries of the initialization sequence, before any execution
+    QUERY_AT_INIT = [ ('qSupported', b''), ('qfThreadInfo', b''), ('qsThreadInfo', b'') ]
+
+    def replay(self, packets, gdb79=True):
+        """
+        Dispatch the packets and return the stepped_over argument of each range_step call;
+        with gdb79, GDB has shown before that it queries the thread list after a stop
+        """
         self.gh.bp.range_step.return_value = SIGTRAP
+        if gdb79:
+            packets = self.QUERY_AFTER_STOP + packets
         for cmd, pkt in packets:
             self.gh.dispatch(cmd, pkt)
         return [ c.args[2] for c in self.gh.bp.range_step.call_args_list ]
@@ -683,6 +694,37 @@ class TestGdbHandler(TestCase):
         self.set_up()
         self.assertEqual(self.replay(self.STEP_OVER_NODEBUG), [frozenset(), frozenset({0xb8})])
         self.gh.bp.range_step.assert_called_with(0xac, 0xd2, frozenset({0xb8}))
+
+    def test_rangestep_no_thread_query_at_stops(self):
+        # GDB 7.7 and 7.8 range-step, but do not query the thread list at reported stops:
+        # stepped-over calls are collected, but never ignored
+        self.set_up()
+        self.assertEqual(self.replay(self.QUERY_AT_INIT + self.STEP_OVER_NODEBUG, gdb79=False),
+                         [frozenset(), frozenset()])
+        self.assertFalse(self.gh._thread_query_at_stop)
+
+    def test_rangestep_thread_query_after_stop_enables(self):
+        # the initialization queries do not count, the first one after a stop does
+        self.set_up()
+        packets = self.QUERY_AT_INIT + self.QUERY_AFTER_STOP + self.STEP_OVER_NODEBUG
+        self.assertEqual(self.replay(packets, gdb79=False), [frozenset(), frozenset({0xb8})])
+        self.assertTrue(self.gh._thread_query_at_stop)
+
+    def test_rangestep_thread_query_after_range_step_enables(self):
+        # a range step is an execution request, too
+        self.set_up()
+        packets = [('vCont', b';rac,d2:1'), ('qfThreadInfo', b''), ('qsThreadInfo', b'')]
+        self.replay(packets, gdb79=False)
+        self.assertTrue(self.gh._thread_query_at_stop)
+
+    def test_rangestep_new_connection_resets_thread_query(self):
+        # in extended-remote mode, the handler outlives a GDB: the next one has to show it again
+        self.set_up()
+        self.replay([], gdb79=True)
+        self.assertTrue(self.gh._thread_query_at_stop)
+        self.assertEqual(self.replay(self.QUERY_AT_INIT + self.STEP_OVER_NODEBUG, gdb79=False)[-2:],
+                         [frozenset(), frozenset()])
+        self.assertFalse(self.gh._thread_query_at_stop)
 
     def test_rangestep_stepped_over_calls_accumulate(self):
         # 'next' steps over bar as well: then both calls are ignored

@@ -691,6 +691,40 @@ tests:
           - setup
       - import: epilog
 
+# Checks that call sites collected while range stepping do not survive a stop reported to the
+# user: 'step' into LedToggle, 'finish' and 'step' produce the same records as GDB stepping over
+# a call (range step, Z1 at the return address in the range, continue, z1, range step in the same
+# range). Only the thread list query GDB sends at the reported stops tells them apart. If the
+# call in the loop were ignored, the last 'step' would run through the whole loop and end at
+# LedOff instead of in LedToggle. This holds only if GDB needs no breakpoint to stop at the
+# start of LedToggle, i.e., if its first line begins at its entry (no prologue to skip).
+  range_manual:
+    requires:
+      arduino: true
+    sketch: range
+    steps:
+      - stimulus: set logging file log/range_manual.log
+      - import: prolog
+      - stimulus: load
+        timeout: 20
+        response: Start address 0x
+      - stimulus: break range.ino:loop
+        response: Breakpoint 1
+      - stimulus: cont
+        response: cnt = 0
+      - stimulus: next
+        response: while
+      - stimulus: clear loop
+        response: Deleted breakpoint
+      - stimulus: step                    # no breakpoint: its removal would hide a missing query
+        response: "LedToggle () at"
+      - stimulus: finish
+        response: in loop ()
+      - stimulus: step                    # enters LedToggle again, 8 iterations later
+        response: "LedToggle () at"
+        timeout: 30                       # debugWIRE stops at each branch point: about 6 s
+      - import: epilog
+
 # Test sleep walking
   sleepwalk:
     requires:
