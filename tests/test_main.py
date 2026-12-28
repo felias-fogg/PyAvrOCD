@@ -218,8 +218,11 @@ class TestMain(TestCase):
     def test_setup_logging_info(self):
         args = SimpleNamespace()
         args.verbose = "info"
+        logging.getLogger('pymcuprog.serialupdi').setLevel(logging.NOTSET)
         setup_logging(args,  True)
         logging.basicConfig.assert_called_with(stream=sys.stdout, level='INFO', format='[%(levelname)s] %(message)s')  #pylint: disable=no-member
+        # pymcuprog's SerialUPDI messages only with -v debug
+        self.assertEqual(logging.getLogger('pymcuprog.serialupdi').level, logging.WARNING)
 
     def test_process_arguments_manage_override(self):
         args = SimpleNamespace()

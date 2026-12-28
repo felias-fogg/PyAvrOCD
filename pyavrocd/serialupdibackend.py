@@ -147,7 +147,7 @@ class SerialUpdiBackend(AvrSession):
         self._running : bool = True        # may the target run? Unknown counts as running
         self._bp1 : int | None = None      # byte address of GDB's second hardware breakpoint
         self._sib : str = ""
-        self.logger.info("%s backend on %s at %d baud", PRODUCT, candidate.address, self.baud)
+        self.logger.debug("%s backend on %s at %d baud", PRODUCT, candidate.address, self.baud)
         if self.manage == []:
             self.manage = [ 'none' ]
         self.logger.info("Managing fuses: %s", ", ".join(self.manage))
